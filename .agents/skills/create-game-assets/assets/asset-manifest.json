@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "art_direction_brief": "docs/art-direction-brief.md",
+  "art_direction_brief": "docs/frontier-art-direction.md",
   "assets": [
     {
       "id": "player-idle",
@@ -34,6 +34,42 @@
         "native_scale_reviewed": false,
         "in_engine_reviewed": false,
         "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "frontier-nature-atlas",
+      "role": "Shared flora, fauna and biome dressing atlas",
+      "path": "assets/world/nature-atlas.svg",
+      "status": "original-svg",
+      "technical": {
+        "dimensions": "512x512",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 16,
+        "grid": "4x4 cells at 128x128; crisp-edge SVG geometry",
+        "filtering": "imageSmoothingEnabled=false"
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "ground-anchor",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "original-vector",
+        "url_or_tool": "Hand-authored SVG artwork",
+        "creator": "EPOCH project",
+        "created_at": "2026-11-29",
+        "license": "Original project artwork; verify jurisdiction-specific protection before commercial release",
+        "attribution": "No third-party source used",
+        "prompt_or_source_record": "See assets/world/nature-atlas.svg and docs/frontier-art-direction.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
         "approved_by": ""
       }
     }

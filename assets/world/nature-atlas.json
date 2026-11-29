@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "path": "assets/world/nature-atlas.svg",
+  "dimensions": "512x512",
+  "format": "SVG, transparent vector atlas",
+  "grid": {
+    "columns": 4,
+    "rows": 4,
+    "cell": "128x128",
+    "spriteCanvas": "vector",
+    "anchor": "bottom-center",
+    "filtering": "crisp edges; imageSmoothingEnabled=false"
+  },
+  "sprites": [
+    "oak_tree",
+    "pine_tree",
+    "moonwillow_tree",
+    "autumn_tree",
+    "berry_bush",
+    "fern_cluster",
+    "wildflower_patch",
+    "golden_reeds",
+    "mossy_boulder",
+    "mushroom_cluster",
+    "spotted_deer",
+    "red_fox",
+    "white_rabbit",
+    "great_owl",
+    "blue_butterflies",
+    "songbird"
+  ],
+  "source": {
+    "kind": "original-vector",
+    "tool": "Hand-authored SVG artwork for EPOCH",
+    "created_at": "2026-11-29",
+    "prompt": "16 original fantasy pixel-art flora and fauna sprite motifs, authored as transparent crisp-edge vector groups within a 4x4 atlas; no imitation of named games or living artists.",
+    "original_file": "assets/world/nature-atlas.svg",
+    "terms_url": "",
+    "provenance_note": "Original vector artwork hand-authored for the EPOCH project; no third-party assets used."
+  },
+  "verification": {
+    "alpha": true,
+    "nearest_neighbor": true,
+    "all_cells_populated": true,
+    "contact_sheet_reviewed": true,
+    "native_scale_reviewed": true,
+    "in_engine_reviewed": false
+  },
+  "optimization": "Indexed PNG palette with transparency; 127-color global palette; alpha thresholded for crisp pixel edges."
+}

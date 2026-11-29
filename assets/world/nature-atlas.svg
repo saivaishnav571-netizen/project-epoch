@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" shape-rendering="crispEdges">
+<title>EPOCH Frontier nature atlas</title>
+<desc>Sixteen original pixel-art sprites for trees, plants, rocks, fungi and wildlife. Transparent background, 4 by 4 cells.</desc>
+<defs>
+ <style>
+ .outline{stroke:#17242a;stroke-width:3;stroke-linejoin:miter}
+ .shade{fill:#244638}.leaf{fill:#3d7650}.light{fill:#8aaa64}.gold{fill:#d6ac62}
+ .trunk{fill:#755039}.trunk2{fill:#9a7149}.water{fill:#64b8bd}
+ </style>
+</defs>
+<!-- Row 1: canopy trees -->
+<g id="oak-tree" transform="translate(0 0)">
+ <rect x="57" y="68" width="15" height="44" class="trunk outline"/><rect x="62" y="72" width="5" height="34" class="trunk2"/>
+ <path d="M62 17h20v10h10v13h9v22H91v12H76v10H48V74H35V62H25V43h12V31h12V22h13z" fill="#244638" class="outline"/>
+ <path d="M50 28h25v9h12v13h10v14H84v12H52V65H39V47h11z" fill="#3d7650"/>
+ <path d="M54 31h15v8H56v10H43V43h11zM81 48h10v14H80zM51 67h17v9H51z" fill="#8aaa64"/>
+ <rect x="32" y="52" width="9" height="10" fill="#568950"/><rect x="82" y="27" width="8" height="8" fill="#7d9c5e"/>
+</g>
+<g id="pine-tree" transform="translate(128 0)">
+ <rect x="58" y="76" width="13" height="34" class="trunk outline"/><rect x="62" y="80" width="5" height="25" class="trunk2"/>
+ <path d="M64 13 42 46h12L34 67h19L43 88h43L76 67h18L75 46h12z" fill="#244638" class="outline"/>
+ <path d="M64 20 47 46h12L41 66h16L49 82h30L71 66h16L69 46h12z" fill="#3d7650"/>
+ <path d="M64 21 55 42h12zM52 48h13l-8 13H45zM71 68h11l-7 11H60z" fill="#8aaa64"/>
+ <rect x="59" y="13" width="8" height="12" fill="#5f8d58"/>
+</g>
+<g id="moonwillow-tree" transform="translate(256 0)">
+ <rect x="58" y="70" width="15" height="42" class="trunk outline"/><rect x="63" y="76" width="5" height="30" class="trunk2"/>
+ <path d="M64 18h13v11h13v15h13v17H91v13H78v11H47V74H34V59H24V42h15V29h13V20h12z" fill="#344b62" class="outline"/>
+ <path d="M43 34h18v12H47v14H34V48h9zM68 29h18v12H73v14H61V42h7zM84 54h20v12H91v14H76V66h8zM42 64h21v12H49v13H35V76h7z" fill="#5d8186"/>
+ <path d="M49 37h9v9h-9zM69 30h9v9h-9zM86 58h9v9h-9z" fill="#a6c78d"/>
+ <circle cx="30" cy="33" r="4" fill="#f0d995"/><circle cx="97" cy="38" r="3" fill="#f0d995"/>
+</g>
+<g id="autumn-tree" transform="translate(384 0)">
+ <rect x="58" y="70" width="15" height="42" class="trunk outline"/><rect x="63" y="76" width="5" height="30" class="trunk2"/>
+ <path d="M64 17h18v10h13v15h11v20H92v14H77v12H47V76H34V63H24V44h14V29h14V19h12z" fill="#743f34" class="outline"/>
+ <path d="M43 35h23v10h19v13h16v12H83v13H52V70H37V55H28V44h15z" fill="#c36b3f"/>
+ <path d="M54 28h17v11h13v12H72V43H54zM80 61h16v12H82zM39 57h15v12H41z" fill="#e4a34f"/>
+ <rect x="64" y="22" width="8" height="8" fill="#f0c76c"/><rect x="45" y="45" width="8" height="8" fill="#b94e39"/>
+</g>
+<!-- Row 2: ground flora -->
+<g id="berry-bush" transform="translate(0 128)">
+ <path d="M25 89h80v19H25z" fill="#244638"/><path d="M30 70h18V54h17V45h21v13h14v19h10v15H25V82h5z" fill="#3d7650" class="outline"/>
+ <path d="M37 72h16V59h17v16H55v14H35zM76 62h16v14H78v12H61V78h15z" fill="#8aaa64"/>
+ <circle cx="44" cy="69" r="6" fill="#b84649" class="outline"/><circle cx="84" cy="73" r="6" fill="#d04b54" class="outline"/><circle cx="66" cy="52" r="5" fill="#e16a61"/><circle cx="96" cy="88" r="4" fill="#c34b51"/>
+ <path d="M43 68l3-3M83 72l3-3" stroke="#ffe1a5" stroke-width="2"/>
+</g>
+<g id="fern-cluster" transform="translate(128 128)">
+ <path d="M64 108 62 72M64 108 45 69M64 108 82 67M64 108 29 84M64 108 96 82" stroke="#315d42" stroke-width="5" fill="none"/>
+ <g fill="#4b8957" class="outline">
+ <path d="M61 80 37 67 42 57 65 73zM59 91 30 81 34 71 64 83zM67 82 88 58 97 66 70 91zM68 96 96 79 102 89 70 105zM57 75 50 47 61 44 65 73z"/>
+ </g><g fill="#a3c475"><path d="m42 62 16 10-11-2zM87 64 71 85l7-14zM34 77l23 9-16-2zM93 85 73 99l9-12z"/></g>
+</g>
+<g id="wildflower-patch" transform="translate(256 128)">
+ <path d="M23 107 35 70M43 109 47 58M65 109 63 69M88 109 83 58M105 108 96 74" stroke="#477b4d" stroke-width="4"/>
+ <g fill="#7da85b"><path d="M30 88 17 80 24 76 36 83zM48 84 61 75 61 84 49 91zM63 93 51 85 58 81 67 87zM83 82 96 73 98 82 85 89zM99 91 88 83 96 80 104 87z"/></g>
+ <g class="outline"><g fill="#f1c86c"><circle cx="35" cy="67" r="8"/><circle cx="47" cy="54" r="8"/><circle cx="63" cy="65" r="8"/><circle cx="83" cy="54" r="8"/><circle cx="96" cy="70" r="8"/></g>
+ <g fill="#fff0cc"><circle cx="35" cy="67" r="3"/><circle cx="47" cy="54" r="3"/><circle cx="63" cy="65" r="3"/><circle cx="83" cy="54" r="3"/><circle cx="96" cy="70" r="3"/></g></g>
+</g>
+<g id="golden-reeds" transform="translate(384 128)">
+ <path d="M35 111 40 36M54 111 57 25M75 111 72 43M92 111 88 32" stroke="#7a9555" stroke-width="4"/>
+ <g fill="#d2b05e" class="outline"><path d="M34 42q-13-8-7-24 14 5 7 24zM57 31q-13-8-7-24 14 5 7 24zM73 48q-13-8-7-24 14 5 7 24zM89 39q-13-8-7-24 14 5 7 24z"/></g>
+ <g fill="#8da85d"><path d="M43 88 22 73 27 67 47 81zM58 92 80 75 85 82 63 99zM76 92 101 77 105 85 80 101z"/></g>
+</g>
+<!-- Row 3: stone and fungi, deer and fox -->
+<g id="mossy-boulder" transform="translate(0 256)">
+ <path d="M25 99 29 72 43 52 58 39 82 46 97 63 104 91 93 107 36 107z" fill="#58676a" class="outline"/>
+ <path d="M39 71 50 49 77 50 88 67 73 72 57 67z" fill="#87928a"/><path d="M35 88 43 76 58 82 54 95 37 98z" fill="#647b62"/>
+ <path d="M63 46h15l9 9H68zM83 85h12l5 9H82z" fill="#b4aa87"/><path d="M45 51h12l-5 9H41z" fill="#99b06b"/>
+</g>
+<g id="mushroom-cluster" transform="translate(128 256)">
+ <path d="M38 106V78h12v28M72 106V65h13v41M93 106V84h10v22" fill="#e0d1ad" class="outline"/>
+ <path d="M22 79q5-28 23-28 19 0 25 28z" fill="#c75e54" class="outline"/><path d="M61 66q7-28 19-28 18 0 24 28z" fill="#d9a15c" class="outline"/><path d="M86 84q4-18 13-18 12 0 16 18z" fill="#b84c4b" class="outline"/>
+ <g fill="#fff0ca"><circle cx="37" cy="65" r="4"/><circle cx="54" cy="70" r="3"/><circle cx="80" cy="51" r="4"/><circle cx="97" cy="78" r="3"/></g>
+ <path d="M31 108h82" stroke="#355340" stroke-width="5"/>
+</g>
+<g id="spotted-deer" transform="translate(256 256)">
+ <path d="M32 65h44l15 17-6 16H39L25 84z" fill="#9b6b46" class="outline"/>
+ <path d="M70 71 83 43 98 39 106 52 96 64 85 77z" fill="#a97b52" class="outline"/>
+ <path d="M98 43 94 27 101 21 107 37 117 23 122 27 112 47" fill="none" stroke="#dfc58e" stroke-width="4"/>
+ <path d="M37 94 34 112h8l7-17M58 95 57 112h8l4-16M82 94 88 112h8l-6-18" fill="#755039" class="outline"/>
+ <path d="M91 51 104 49" stroke="#fff0cd" stroke-width="3"/><circle cx="105" cy="49" r="2" fill="#17242a"/>
+ <g fill="#edcf9c"><circle cx="44" cy="75" r="3"/><circle cx="60" cy="82" r="3"/><circle cx="71" cy="72" r="3"/></g>
+ <path d="M29 70 18 59 25 55 37 68" fill="#9b6b46"/>
+</g>
+<g id="red-fox" transform="translate(384 256)">
+ <path d="M21 81 17 63 31 54 44 63 58 58 77 65 91 83 79 100 36 100z" fill="#c66b43" class="outline"/>
+ <path d="M22 75 9 53 18 34 36 57 43 69z" fill="#d98b55" class="outline"/>
+ <path d="M10 54 17 38 24 54z" fill="#fff0cf"/><path d="M73 66 88 45 105 44 114 60 101 77 86 77z" fill="#cf7144" class="outline"/>
+ <path d="M90 48 93 31 104 40 103 53M106 45 119 34 120 53 111 59" fill="#c66b43" class="outline"/>
+ <path d="M104 58 119 61 106 68 96 64z" fill="#f4dfbd"/><circle cx="106" cy="52" r="2" fill="#17242a"/>
+ <path d="M42 92 38 112h8l8-17M69 93 72 112h8l-2-17" fill="#463b38"/>
+</g>
+<!-- Row 4: rabbit, owl, butterflies and songbird -->
+<g id="white-rabbit" transform="translate(0 384)">
+ <ellipse cx="62" cy="85" rx="35" ry="24" fill="#ded8c7" class="outline"/><circle cx="90" cy="64" r="18" fill="#e9e2d2" class="outline"/>
+ <path d="M82 51 78 20 89 13 94 51M98 49 102 22 113 21 110 57" fill="#e9e2d2" class="outline"/>
+ <path d="M82 45 84 24 88 23 90 47M101 46 105 29 108 29 107 49" fill="#c98d91"/>
+ <circle cx="96" cy="62" r="3" fill="#17242a"/><circle cx="108" cy="70" r="4" fill="#d98f9d"/>
+ <path d="M45 101 36 112h19l6-11M76 100 81 112h19l-9-14" fill="#d5cdbd"/><circle cx="28" cy="83" r="9" fill="#fff2d9" class="outline"/>
+</g>
+<g id="great-owl" transform="translate(128 384)">
+ <path d="M32 102 22 48 39 20 53 34 66 28 80 18 104 47 96 104z" fill="#725642" class="outline"/>
+ <path d="M40 47 51 30 64 43 77 29 94 48 88 88 44 88z" fill="#b58a5c"/>
+ <path d="M22 48 39 65 44 99 27 87zM104 47 91 66 89 99 103 87z" fill="#4e4b52"/>
+ <circle cx="53" cy="58" r="14" fill="#f3dcae" class="outline"/><circle cx="82" cy="58" r="14" fill="#f3dcae" class="outline"/>
+ <circle cx="54" cy="58" r="5" fill="#293640"/><circle cx="81" cy="58" r="5" fill="#293640"/>
+ <path d="M62 69 71 69 66 79z" fill="#dca34f"/><path d="M54 105 50 113h14l2-8M80 105 82 113h14l-7-9" fill="#dca34f"/>
+</g>
+<g id="blue-butterflies" transform="translate(256 384)">
+ <path d="M64 63 64 92" stroke="#382c49" stroke-width="5"/>
+ <path d="M58 66Q27 21 21 47q-5 30 37 32zM70 66q31-45 37-19 5 30-37 32z" fill="#6db9db" class="outline"/>
+ <path d="M57 84Q32 76 34 100q6 20 28 3zM71 84q25-8 23 16-6 20-28 3z" fill="#a68bd3" class="outline"/>
+ <path d="M60 54 49 35M68 54 80 35" stroke="#382c49" stroke-width="3" fill="none"/>
+ <g fill="#f2e5c5"><circle cx="36" cy="54" r="4"/><circle cx="93" cy="54" r="4"/><circle cx="49" cy="89" r="3"/><circle cx="82" cy="89" r="3"/></g>
+ <path d="M57 69 48 62M71 69 80 62" stroke="#d7eff0" stroke-width="3"/>
+</g>
+<g id="songbird" transform="translate(384 384)">
+ <path d="M22 100h84" stroke="#795239" stroke-width="8"/><path d="M38 98 47 74" stroke="#916644" stroke-width="6"/>
+ <path d="M49 67 61 44 87 40 103 55 95 78 71 85 51 78z" fill="#477f83" class="outline"/>
+ <path d="M55 64 74 49 87 57 75 77 53 77z" fill="#8ab9a1"/>
+ <path d="M99 56 117 62 101 68z" fill="#e0b05b"/><circle cx="94" cy="52" r="3" fill="#17242a"/>
+ <path d="M71 84 68 100M83 82 89 100" stroke="#d39c56" stroke-width="4"/>
+ <path d="M60 41 50 28 72 38" fill="#548f8f"/>
+ <path d="M28 96 18 88 20 101" fill="#5a8b79"/>
+</g>
+</svg>

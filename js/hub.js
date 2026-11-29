@@ -18,16 +18,14 @@ const Hub = (() => {
   const markersEl = $('#markers');
   const walkhintEl = $('#walkhint');
   let scene = 'lab';
-  const worldNodes = [
-    {id:'neuron',x:92,y:210,region:'Origin Village',color:'#ffb35c'},
-    {id:'loss',x:145,y:270,region:'Origin Village',color:'#ffb35c'},
-    {id:'backprop',x:250,y:150,region:'Gradient Foundry',color:'#9b8cff'},
-    {id:'data',x:285,y:225,region:'Gradient Foundry',color:'#9b8cff'},
-    {id:'conv',x:390,y:270,region:'Vision Wilds',color:'#b8e986'},
-    {id:'token',x:485,y:145,region:'Token Archives',color:'#6fa8ff'},
-    {id:'forge',x:555,y:245,region:'Model Citadel',color:'#ff6b8a'}
-  ];
-  const mini = document.createElement('div'); mini.className='world-minimap hidden'; mini.innerHTML='<div class="world-minimap-title">FRONTIER RADAR <span>YOU ARE HERE</span></div><canvas width="220" height="140" aria-label="Quest minimap"></canvas><div class="world-minimap-legend"><i></i> quest <b>●</b> you</div>'; $('#stage-inner').appendChild(mini);
+  const Frontier = window.FrontierWorld;
+  const FrontierRenderer = window.FrontierRenderer;
+  const WORLD_W = Frontier.WIDTH, WORLD_H = Frontier.HEIGHT;
+  const worldNodes = Frontier.QUESTS;
+  const worldLayout = Frontier.generate(0x45504f43);
+  const worldCamera = { x:0, y:0 };
+  let lastAmbientChirp = 0;
+  const mini = document.createElement('div'); mini.className='world-minimap hidden'; mini.innerHTML='<div class="world-minimap-title">FIELD ATLAS <span>LIVE POSITION</span></div><canvas width="220" height="140" aria-label="Frontier map showing quest beacons, mentor guides, return gate and player position"></canvas><div class="world-minimap-legend"><i class="quest-dot"></i> QUEST <i class="guide-dot"></i> GUIDE <b>●</b> YOU <i class="gate-dot"></i> GATE</div>'; $('#stage-inner').appendChild(mini);
   const miniCtx = mini.querySelector('canvas').getContext('2d');
 
   const STATIONS = [
@@ -661,6 +659,58 @@ const Hub = (() => {
     ctx.restore();
   }
 
+  function drawExitGate(t) {
+    // The lab-to-Frontier portal sits on the right-hand side of the room.
+    const x = 578, y = 300;
+    const pulse = .72 + .18 * Math.sin(t * 3.2);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = ctx.createRadialGradient(x, y - 27, 3, x, y - 27, 54);
+    glow.addColorStop(0, 'rgba(255,179,92,.24)');
+    glow.addColorStop(.55, 'rgba(155,140,255,.10)');
+    glow.addColorStop(1, 'rgba(95,211,196,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 58, y - 82, 116, 112);
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Stone threshold and warm-lit arch.
+    ctx.fillStyle = 'rgba(0,0,0,.34)';
+    ctx.beginPath(); ctx.ellipse(x, y + 2, 29, 8, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#55465f'; ctx.fillRect(x - 25, y - 4, 50, 7);
+    ctx.fillStyle = '#b18a69'; ctx.fillRect(x - 22, y - 5, 44, 4);
+    ctx.shadowColor = '#ffb35c'; ctx.shadowBlur = 18 + pulse * 12;
+    ctx.strokeStyle = 'rgba(255,190,112,' + pulse + ')';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x - 22, y - 4); ctx.lineTo(x - 22, y - 43);
+    ctx.quadraticCurveTo(x - 22, y - 69, x, y - 69);
+    ctx.quadraticCurveTo(x + 22, y - 69, x + 22, y - 43);
+    ctx.lineTo(x + 22, y - 4); ctx.stroke();
+    ctx.shadowBlur = 0;
+    const portal = ctx.createLinearGradient(x - 18, y - 57, x + 18, y - 5);
+    portal.addColorStop(0, 'rgba(155,140,255,.16)');
+    portal.addColorStop(.5, 'rgba(255,179,92,.23)');
+    portal.addColorStop(1, 'rgba(95,211,196,.10)');
+    ctx.fillStyle = portal; ctx.fillRect(x - 17, y - 52, 34, 47);
+    for (let i = 0; i < 5; i++) {
+      const py = y - 48 + ((t * 24 + i * 13) % 43);
+      ctx.globalAlpha = .55 + .35 * Math.sin(t * 4 + i);
+      ctx.fillStyle = i % 2 ? '#ffcf83' : '#b9e8dc';
+      ctx.fillRect(x - 10 + (i % 3) * 8, py, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 7px "Space Mono", monospace';
+    ctx.fillStyle = '#ffe0ad';
+    ctx.shadowColor = '#ffb35c'; ctx.shadowBlur = 8;
+    ctx.fillText('FRONTIER GATE', x, y - 78);
+    ctx.shadowBlur = 0;
+    ctx.font = '6px "Space Mono", monospace';
+    ctx.fillStyle = '#d8c7aa';
+    ctx.fillText('ENTER THE OUTER WORLD', x, y + 15);
+    ctx.restore();
+  }
+
   function drawLight() {
     const g = ctx.createRadialGradient(320, 150, 40, 320, 200, 430);
     g.addColorStop(0, 'rgba(255,200,140,.05)');
@@ -750,7 +800,7 @@ const Hub = (() => {
     if (code === 'KeyE' || code === 'Space' || code === 'Enter') {
       e.preventDefault();
       if (scene === 'lab' && dist(P.x,P.y,578,300)<42) { enterWorld(); return; }
-      if (scene === 'world' && dist(P.x,P.y,320,336)<42) { enterLabWorld(); return; }
+      if (scene === 'world' && dist(P.x,P.y,Frontier.GATE.x,Frontier.GATE.y-12)<50) { enterLabWorld(); return; }
       if (scene === 'world') { const node=worldNodes.reduce((best,n)=>dist(P.x,P.y,n.x,n.y)<(best?best.d:42)?{node:n,d:dist(P.x,P.y,n.x,n.y)}:best,null); if(node){const st=STATIONS.find(x=>x.id===node.node.id);openStation(st);} return; }
       if (catNear) { petPixel(); return; }
       if (near) { openStation(near); }
@@ -784,8 +834,11 @@ const Hub = (() => {
     if (!solid(nx, P.y)) P.x = nx;
     if (!solid(P.x, ny)) P.y = ny;
     if (dx) P.dir = dx > 0 ? 1 : -1;
-    P.x = clamp(P.x, BOUNDS.x0, BOUNDS.x1);
-    P.y = clamp(P.y, BOUNDS.y0, BOUNDS.y1);
+    if(scene==='world'){
+      P.x=clamp(P.x,18,WORLD_W-18);P.y=clamp(P.y,24,WORLD_H-18);
+    }else{
+      P.x=clamp(P.x,BOUNDS.x0,BOUNDS.x1);P.y=clamp(P.y,BOUNDS.y0,BOUNDS.y1);
+    }
     P.walk += dt;
 
     /* footstep timing with squash/stretch */
@@ -807,31 +860,40 @@ const Hub = (() => {
 
   function solid(x, y) {
     const b = { x: x - 7, y: y - 9, w: 14, h: 10 };
-    if (scene === 'world') return x < 18 || x > W-18 || y < 24 || y > H-18;
+    if(scene==='world'){
+      if(x<18||x>WORLD_W-18||y<24||y>WORLD_H-18)return true;
+      for(const d of worldLayout.decor)if(d.solid&&dist(x,y,d.x,d.y-7)<d.radius+7)return true;
+      return false;
+    }
     if (x < BOUNDS.x0 || x > BOUNDS.x1 || y < BOUNDS.y0 || y > BOUNDS.y1) return true;
     for (const s of SOLIDS) { if (b.x < s.x+s.w && b.x+b.w > s.x && b.y < s.y+s.h && b.y+b.h > s.y) return true; }
     return false;
   }
 
-  function enterWorld() { scene='world'; P.x=320; P.y=280; if(near) markerEls[near.id]?.classList.remove('near'); near=null; catNear=false; markersEl.style.display='none'; mini.classList.remove('hidden'); walkhintEl.textContent='WASD / ARROWS to explore · Walk to a glowing quest beacon and press E · Use the glowing south gate to return'; walkhintEl.classList.remove('fade'); Sound.sfx('open'); toast('Welcome to the Frontier. Find a glowing quest beacon.','ok','✦'); }
-  function enterLabWorld() { scene='lab'; P.x=320; P.y=242; markersEl.style.display=''; mini.classList.add('hidden'); walkhintEl.textContent='WASD / ARROWS to walk · E to use a station or pet Pixel · Exit through the glowing gate on the right'; walkhintEl.classList.remove('fade'); Sound.sfx('open'); }
-  function toggleWorld() { if(scene==='lab') enterWorld(); else enterLabWorld(); }
-
-  function drawWorld(t) {
-    const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#102b2d');g.addColorStop(.48,'#17283a');g.addColorStop(1,'#28203c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    for(let i=0;i<28;i++){const x=(i*97)%W,y=(i*53)%H;ctx.fillStyle='rgba(190,220,190,.08)';ctx.beginPath();ctx.arc(x,y,12+(i%4)*4,0,TAU);ctx.fill();}
-    ctx.strokeStyle='rgba(115,190,164,.28)';ctx.lineWidth=24;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(92,210);ctx.bezierCurveTo(170,330,220,80,300,190);ctx.bezierCurveTo(390,300,430,80,485,145);ctx.bezierCurveTo(520,170,535,220,555,245);ctx.stroke();
-    ctx.strokeStyle='rgba(238,207,140,.55)';ctx.lineWidth=2;ctx.setLineDash([7,10]);ctx.stroke();ctx.setLineDash([]);
-    const areas=[['ORIGIN VILLAGE',95,185,'rgba(255,179,92,.16)'],['GRADIENT FOUNDRY',265,145,'rgba(155,140,255,.16)'],['VISION WILDS',390,270,'rgba(184,233,134,.14)'],['TOKEN ARCHIVES',485,115,'rgba(111,168,255,.16)'],['MODEL CITADEL',555,245,'rgba(255,107,138,.16)']];
-    for(const [name,x,y,col] of areas){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,65,0,TAU);ctx.fill();ctx.fillStyle='rgba(242,233,216,.8)';ctx.font='7px "Space Mono"';ctx.textAlign='center';ctx.fillText(name,x,y-72);}
-    for(const n of worldNodes){const done=Save.isDone(n.id),unlocked=Save.unlocked(n.id),pulse=1+Math.sin(t*3+n.x)*.12;ctx.save();ctx.shadowColor=n.color;ctx.shadowBlur=unlocked?16:5;ctx.fillStyle=done?'#b8e986':unlocked?n.color:'#5b5870';ctx.beginPath();ctx.arc(n.x,n.y,done?7:8*pulse,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText(CHAPTER[n.id].short.toUpperCase(),n.x,n.y+22);ctx.fillStyle=unlocked?'#b8e986':'#a49db8';ctx.font='6px "Space Mono"';ctx.fillText(done?'CLEARED':unlocked?'QUEST':'LOCKED',n.x,n.y+31);ctx.restore();}
-    ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('RETURN TO THE LAB · PRESS E',320,302);ctx.strokeStyle='#ffb35c';ctx.lineWidth=3;ctx.strokeRect(296,310,48,34);ctx.fillStyle='rgba(255,179,92,.15)';ctx.fillRect(299,313,42,28);
-    ctx.fillStyle='rgba(5,8,14,.6)';ctx.fillRect(14,12,155,23);ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='left';ctx.fillText('THE FRONTIER · OPEN WORLD',22,27);
+  function snapWorldCamera(){
+    worldCamera.x=clamp(P.x-W/2,0,WORLD_W-W);worldCamera.y=clamp(P.y-H/2,0,WORLD_H-H);
   }
-
-  function drawExitGate(t) { const pulse=.72+Math.sin(t*.004)*.18;ctx.save();ctx.shadowColor='#ffb35c';ctx.shadowBlur=22;ctx.strokeStyle='rgba(255,179,92,'+pulse+')';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(552,324);ctx.lineTo(552,278);ctx.quadraticCurveTo(552,250,580,250);ctx.quadraticCurveTo(608,250,608,278);ctx.lineTo(608,324);ctx.stroke();const glow=ctx.createLinearGradient(0,254,0,322);glow.addColorStop(0,'rgba(255,179,92,.2)');glow.addColorStop(1,'rgba(255,179,92,.03)');ctx.fillStyle=glow;ctx.fillRect(557,272,46,50);ctx.shadowBlur=0;ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('FRONTIER GATE',580,238);ctx.fillStyle='#ffcf83';ctx.font='7px "Space Mono"';ctx.fillText('PRESS E TO EXPLORE',580,340);ctx.restore(); }
-
-  function drawMinimap() { if(scene!=='world')return;miniCtx.clearRect(0,0,220,140);miniCtx.fillStyle='#10131f';miniCtx.fillRect(0,0,220,140);miniCtx.strokeStyle='rgba(95,211,196,.3)';miniCtx.lineWidth=5;miniCtx.beginPath();miniCtx.moveTo(32,82);miniCtx.bezierCurveTo(62,120,75,35,102,70);miniCtx.bezierCurveTo(138,110,151,30,169,52);miniCtx.stroke();for(const n of worldNodes){miniCtx.fillStyle=Save.isDone(n.id)?'#b8e986':Save.unlocked(n.id)?'#ffb35c':'#666174';miniCtx.beginPath();miniCtx.arc(n.x/640*220,n.y/360*140,3,0,TAU);miniCtx.fill();}miniCtx.fillStyle='#fff';miniCtx.beginPath();miniCtx.arc(P.x/640*220,P.y/360*140,4,0,TAU);miniCtx.fill();miniCtx.strokeStyle='#5fd3c4';miniCtx.lineWidth=1;miniCtx.stroke();}
+  function updateWorldCamera(dt){
+    const tx=clamp(P.x-W/2,0,WORLD_W-W),ty=clamp(P.y-H/2,0,WORLD_H-H);
+    const f=1-Math.exp(-8.5*Math.max(0,dt));
+    worldCamera.x+=(tx-worldCamera.x)*f;worldCamera.y+=(ty-worldCamera.y)*f;
+  }
+  function enterWorld(){
+    scene='world';P.x=Frontier.SPAWN.x;P.y=Frontier.SPAWN.y;
+    if(near)markerEls[near.id]?.classList.remove('near');near=null;catNear=false;
+    markersEl.style.display='';mini.classList.remove('hidden');snapWorldCamera();
+    walkhintEl.textContent='THE FRONTIER · WASD / ARROWS TO EXPLORE · E AT A QUEST BEACON · FIND THE GATE TO RETURN';
+    walkhintEl.classList.remove('fade');Sound.sfx('open');Sound.setMusicState('frontier');
+    lastAmbientChirp=performance.now();toast('The frontier is alive. Follow the lantern trail.','ok','✦');
+  }
+  function enterLabWorld(){
+    scene='lab';P.x=320;P.y=242;markersEl.style.display='';mini.classList.add('hidden');
+    walkhintEl.textContent='WASD / ARROWS to walk · E to use a station or pet Pixel · Exit through the glowing gate on the right';
+    walkhintEl.classList.remove('fade');Sound.sfx('open');Sound.setMusicState('hub');
+  }
+  function toggleWorld(){if(scene==='lab')enterWorld();else enterLabWorld();}
+  function drawWorld(t){FrontierRenderer.draw(ctx,t,P,worldCamera,worldLayout,Save,drawPlayer);}
+  function drawMinimap(){if(scene==='world')FrontierRenderer.drawMinimap(miniCtx,P,worldCamera,Save);}
 
   function updateNear() {
     catNear = dist(P.x, P.y, cat.x, cat.y) < 24;
@@ -898,13 +960,22 @@ const Hub = (() => {
     movePlayer(dt);
     if(scene==='lab') updateNear(); else { near=null; catNear=false; }
     if(scene==='lab') updateCat(dt,t);
+    else {
+      updateWorldCamera(dt);Frontier.updateWildlife(worldLayout,P,Math.min(dt,.05));
+      if(t-lastAmbientChirp>23000){Sound.sfx('birdsong');lastAmbientChirp=t;}
+    }
 
     ctx.clearRect(0, 0, W, H);
     if(scene==='world') drawWorld(t); else { ctx.drawImage(bg,0,0); drawScreens(t); drawClock(t); drawBulbs(t); drawGlowPools(t); }
 
     /* depth-sorted actors */
     if(scene==='lab') { const actors=[{y:330,fn:()=>drawBench(t)},{y:cat.y,fn:()=>drawCat(t)},{y:P.y,fn:()=>drawPlayer(t)}].sort((a,b)=>a.y-b.y);for(const a of actors)a.fn();drawDust(dt);drawPrompt(t);drawLight();drawExitGate(t);if(dist(P.x,P.y,578,300)<52){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · EXPLORE FRONTIER',578,220);} }
-    else { drawPlayer(t);drawMinimap();const nearNode=worldNodes.find(n=>dist(P.x,P.y,n.x,n.y)<38);if(nearNode){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · '+CHAPTER[nearNode.id].title.toUpperCase(),P.x,P.y-42);}if(dist(P.x,P.y,320,336)<48){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · RETURN TO LAB',320,278);}}
+    else {
+      drawMinimap();
+      const nearNode=worldNodes.find(n=>dist(P.x,P.y,n.x,n.y)<54);
+      if(nearNode){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · '+CHAPTER[nearNode.id].title.toUpperCase(),320,326);}
+      if(dist(P.x,P.y,Frontier.GATE.x,Frontier.GATE.y-12)<58){ctx.fillStyle='#ffdb9b';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · RETURN TO GRADIENT LAB',320,326);}
+    }
 
     /* draw VFX on top */
     VFX?.draw?.(ctx, trailCtx);
