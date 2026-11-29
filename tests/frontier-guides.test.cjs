@@ -22,7 +22,7 @@ test('renderer draws depth-sorted guide characters, NOVA and minimap guide pins'
  assert.match(renderer,/function guideSprite\(/);
  assert.match(renderer,/function companionSprite\(/);
  assert.match(renderer,/FW\.GUIDES/);
- assert.match(renderer,/guide-dot/);
+ assert.match(css,/\.guide-dot/);
  assert.match(renderer,/function draw\(c,t,player,camera,layout,save,drawPlayer,companion,nearGuideId\)/);
  assert.match(renderer,/function drawMinimap\(c,player,camera,save\)/);
 });
