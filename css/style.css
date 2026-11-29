@@ -1137,3 +1137,19 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 @media(max-width:760px){.world-top{align-items:flex-start;flex-direction:column;gap:1rem}.world-record{width:100%}.world-map{min-height:430px}.world-region{min-width:92px}.world-region strong{font-size:.65rem}.world-region small{font-size:.39rem}.world-region em{font-size:.44rem}.world-lower{grid-template-columns:1fr}.world-mentor-grid{grid-template-columns:1fr 1fr}.world-foot{flex-direction:column}.world-map-title{font-size:.5rem}}
 @media(max-width:420px){.world-sky{padding:.75rem}.world-map-wrap{padding:.6rem}.world-map{min-height:460px}.world-region{min-width:78px}.world-region-orb{width:39px;height:39px}.world-region strong{max-width:82px;text-align:center;font-size:.58rem}.world-region small{max-width:85px;text-align:center;font-size:.35rem}.world-region em{font-size:.4rem}.world-mentor-grid{grid-template-columns:1fr}.world-section-head>small{max-width:100px;text-align:right}.world-lower{gap:.7rem}}
 @media(prefers-reduced-motion:reduce){.world-trail-glow{animation:none!important}.world-region-orb,.world-mentor{transition:none!important}}
+
+.world-curriculum{max-width:1280px;margin:1rem auto 0;padding:1.25rem;border:1px solid rgba(155,140,255,.2);border-radius:15px;background:linear-gradient(135deg,rgba(34,29,54,.88),rgba(15,16,28,.94))}
+.world-curriculum-intro{max-width:82ch;margin:-.2rem 0 1rem;color:#aaa5b8;font-size:.82rem;line-height:1.7}
+.world-curriculum-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.world-course{display:flex;flex-direction:column;min-height:225px;padding:1rem;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(8,10,19,.48)}
+.world-course-top{display:flex;justify-content:space-between;align-items:center;font:.49rem var(--f-mono);letter-spacing:.12em;color:var(--teal)}
+.world-course-top b{color:#777287}
+.world-course h3{margin:.75rem 0 .45rem;font-size:.82rem;line-height:1.45;color:#f1e9dc}
+.world-course>p{font-size:.72rem;line-height:1.6;color:#aaa5b8}
+.world-course-proof{margin:auto 0 .7rem;padding:.65rem .7rem;border-left:2px solid var(--amber);background:rgba(255,179,92,.055)}
+.world-course-proof small{font:.46rem var(--f-mono);letter-spacing:.12em;color:var(--amber)}
+.world-course-proof p{margin-top:.25rem;font-size:.68rem;line-height:1.5;color:#d0c9bc}
+.world-course>a{margin-top:.25rem;font-size:.67rem;color:var(--teal);text-decoration:none}
+.world-course>a:hover{text-decoration:underline}
+@media(max-width:900px){.world-curriculum-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.world-curriculum{padding:.8rem}.world-curriculum-grid{grid-template-columns:1fr}.world-course{min-height:0}.world-course-proof{margin:.8rem 0 .5rem}}
