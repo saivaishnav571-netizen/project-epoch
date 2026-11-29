@@ -659,6 +659,58 @@ const Hub = (() => {
     ctx.restore();
   }
 
+  function drawExitGate(t) {
+    // The lab-to-Frontier portal sits on the right-hand side of the room.
+    const x = 578, y = 300;
+    const pulse = .72 + .18 * Math.sin(t * 3.2);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = ctx.createRadialGradient(x, y - 27, 3, x, y - 27, 54);
+    glow.addColorStop(0, 'rgba(255,179,92,.24)');
+    glow.addColorStop(.55, 'rgba(155,140,255,.10)');
+    glow.addColorStop(1, 'rgba(95,211,196,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 58, y - 82, 116, 112);
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Stone threshold and warm-lit arch.
+    ctx.fillStyle = 'rgba(0,0,0,.34)';
+    ctx.beginPath(); ctx.ellipse(x, y + 2, 29, 8, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#55465f'; ctx.fillRect(x - 25, y - 4, 50, 7);
+    ctx.fillStyle = '#b18a69'; ctx.fillRect(x - 22, y - 5, 44, 4);
+    ctx.shadowColor = '#ffb35c'; ctx.shadowBlur = 18 + pulse * 12;
+    ctx.strokeStyle = 'rgba(255,190,112,' + pulse + ')';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x - 22, y - 4); ctx.lineTo(x - 22, y - 43);
+    ctx.quadraticCurveTo(x - 22, y - 69, x, y - 69);
+    ctx.quadraticCurveTo(x + 22, y - 69, x + 22, y - 43);
+    ctx.lineTo(x + 22, y - 4); ctx.stroke();
+    ctx.shadowBlur = 0;
+    const portal = ctx.createLinearGradient(x - 18, y - 57, x + 18, y - 5);
+    portal.addColorStop(0, 'rgba(155,140,255,.16)');
+    portal.addColorStop(.5, 'rgba(255,179,92,.23)');
+    portal.addColorStop(1, 'rgba(95,211,196,.10)');
+    ctx.fillStyle = portal; ctx.fillRect(x - 17, y - 52, 34, 47);
+    for (let i = 0; i < 5; i++) {
+      const py = y - 48 + ((t * 24 + i * 13) % 43);
+      ctx.globalAlpha = .55 + .35 * Math.sin(t * 4 + i);
+      ctx.fillStyle = i % 2 ? '#ffcf83' : '#b9e8dc';
+      ctx.fillRect(x - 10 + (i % 3) * 8, py, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 7px "Space Mono", monospace';
+    ctx.fillStyle = '#ffe0ad';
+    ctx.shadowColor = '#ffb35c'; ctx.shadowBlur = 8;
+    ctx.fillText('FRONTIER GATE', x, y - 78);
+    ctx.shadowBlur = 0;
+    ctx.font = '6px "Space Mono", monospace';
+    ctx.fillStyle = '#d8c7aa';
+    ctx.fillText('ENTER THE OUTER WORLD', x, y + 15);
+    ctx.restore();
+  }
+
   function drawLight() {
     const g = ctx.createRadialGradient(320, 150, 40, 320, 200, 430);
     g.addColorStop(0, 'rgba(255,200,140,.05)');
