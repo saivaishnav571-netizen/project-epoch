@@ -1,0 +1,64 @@
+/* EPOCH Overworld — mentor-led world map and mission routing. */
+'use strict';
+const World = (() => {
+  const root = document.getElementById('world');
+  if (!root) return { open(){}, close(){}, refresh(){} };
+  const regions = [
+    { id:'origins', name:'Origin Village', icon:'✦', chapters:['neuron','loss'], mood:'amber', lore:'Where every model begins: signals, weights and the first descent.' },
+    { id:'workshop', name:'Gradient Foundry', icon:'⚙', chapters:['backprop','data'], mood:'violet', lore:'Learn how networks assign credit and how honest data earns trust.' },
+    { id:'wilds', name:'Vision Wilds', icon:'◈', chapters:['conv'], mood:'green', lore:'Teach machines to see edges, shapes and visual structure.' },
+    { id:'archives', name:'Token Archives', icon:'⌘', chapters:['token'], mood:'blue', lore:'Explore embeddings, attention and the language of transformers.' },
+    { id:'citadel', name:'The Model Citadel', icon:'⬡', chapters:['forge'], mood:'rose', lore:'Bring the pieces together and forge a network from first principles.' }
+  ];
+  const mentors = [
+    { id:'vela', name:'Dr. Vela', role:'Your field mentor', icon:'✧', color:'amber',
+      lines:()=>['Welcome to the Frontier, researcher. The world is bigger than one lab. Every region represents a skill you will need as an AI engineer.','Follow the glowing route. I will explain the why; the experiments will teach you the how.','Your first destination is Origin Village. Learn what a neuron computes, then discover why a single straight line cannot solve every problem.'] },
+    { id:'ada', name:'Ada', role:'Mathematics cartographer', icon:'∑', color:'violet',
+      lines:()=>['I map the mathematics beneath machine learning: vectors, matrices, probability and derivatives.','Do not memorise formulas in isolation. Ask what each quantity represents, then test it with numbers.','Your route: master the neuron, then visit Loss Valley. You will use gradients to make a model less wrong.'] },
+    { id:'lin', name:'Lin', role:'Data ranger', icon:'⌁', color:'teal',
+      lines:()=>['A model is only as trustworthy as the evidence it learns from.','You will learn data cleaning, splits, leakage, baselines, metrics and error analysis.','When the Foundry opens, bring me a clean validation strategy. A high training score is not proof of a useful model.'] },
+    { id:'noor', name:'Noor', role:'Applied AI explorer', icon:'◉', color:'blue',
+      lines:()=>['Computer vision and language models look different, but both learn useful representations from data.','In the Vision Wilds, kernels discover local patterns. In the Token Archives, attention connects context.','Your challenge is to explain what the model is attending to — not just celebrate a score.'] },
+    { id:'forge', name:'The Forgekeeper', role:'Engineering guild master', icon:'⬡', color:'rose',
+      lines:()=>['A notebook experiment is not yet an engineered system.','A real engineer tests assumptions, tracks experiments, packages a model, serves predictions, monitors drift and documents trade-offs.','The Citadel is your capstone. You will combine the foundations into a reproducible project and defend your decisions.'] }
+  ];
+  let open = false;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function current() {
+    const next = Save.nextUp();
+    const chapter = next ? CHAPTER[next] : null;
+    const region = regions.find(r => r.chapters.includes(next)) || null;
+    return { next, chapter, region, done: Save.doneCount() };
+  }
+  function regionDone(r) { return r.chapters.every(id => Save.isDone(id)); }
+  function regionUnlocked(r) {
+    const first = ORDER.indexOf(r.chapters[0]);
+    return first <= 0 || Save.doneCount() >= first;
+  }
+  function render() {
+    const s = current();
+    const percent = Math.round(s.done / ORDER.length * 100);
+    const quest = s.chapter
+      ? '<div class="world-quest"><div class="world-quest-kicker">✦ YOUR ACTIVE QUEST</div><div class="world-quest-title">'+esc(s.chapter.title)+'</div><p>'+esc(s.chapter.blurb)+'</p><div class="world-quest-meta"><span>REGION · '+esc(s.region?.name || 'THE FRONTIER')+'</span><span>REWARD · '+esc(s.chapter.xp)+' XP + badge</span></div><button class="btn btn-primary world-enter" data-enter>ENTER THE GRADIENT LAB →</button></div>'
+      : '<div class="world-quest world-complete"><div class="world-quest-kicker">✦ FOUNDATIONS COMPLETE</div><div class="world-quest-title">The frontier is yours.</div><p>You have completed the original seven interactive labs. Your next guild path is advanced engineering: Python, data systems, classical ML, deployment and MLOps.</p><button class="btn btn-primary world-enter" data-enter>RETURN TO THE LAB →</button></div>';
+    root.innerHTML = '<div class="world-sky"><div class="world-top"><div><div class="world-eyebrow">EPOCH · THE FRONTIER</div><h1>Beyond the Lab</h1><p>Explore. Meet your mentors. Follow the path to becoming an AI engineer.</p></div><div class="world-record"><strong>'+s.done+' / '+ORDER.length+'</strong><span>CORE LABS CLEARED</span><div class="world-progress"><i style="width:'+percent+'%"></i></div></div></div><div class="world-map-wrap"><div class="world-map-title">THE FIVE PROVINCES <span>Follow the lantern trail</span></div><div class="world-map"><svg class="world-trail" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"><path d="M110 290 C160 210 220 210 290 250 S430 330 500 235 S650 110 730 185 S850 310 910 190" /><path class="world-trail-glow" d="M110 290 C160 210 220 210 290 250 S430 330 500 235 S650 110 730 185 S850 310 910 190" /></svg>'+regions.map((r,i)=>{const done=regionDone(r), unlocked=regionUnlocked(r);return '<button class="world-region '+r.mood+(done?' cleared':'')+(!unlocked?' locked':'')+'" data-region="'+r.id+'" style="--x:'+([11,30,50,73,91][i])+'%;--y:'+([69,59,56,31,46][i])+'%" '+(!unlocked?'disabled':'')+'><span class="world-region-orb">'+(done?'✓':r.icon)+'</span><strong>'+esc(r.name)+'</strong><small>'+(done?'REGION CLEARED':unlocked?'AVAILABLE':'LOCKED · COMPLETE THE ROUTE')+'</small><em>'+r.chapters.filter(id=>Save.isDone(id)).length+'/'+r.chapters.length+' missions</em></button>';}).join('')+'<div class="world-landmark landmark-one">✧<small>STARFALL LAKE</small></div><div class="world-landmark landmark-two">♧<small>OLD GROVE</small></div><div class="world-landmark landmark-three">⌁<small>DATA RIVER</small></div></div></div><div class="world-lower"><section class="world-mentors"><div class="world-section-head"><div><span>THE GUILD</span><h2>Meet your mentors</h2></div><small>Talk to them for directions</small></div><div class="world-mentor-grid">'+mentors.map(m=>'<button class="world-mentor '+m.color+'" data-mentor="'+m.id+'"><span class="world-mentor-avatar">'+m.icon+'</span><span><strong>'+esc(m.name)+'</strong><small>'+esc(m.role)+'</small></span><b>↗</b></button>').join('')+'</div></section>'+quest+'</div><footer class="world-foot"><span>WASD / ARROWS · EXPLORE THE LAB AFTER ARRIVAL</span><span>PROGRESS SAVES AUTOMATICALLY · NO STREAK PENALTIES</span></footer></div>';
+    root.querySelector('[data-enter]')?.addEventListener('click',()=>{Sound.sfx('open');close();window.dispatchEvent(new CustomEvent('enter-gradient-lab'));});
+    root.querySelectorAll('[data-mentor]').forEach(btn=>btn.addEventListener('click',()=>talk(btn.dataset.mentor)));
+    root.querySelectorAll('[data-region]').forEach(btn=>btn.addEventListener('click',()=>showRegion(btn.dataset.region)));
+  }
+  function talk(id) {
+    const m=mentors.find(x=>x.id===id); if(!m)return;
+    const lines=m.lines().map(text=>({who:'vela',name:m.name.toUpperCase(),color:'var(--'+m.color+')',text}));
+    Dialogue.play(lines,()=>{ if(open) render(); });
+  }
+  function showRegion(id) {
+    const r=regions.find(x=>x.id===id); if(!r)return;
+    const next=r.chapters.find(cid=>!Save.isDone(cid));
+    const text=regionDone(r)?'Every mission in this province is complete. Revisit its labs to improve your understanding.':next?CHAPTER[next].title+': '+CHAPTER[next].blurb:'This province is part of your next journey.';
+    Dialogue.play([{who:'sys',text:'**'+r.name.toUpperCase()+'** — '+r.lore},{who:'vela',text:text},{who:'vela',text:'Talk to Dr. Vela or enter the Gradient Lab to continue your active mission.'}],()=>{if(open)render();});
+  }
+  function openWorld() { open=true; render(); root.classList.remove('hidden'); document.body.classList.add('world-open'); }
+  function close() { open=false; root.classList.add('hidden'); document.body.classList.remove('world-open'); }
+  function refresh() { if(open) render(); }
+  return { open:openWorld, close, refresh, get isOpen(){return open;} };
+})();
