@@ -191,7 +191,7 @@ const LessonUI = (() => {
 
       const o = def.objectives.find(o => o.id === oid);
       Sound.sfx(result.stage ? (result.stage.xp >= 30 ? 'xpMedium' : 'xpSmall') : 'coin');
-      GameFeel?.objective?.({ label: o?.label || 'Experiment verified', detail: 'The lab recorded a new research milestone.', amount: result.xp });
+      GameFeel?.objective?.({ label: o ? o.label : 'Experiment verified', detail: 'The lab recorded a new research milestone.', amount: result.xp });
       renderObjectives();
       toast('Objective complete — ' + o.label, 'ok', '◆');
 
