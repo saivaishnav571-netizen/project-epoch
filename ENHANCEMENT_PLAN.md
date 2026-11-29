@@ -97,3 +97,14 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - No network leaderboard or analytics collection without a separate privacy and security design.
 - No replacement of the current vanilla JavaScript architecture with a new engine.
 - No claim of production readiness until manual browser testing is completed.
+
+
+## 7. The Frontier overworld and AI/ML Engineer guild
+
+- The start flow now opens a dedicated overworld before the Gradient Lab. The player sees five named provinces connected by an animated route, region states, landmarks and overall core-lab progress.
+- Five mentor NPCs (Dr. Vela, Ada, Lin, Noor and the Forgekeeper) offer dialogue with directions, explanations and the next recommended learning area.
+- The active quest board reads the player's saved progression and shows the next chapter, its next incomplete objective and its XP/badge reward.
+- Province unlocks follow the existing chapter sequence. Cleared regions receive a visual completion state; the World shortcut (M) lets players return to the map from the lab.
+- The map is responsive and honors reduced-motion preferences.
+- The overworld includes a curated nine-stage AI/ML engineering guild roadmap: Python/math, data engineering, classical ML, evaluation/responsible AI, PyTorch/deep learning, vision, NLP/transformers, RAG/agents, and deployment/MLOps/capstone. Each stage defines a proof-of-skill artifact and links to a reputable course or official documentation.
+- Important scope distinction: the original seven in-game labs are the neural-network foundation. They are not presented as sufficient to certify someone as a professional AI/ML engineer. The nine-stage guild roadmap is the broader target curriculum; its additional hands-on quests need to be implemented as playable labs in subsequent development passes.
