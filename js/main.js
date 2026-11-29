@@ -160,7 +160,7 @@
       prevLevel = lv;
     }
     refreshHUD();
-    if (Save.doneCount() !== prevDone) { prevDone = Save.doneCount(); refreshHint(); }
+    if (Save.doneCount() !== prevDone) { prevDone = Save.doneCount(); refreshHint(); World.refresh(); }
   });
 
   /* ============================================================
@@ -217,6 +217,8 @@
   /* ============================================================
      OVERLAYS
      ============================================================ */
+  $('#btnWorld').addEventListener('click', () => { Sound.sfx('open'); $game.classList.add('hidden'); World.open(); });
+  window.addEventListener('enter-gradient-lab', () => enterLab());
   $('#btnNotes').addEventListener('click', () => { Sound.sfx('click'); Notebook.open('chapters'); });
   $('#btnLib').addEventListener('click', () => { Sound.sfx('click'); Notebook.open('library'); });
   $('#btnTrials').addEventListener('click', () => { Sound.sfx('open'); Trials.open(); });
@@ -236,7 +238,7 @@
   });
 
   function blocked() {
-    return LessonUI.isOpen || Notebook.isOpen || Trials.isOpen || Dialogue.active || !$boot.classList.contains('hidden');
+    return LessonUI.isOpen || Notebook.isOpen || Trials.isOpen || Dialogue.active || World.isOpen || !$boot.classList.contains('hidden');
   }
 
   window.addEventListener('keydown', e => {
@@ -251,6 +253,7 @@
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); Notebook.open('chapters'); }
     else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); Notebook.open('library'); }
     else if (e.key === 't' || e.key === 'T') { e.preventDefault(); Trials.open(); }
+    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); $game.classList.add('hidden'); World.open(); }
   });
 
   /* ============================================================
@@ -345,47 +348,38 @@
   /* ============================================================
      START
      ============================================================ */
+  function enterLab() {
+    World.close();
+    $game.classList.remove('hidden');
+    $game.style.opacity = '0';
+    $game.style.transform = 'scale(0.98)';
+    $game.style.transition = 'opacity 0.5s cubic-bezier(0.2,0.9,0.2,1), transform 0.5s cubic-bezier(0.2,0.9,0.2,1)';
+    requestAnimationFrame(() => { $game.style.opacity = '1'; $game.style.transform = 'scale(1)'; });
+    Hub.start(blocked);
+    refreshHUD();
+    refreshHint();
+    Save.checkDaily();
+    showDailyReward();
+    setTimeout(() => {
+      if (!Save.hasSeen('intro')) {
+        Save.markSeen('intro');
+        Dialogue.play(INTRO, () => toast('Tip: talk to mentors in the World (M) whenever you need direction.', '', '◈'));
+      } else Hub.refresh();
+    }, 420);
+  }
+
   function startGame() {
     if ($boot.classList.contains('hidden')) return;
     Sound.boot();
     Sound.sfx('whoosh');
-
-    /* entrance animation */
     $boot.style.transition = 'opacity 0.5s, transform 0.5s';
     $boot.style.opacity = '0';
     $boot.style.transform = 'scale(1.02)';
     setTimeout(() => {
       $boot.classList.add('hidden');
-      $game.classList.remove('hidden');
-      $game.style.opacity = '0';
-      $game.style.transform = 'scale(0.98)';
-      $game.style.transition = 'opacity 0.5s cubic-bezier(0.2,0.9,0.2,1), transform 0.5s cubic-bezier(0.2,0.9,0.2,1)';
-      requestAnimationFrame(() => {
-        $game.style.opacity = '1';
-        $game.style.transform = 'scale(1)';
-      });
-
-      Hub.start(blocked);
-      refreshHUD();
-      refreshHint();
-
-      /* check daily reward */
-      Save.checkDaily();
-      showDailyReward();
-
-      setTimeout(() => {
-        if (!Save.hasSeen('intro')) {
-          Save.markSeen('intro');
-          Dialogue.play(INTRO, () => {
-            toast('Tip: click any station marker to jump straight in.', '', '◈');
-          });
-        } else {
-          Hub.refresh();
-        }
-      }, 420);
+      World.open();
     }, 500);
   }
-
   $btnStart.addEventListener('click', startGame);
   window.addEventListener('keydown', e => {
     if (!$boot.classList.contains('hidden') && (e.key === 'Enter' || e.key === ' ')) {
