@@ -8,8 +8,8 @@
   assert(typeof GameFeel.objective === 'function', 'objective feedback must exist');
   assert(typeof GameFeel.chapter === 'function', 'chapter feedback must exist');
   assert(typeof GameFeel.failure === 'function', 'failure feedback must exist');
-  assert(typeof window.VFX.researchBreakthrough === 'function', 'breakthrough VFX must exist');
-  assert(typeof window.Sound.sfx === 'function', 'sound director must exist');
+  assert(typeof VFX.researchBreakthrough === 'function', 'breakthrough VFX must exist');
+  assert(typeof Sound.sfx === 'function', 'sound director must exist');
   assert(typeof window.Trials.open === 'function', 'NEXUS trials must be available');
   assert(Trials.questionCount === 36, 'NEXUS question bank must contain 36 questions');
   assert(Trials.caseCount === 8, 'NEXUS must include eight applied case files');
