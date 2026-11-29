@@ -230,6 +230,7 @@
   });
 
   window.addEventListener('progress-reset', () => {
+    Guild.reset();
     prevLevel = Save.level();
     prevDone = Save.doneCount();
     refreshHUD();
