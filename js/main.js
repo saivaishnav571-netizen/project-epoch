@@ -260,10 +260,7 @@
   function showDailyReward() {
     const daily = Save.claimDaily();
     if (daily.claimed) {
-      Sound.sfx('badge');
-      VFX?.celebration?.(320, 180, 'medium');
-      toast(`Daily login bonus: +${daily.reward} XP`, 'ok', '🎁');
-      setTimeout(() => toast(`Streak: ${daily.streak} day${daily.streak > 1 ? 's' : ''}`, '', '🔥'), 600);
+      toast('Welcome back to the lab. Your research record is ready.', '', '◈');
     }
   }
 
