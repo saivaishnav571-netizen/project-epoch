@@ -189,10 +189,10 @@ const LessonUI = (() => {
       const result = Save.completeObj(def.id, oid);
       if (!result) return;
 
+      const o = def.objectives.find(o => o.id === oid);
       Sound.sfx(result.stage ? (result.stage.xp >= 30 ? 'xpMedium' : 'xpSmall') : 'coin');
       GameFeel?.objective?.({ label: o?.label || 'Experiment verified', detail: 'The lab recorded a new research milestone.', amount: result.xp });
       renderObjectives();
-      const o = def.objectives.find(o => o.id === oid);
       toast('Objective complete — ' + o.label, 'ok', '◆');
 
       /* VFX at objective list position */
