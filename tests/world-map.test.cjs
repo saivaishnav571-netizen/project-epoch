@@ -8,6 +8,8 @@ const world = read('js/world.js');
 const index = read('index.html');
 const main = read('js/main.js');
 const css = read('css/style.css');
+const guild = read('js/guild.js');
+const guildIndex = index.indexOf('js/guild.js');
 
 test('overworld is wired into the boot flow before entering the lab', () => {
   assert.match(index, /id="world"/);
@@ -29,13 +31,20 @@ test('world map has five gated provinces and interactive mentor directions', () 
   assert.match(world, /stage\?\.label/);
   assert.match(world, /stage\\?\.label|stage\?\.label/);
   assert.match(world, /regionUnlocked/);
+  assert.match(world, /Guild\\.open/);
 });
 
 test('career guild curriculum covers the full AI/ML engineering lifecycle', () => {
   for (const topic of ['Python & maths','Data engineering for ML','Classical machine learning','Evaluation & responsible ML','Deep learning with PyTorch','Computer vision & sequence models','NLP, transformers & LLMs','RAG, agents & generative AI','Deployment, MLOps & capstone']) {
     assert.ok(world.includes(topic), 'missing curriculum topic: '+topic);
   }
-  for (const url of ['course.fast.ai','developers.google.com/machine-learning/crash-course','huggingface.co/learn/llm-course','fullstackdeeplearning.com']) assert.ok(world.includes(url));
+  for (const url of ['cs50.harvard.edu/python','developers.google.com/machine-learning/crash-course','huggingface.co/learn/llm-course','fullstackdeeplearning.com']) assert.ok(world.includes(url));
+  assert.equal((guild.match(/id:'[^']+'/g)||[]).length, 9, 'nine playable engineering quests must exist');
+  assert.match(guild, /teach:\[/);
+  assert.match(guild, /boss:\{/);
+  assert.match(guild, /proof note is saved locally/);
+  assert.match(guild, /Save\.addXp\(q\.reward,'guild:'/);
+  assert.match(guild, /isUnlocked\(id\)/);
 });
 
 test('overworld is responsive and respects reduced motion', () => {
