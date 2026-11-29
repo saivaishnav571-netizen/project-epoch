@@ -23,8 +23,8 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 
 ### 2. NEXUS Trials
 
-- New `js/trials.js` adds a 28-question exam bank spanning neurons, optimization, backpropagation, data/generalization, convolution, attention and training/deployment.
-- The daily five-question set is deterministic for a player's local calendar date.
+- New `js/trials.js` adds a 36-question exam bank spanning neurons, optimization, backpropagation, data/generalization, convolution, attention and training/deployment.
+- The daily five-question set is deterministic for a player's local calendar date and always mixes three concept checks with two applied case files.
 - Each answer immediately reveals the correct choice and a concise explanation.
 - A first daily clear awards 4 XP per correct answer (maximum 20 XP). Replays are unlimited practice and cannot farm the daily reward.
 - No timer, lives, streak loss or negative XP is used.
@@ -50,7 +50,7 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - The streak flame is removed from the HUD; returning to the lab is welcoming, not a penalty loop.
 - `.github/workflows/quality.yml` syntax-checks JavaScript and runs save/progression regression tests.
 - `tests/save-trials.test.cjs` covers daily reward idempotency, XP bounds, mistake review, legacy-save defaults and Pixel affection.
-- `tests/game-feel.smoke.js` provides additional browser-console checks for the loaded feedback systems and NEXUS bank.
+- `tests/game-feel.smoke.js` provides additional browser-console checks for the loaded feedback systems, 36-question NEXUS bank, eight applied cases, daily 3+2 mix and responsive overlay layout.
 
 ## Controls
 
