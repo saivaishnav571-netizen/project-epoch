@@ -305,8 +305,6 @@ const LessonUI = (() => {
           teach: 'Teacher'
         };
         
-        Sound.sfx('badge');
-        setTimeout(() => Sound.sfx('level'), 260);
         
         const ch = CHAPTER[def.id];
         toast(`Chapter ${ch.num} complete — ${def.title}`, 'ok', '★');
@@ -334,14 +332,6 @@ const LessonUI = (() => {
           }, 1400);
         }
 
-        /* Cinematic VFX celebration */
-        const sheet = session.dom.sheet;
-        const rect = sheet.getBoundingClientRect();
-        triggerVFX('chapter', rect.width / 2, rect.height / 2);
-        setTimeout(() => triggerVFX('badge', rect.width / 2, rect.height / 2 - 40), 400);
-        if (!session.hintUsed) {
-          setTimeout(() => triggerVFX('celebrate', rect.width / 2, rect.height / 2 + 20, { tier: 'large' }), 800);
-        }
       }
       const body = session.dom.sheet;
       body.style.transition = 'transform 0.3s cubic-bezier(0.2,0.9,0.2,1), opacity 0.3s';
