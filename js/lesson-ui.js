@@ -223,7 +223,7 @@ const LessonUI = (() => {
 
     goto(step) {
       if (!session) return;
-      if (step === 'lab' && session.coachRequired && !session.coachPassed) {
+      if ((step === 'lab' || step === 'reflect') && session.coachRequired && !session.coachPassed) {
         toast('Watch the walkthrough and pass the concept check to unlock the workbench.', 'warn', '◎');
         Sound.sfx('err');
         return;
@@ -390,6 +390,7 @@ const LessonUI = (() => {
         if (typeof cleanup === 'function') {
           session.coachRequired = true;
           session.cleanups.push(cleanup);
+          session.stepHooks.push(step => { if (step !== 'concept') cleanup(); });
         }
       } catch (e) { console.error('Learning coach failed:', e); }
     }
