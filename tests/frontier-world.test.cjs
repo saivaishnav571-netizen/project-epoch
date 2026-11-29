@@ -50,22 +50,13 @@ test('wildlife FSM flees from a nearby player while passive creatures keep their
  assert.notDeepEqual([butterflies.x,butterflies.y],beforeButterflies,'butterflies should drift');
 });
 
-test('nature atlas is an optimized transparent 512px indexed PNG',()=>{
- const file=require('node:path').join(__dirname,'..','assets','world','nature-atlas.png');
- const png=fs.readFileSync(file);
- assert.deepEqual(Array.from(png.subarray(0,8)),[137,80,78,71,13,10,26,10]);
- assert.equal(png.readUInt32BE(16),512);
- assert.equal(png.readUInt32BE(20),512);
- assert.equal(png[24],8,'expected 8-bit palette PNG');
- assert.equal(png[25],3,'expected indexed-color PNG');
- const chunks=new Set();let offset=8;
- while(offset+12<=png.length){
-   const length=png.readUInt32BE(offset),type=png.toString('ascii',offset+4,offset+8);
-   chunks.add(type);offset+=12+length;
-   if(type==='IEND')break;
- }
- assert.ok(chunks.has('PLTE'),'palette is present');
- assert.ok(chunks.has('tRNS'),'real transparency is present');
- assert.ok(chunks.has('IDAT'),'image data is present');
- assert.ok(chunks.has('IEND'),'PNG stream is complete');
+test('nature atlas is a transparent 4×4 SVG sheet with all 16 named sprites',()=>{
+ const file=require('node:path').join(__dirname,'..','assets','world','nature-atlas.svg');
+ const svg=fs.readFileSync(file,'utf8');
+ assert.match(svg,/<svg[^>]+width="512"[^>]+height="512"[^>]+viewBox="0 0 512 512"/);
+ assert.match(svg,/shape-rendering="crispEdges"/);
+ const ids=[...svg.matchAll(/<g id="([^"]+)"/g)].map(match=>match[1]);
+ assert.equal(ids.length,16);
+ for(const id of ['oak-tree','pine-tree','moonwillow-tree','autumn-tree','berry-bush','fern-cluster','wildflower-patch','golden-reeds','mossy-boulder','mushroom-cluster','spotted-deer','red-fox','white-rabbit','great-owl','blue-butterflies','songbird'])assert.ok(ids.includes(id),'missing sprite '+id);
+ assert.doesNotMatch(svg,/<rect[^>]+width="512"[^>]+height="512"/,'the atlas must keep a transparent background');
 });
