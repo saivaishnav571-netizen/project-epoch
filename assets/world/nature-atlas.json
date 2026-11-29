@@ -7,7 +7,7 @@
     "columns": 4,
     "rows": 4,
     "cell": "128x128",
-    "spriteCanvas": "96x96",
+    "spriteCanvas": "64x64",
     "anchor": "bottom-center",
     "filtering": "nearest"
   },
@@ -45,5 +45,6 @@
     "contact_sheet_reviewed": true,
     "native_scale_reviewed": false,
     "in_engine_reviewed": false
-  }
+  },
+  "optimization": "Indexed PNG palette with transparency; 127-color global palette; alpha thresholded for crisp pixel edges."
 }
