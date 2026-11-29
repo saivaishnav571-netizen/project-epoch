@@ -121,7 +121,7 @@
   }
   function decor(c,d,t){
     const tree=d.sprite.endsWith('_tree'),rock=d.sprite==='mossy_boulder',mush=d.sprite==='mushroom_cluster';
-    const w=(tree?112:rock?66:mush?62:70)*d.scale,h=(tree?116:rock?62:mush?60:68)*d.scale;
+    const w=(tree?156:rock?82:mush?78:92)*d.scale,h=(tree?166:rock?74:mush?74:88)*d.scale;
     if(tree){c.fillStyle='rgba(11,20,22,.24)';c.beginPath();c.ellipse(d.x,d.y+1,25*d.scale,8*d.scale,0,0,Math.PI*2);c.fill();}
     sprite(c,d.sprite,d.x,d.y,w,h);
   }
