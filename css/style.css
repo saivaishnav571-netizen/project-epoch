@@ -1312,3 +1312,34 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
   .lc-video-progress i{transition:none}
   .lc-stage.is-playing *{animation:none!important}
 }
+
+
+/* Scene-by-scene focus: every chapter film changes its visual emphasis with the lesson. */
+.lc-stage[data-chapter="neuron"][data-step="0"] .lc-input{filter:drop-shadow(0 0 18px #ffb35c)}
+.lc-stage[data-chapter="neuron"][data-step="1"] .lc-wire{stroke:#ffb35c;stroke-width:9}
+.lc-stage[data-chapter="neuron"][data-step="2"] .lc-hidden{filter:drop-shadow(0 0 22px #5fd3c4)}
+.lc-stage[data-chapter="neuron"][data-step="3"] .lc-output{filter:drop-shadow(0 0 24px #9b8cff)}
+.lc-stage[data-chapter="loss"][data-step="0"] .lc-ball{filter:drop-shadow(0 0 20px #ffb35c)}
+.lc-stage[data-chapter="loss"][data-step="1"] .lc-curve{filter:drop-shadow(0 0 15px #9b8cff)}
+.lc-stage[data-chapter="loss"][data-step="2"] .lc-tangent{stroke:#ffb35c;stroke-width:9}
+.lc-stage[data-chapter="loss"][data-step="3"] .lc-ball{animation:lc-roll 2.2s ease-in-out infinite alternate}
+.lc-stage[data-chapter="backprop"][data-step="0"] .lc-wire{stroke:#5fd3c4;filter:drop-shadow(0 0 12px #5fd3c4)}
+.lc-stage[data-chapter="backprop"][data-step="1"] .lc-output{filter:drop-shadow(0 0 20px #9b8cff)}
+.lc-stage[data-chapter="backprop"][data-step="2"] .lc-backwire{stroke:#ffb35c;stroke-width:10;filter:drop-shadow(0 0 12px #ffb35c)}
+.lc-stage[data-chapter="backprop"][data-step="3"] .lc-node{filter:drop-shadow(0 0 10px #5fd3c4)}
+.lc-stage[data-chapter="data"][data-step="0"] .lc-axis{stroke:#f2e9d8;stroke-width:4}
+.lc-stage[data-chapter="data"][data-step="1"] .lc-train,.lc-stage[data-chapter="data"][data-step="1"] .lc-val{opacity:.9;filter:drop-shadow(0 0 10px #ffb35c)}
+.lc-stage[data-chapter="data"][data-step="2"] .lc-val{stroke-width:12;filter:drop-shadow(0 0 14px #ff6b8a)}
+.lc-stage[data-chapter="data"][data-step="3"] .lc-best{stroke-width:9;filter:drop-shadow(0 0 12px #ffb35c)}
+.lc-stage[data-chapter="conv"][data-step="0"] .lc-image-grid{filter:drop-shadow(0 0 12px #9b8cff)}
+.lc-stage[data-chapter="conv"][data-step="1"] .lc-kernel{filter:drop-shadow(0 0 18px #ffb35c)}
+.lc-stage[data-chapter="conv"][data-step="2"] .lc-kernel{fill:rgba(255,179,92,.55);stroke-width:9}
+.lc-stage[data-chapter="conv"][data-step="3"] .lc-response{filter:drop-shadow(0 0 20px #5fd3c4);fill:rgba(95,211,196,.5)}
+.lc-stage[data-chapter="token"][data-step="0"] .lc-token{filter:drop-shadow(0 0 12px #9b8cff)}
+.lc-stage[data-chapter="token"][data-step="1"] .lc-focus{filter:drop-shadow(0 0 18px #ffb35c)}
+.lc-stage[data-chapter="token"][data-step="2"] .lc-hidden{filter:drop-shadow(0 0 22px #5fd3c4)}
+.lc-stage[data-chapter="token"][data-step="3"] .lc-output{filter:drop-shadow(0 0 24px #9b8cff)}
+.lc-stage[data-chapter="forge"][data-step="0"] .lc-input{filter:drop-shadow(0 0 18px #ffb35c)}
+.lc-stage[data-chapter="forge"][data-step="1"] .lc-hidden{filter:drop-shadow(0 0 16px #5fd3c4)}
+.lc-stage[data-chapter="forge"][data-step="2"] .lc-wire{stroke:#ffb35c;filter:drop-shadow(0 0 10px #ffb35c)}
+.lc-stage[data-chapter="forge"][data-step="3"] .lc-output{filter:drop-shadow(0 0 24px #9b8cff)}
