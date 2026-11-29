@@ -113,7 +113,8 @@ const Save = (() => {
     perfectChapters: 0,
     xpHistory: [],
     hintsUsed: 0,
-    trials: { daily: {}, bestScore: 0, attempts: 0, review: {} }
+    trials: { daily: {}, bestScore: 0, attempts: 0, review: {} },
+    pixelPets: 0
   });
 
   let data = fresh();
@@ -243,7 +244,9 @@ const Save = (() => {
 
     /* --- NEXUS knowledge trials --- */
     trialRecord(date) { return data.trials.daily[date] || null; },
-    recordTrialAnswers(answers = []) {
+    recordTrialAnswers(answers = [], score = 0) {
+      data.trials.attempts = (data.trials.attempts || 0) + 1;
+      data.trials.bestScore = Math.max(data.trials.bestScore || 0, score);
       for (const answer of answers) {
         const prior = data.trials.review[answer.id];
         if (answer.isCorrect) {
@@ -289,6 +292,8 @@ const Save = (() => {
       save(); emit();
       return { firstClear: true, xp, record: data.trials.daily[date] };
     },
+    petPixel() { data.pixelPets = (data.pixelPets || 0) + 1; save(); return data.pixelPets; },
+    getPixelPets() { return data.pixelPets || 0; },
     getTrialStats() {
       return {
         bestScore: data.trials.bestScore || 0,
