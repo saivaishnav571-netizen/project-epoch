@@ -49,3 +49,23 @@ test('wildlife FSM flees from a nearby player while passive creatures keep their
  assert.deepEqual([owl.x,owl.y],beforeOwl,'perched owl should not wander');
  assert.notDeepEqual([butterflies.x,butterflies.y],beforeButterflies,'butterflies should drift');
 });
+
+test('nature atlas is an optimized transparent 512px indexed PNG',()=>{
+ const file=require('node:path').join(__dirname,'..','assets','world','nature-atlas.png');
+ const png=fs.readFileSync(file);
+ assert.deepEqual(Array.from(png.subarray(0,8)),[137,80,78,71,13,10,26,10]);
+ assert.equal(png.readUInt32BE(16),512);
+ assert.equal(png.readUInt32BE(20),512);
+ assert.equal(png[24],8,'expected 8-bit palette PNG');
+ assert.equal(png[25],3,'expected indexed-color PNG');
+ const chunks=new Set();let offset=8;
+ while(offset+12<=png.length){
+   const length=png.readUInt32BE(offset),type=png.toString('ascii',offset+4,offset+8);
+   chunks.add(type);offset+=12+length;
+   if(type==='IEND')break;
+ }
+ assert.ok(chunks.has('PLTE'),'palette is present');
+ assert.ok(chunks.has('tRNS'),'real transparency is present');
+ assert.ok(chunks.has('IDAT'),'image data is present');
+ assert.ok(chunks.has('IEND'),'PNG stream is complete');
+});
