@@ -1199,3 +1199,10 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 .guild-reward{margin:.6rem 0;font:1.8rem var(--f-display);color:var(--amber)}
 @media(max-width:520px){.guild-modal{padding:.45rem}.guild-sheet{max-height:96vh;padding:.8rem;border-radius:12px}.guild-step-actions{flex-direction:column-reverse}.guild-step-actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.guild-progress i{transition:none}}
+
+
+/* Session-only full-world preview */
+.world-preview-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;margin-top:.75rem;padding:.65rem .8rem;border:1px solid rgba(95,211,196,.35);border-radius:8px;background:rgba(95,211,196,.07);color:#a8e9df;font:.48rem var(--f-mono);letter-spacing:.08em;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.world-preview-toggle:hover,.world-preview-toggle.active{background:rgba(95,211,196,.16);border-color:var(--teal);transform:translateY(-1px)}
+.world-preview-toggle:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media(max-width:760px){.world-preview-toggle{width:100%;min-height:42px}}
