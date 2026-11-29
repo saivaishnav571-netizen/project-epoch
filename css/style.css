@@ -1343,3 +1343,38 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 .lc-stage[data-chapter="forge"][data-step="1"] .lc-hidden{filter:drop-shadow(0 0 16px #5fd3c4)}
 .lc-stage[data-chapter="forge"][data-step="2"] .lc-wire{stroke:#ffb35c;filter:drop-shadow(0 0 10px #ffb35c)}
 .lc-stage[data-chapter="forge"][data-step="3"] .lc-output{filter:drop-shadow(0 0 24px #9b8cff)}
+
+
+/* FIX: fit complete lesson artwork inside its frame and keep the lesson scrollable. */
+.sheet{min-height:0}
+.ls-body{min-height:0;min-width:0}
+.lc-video-frame{min-width:0}
+.lc-stage{
+  height:auto!important;
+  min-height:270px;
+  max-height:min(55vh,520px);
+  aspect-ratio:8 / 3;
+  overflow:hidden;
+}
+.lc-stage svg{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  min-width:0;
+  min-height:0;
+  max-width:none!important;
+  max-height:none;
+  overflow:hidden;
+}
+.lc-explainer,.lc-explainer-main,.lc-explainer-side{min-width:0}
+.lc-formula{overflow-wrap:anywhere;word-break:normal}
+@media(max-width:760px){
+  .lc-stage{min-height:220px;max-height:44vh;aspect-ratio:8 / 3}
+}
+@media(max-width:480px){
+  .lc-stage{min-height:190px;max-height:38vh}
+}
+@media(max-height:700px){
+  .sheet{max-height:98vh}
+  .lc-stage{max-height:48vh;min-height:210px}
+}
