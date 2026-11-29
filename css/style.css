@@ -822,3 +822,90 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:1.1rem 0}
   .boot-blurb{display:none}
   .boot-rule{margin:1rem auto}
 }
+
+
+/* ============================================================
+   EPOCH GAME FEEL UPGRADE — tactile, expressive, readable
+   ============================================================ */
+:root{
+  --gf-glow:rgba(95,211,196,.18);
+  --gf-surface:rgba(31,28,45,.94);
+}
+button,.btn,.hud-btn,.marker{
+  -webkit-tap-highlight-color:transparent;
+}
+button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-visible{
+  outline:2px solid var(--teal);
+  outline-offset:3px;
+}
+.btn,.hud-btn,.marker,.obj,.nb-card,.course{
+  will-change:transform;
+}
+.btn:not(:disabled):active,.hud-btn:active{
+  transform:translateY(2px) scale(.985);
+}
+.btn-primary{
+  position:relative;
+  overflow:hidden;
+}
+.btn-primary::after{
+  content:"";
+  position:absolute;
+  inset:-60% auto -60% -35%;
+  width:24%;
+  transform:translateX(-180%) rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent);
+  pointer-events:none;
+}
+.btn-primary:hover::after{
+  animation:gf-sheen .85s ease;
+}
+@keyframes gf-sheen{
+  to{transform:translateX(650%) rotate(18deg)}
+}
+.marker:not(.locked):hover{
+  filter:drop-shadow(0 0 12px rgba(95,211,196,.28));
+}
+.marker:not(.locked):active{transform:translate(-50%,-50%) scale(.94)}
+.marker.done .pin{
+  box-shadow:0 0 0 2px #0b0a11,0 0 12px rgba(184,233,134,.38);
+}
+.toast{
+  border-color:rgba(95,211,196,.26);
+  box-shadow:0 14px 36px -14px #000,0 0 22px rgba(95,211,196,.08);
+}
+.toast.ok{box-shadow:0 12px 32px -12px #000,0 0 22px rgba(184,233,134,.12)}
+.gf-pop{animation:gf-pop .42s cubic-bezier(.2,.9,.2,1)}
+.gf-success{animation:gf-success .48s cubic-bezier(.2,.9,.2,1)}
+.gf-error{animation:gf-error .32s ease}
+@keyframes gf-pop{
+  0%{transform:scale(1)}
+  42%{transform:scale(1.045)}
+  72%{transform:scale(.985)}
+  100%{transform:scale(1)}
+}
+@keyframes gf-success{
+  0%{transform:scale(1);filter:brightness(1)}
+  35%{transform:scale(1.035);filter:brightness(1.35)}
+  100%{transform:scale(1);filter:brightness(1)}
+}
+@keyframes gf-error{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-3px)}
+  75%{transform:translateX(3px)}
+}
+#gameAnnounce{position:absolute}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+  #crt,#vignette{opacity:.12}
+  .btn-primary::after{display:none}
+}
+@media (hover:none){
+  .btn-primary::after{display:none}
+  .marker .label{font-size:10px}
+}
