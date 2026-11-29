@@ -112,7 +112,8 @@ const Save = (() => {
     chaptersCompleted: 0,
     perfectChapters: 0,
     xpHistory: [],
-    hintsUsed: 0
+    hintsUsed: 0,
+    trials: { daily: {}, bestScore: 0, attempts: 0 }
   });
 
   let data = fresh();
@@ -133,6 +134,8 @@ const Save = (() => {
         data.settings = Object.assign({ sfx: true, music: true, shake: 100, flash: 100 }, p.settings || {});
         if (!data.xpHistory) data.xpHistory = [];
         if (!data.hintsUsed) data.hintsUsed = 0;
+        data.trials = Object.assign({ daily: {}, bestScore: 0, attempts: 0 }, p.trials || {});
+        data.trials.daily = Object.assign({}, (p.trials && p.trials.daily) || {});
       }
     } catch (e) { /* ignore */ }
     return data;
@@ -235,6 +238,34 @@ const Save = (() => {
       data.dailyClaimed = today;
       save(); emit();
       return { claimed: true, reward: 0, streak: data.streak };
+    },
+
+    /* --- NEXUS knowledge trials --- */
+    trialRecord(date) { return data.trials.daily[date] || null; },
+    completeTrial(date, score, total) {
+      const existing = data.trials.daily[date];
+      data.trials.attempts = (data.trials.attempts || 0) + 1;
+      data.trials.bestScore = Math.max(data.trials.bestScore || 0, score);
+      if (existing) {
+        save(); emit();
+        return { firstClear: false, xp: 0, record: existing };
+      }
+      const xp = Math.max(0, Math.min(total, score)) * 4;
+      data.trials.daily[date] = { score, total, xp, completedAt: Date.now() };
+      if (xp > 0) {
+        data.xp += xp;
+        data.xpHistory.push({ amount: xp, source: 'nexus-trial:' + date, time: Date.now(), total: data.xp });
+        if (data.xpHistory.length > 100) data.xpHistory.shift();
+      }
+      save(); emit();
+      return { firstClear: true, xp, record: data.trials.daily[date] };
+    },
+    getTrialStats() {
+      return {
+        bestScore: data.trials.bestScore || 0,
+        attempts: data.trials.attempts || 0,
+        completedDays: Object.keys(data.trials.daily || {}).length
+      };
     },
 
     getStreak() { return data.streak; },
