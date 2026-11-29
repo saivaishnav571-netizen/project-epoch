@@ -108,3 +108,11 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - The map is responsive and honors reduced-motion preferences.
 - The overworld includes a curated nine-stage AI/ML engineering guild roadmap: Python/math, data engineering, classical ML, evaluation/responsible AI, PyTorch/deep learning, vision, NLP/transformers, RAG/agents, and deployment/MLOps/capstone. Each stage defines a proof-of-skill artifact and links to a reputable course or official documentation.
 - Important scope distinction: the original seven in-game labs are the neural-network foundation. They are not presented as sufficient to certify someone as a professional AI/ML engineer. The nine-stage guild roadmap is the broader target curriculum; its additional hands-on quests need to be implemented as playable labs in subsequent development passes.
+
+
+### Frontier browser validation (2026-11-29)
+- All JavaScript syntax checks passed after the overworld addition.
+- All 10 Node regression tests passed: the original six save/progression tests plus four world/curriculum checks.
+- Headless Chromium passed at 1440×900 and 390×844: world entry, five provinces, five mentor NPCs, nine curriculum cards, NPC dialogue, return-to-world shortcut, entry to the Gradient Lab, and all seven existing teach-before-test chapter flows.
+- No browser page errors or console errors were observed in those tested flows; the world and page widths matched the viewport at both sizes.
+- The nine-stage Guild roadmap is curriculum guidance with resource links and project deliverables. The added nine stages are not yet playable in-game labs; that is the next major implementation milestone.
