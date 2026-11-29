@@ -144,11 +144,6 @@
     $('#xpTxt').textContent = Save.xp + ' XP';
     $('#lvlNum').title = RANKS[lv - 1] || 'Intern';
 
-    /* streak indicator */
-    const streak = Save.getStreak();
-    if (streak > 0) {
-      $('#xpTxt').textContent += `  🔥${streak}`;
-    }
   }
 
   let prevLevel = Save.level();
