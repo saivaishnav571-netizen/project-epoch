@@ -1223,3 +1223,5 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 .world-minimap-legend .gate-dot{background:#ffb35c;box-shadow:0 0 5px #ffb35c}
 .world-minimap-legend b{color:#fff;font-size:10px}
 @media(max-width:600px){.world-minimap{width:154px;padding:6px}.world-minimap-title{font-size:6px}.world-minimap-legend{font-size:6px}}
+
+.world-minimap-legend .guide-dot{background:#a68bd3;box-shadow:0 0 5px #a68bd3}
