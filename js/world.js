@@ -61,7 +61,8 @@ const World = (() => {
       const stage=s.chapter.stages?.find(item=>!Save.objDone(s.next,item.id));
       lines.push({who:'vela',name:m.name.toUpperCase(),color:'var(--'+m.color+')',text:'YOUR CURRENT QUEST: **'+s.chapter.title+'**. Next objective: **'+(stage?.label || 'Review the chapter and claim your badge')+'**. '+s.chapter.blurb+' Enter the Gradient Lab and follow the amber quest marker.'});
     } else {
-      lines.push({who:'vela',name:m.name.toUpperCase(),color:'var(--'+m.color+')',text:'You have cleared all seven foundation labs. Your next route is the nine-stage Engineering Guild path below: start with Python and maths, then data systems, classical ML, evaluation, deep learning, LLMs and production MLOps.'});
+      const nextGuild=Guild.nextUp();
+      lines.push({who:'vela',name:m.name.toUpperCase(),color:'var(--'+m.color+')',text:nextGuild ? 'You have cleared the seven foundation labs. Your next assignment is **'+nextGuild.name+'**. '+nextGuild.goal+' Defeat its boss and submit a proof note to earn '+nextGuild.reward+' XP.' : 'You have cleared all seven foundation labs and all nine Engineering Guild quests. Keep building, evaluating and maintaining real AI systems.'});
     }
     Dialogue.play(lines,()=>{ if(open) render(); });
   }
