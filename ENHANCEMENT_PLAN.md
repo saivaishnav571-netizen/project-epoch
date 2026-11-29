@@ -1,240 +1,88 @@
-# EPOCH Enhancement Plan: From Educational Tool → Dopamine-Driven Learning Game
+# EPOCH — Game Feel & Exam-Ready Learning Upgrade
 
-## 🎯 Current State Analysis
+**Status:** Implemented on `feat/epoch-game-feel-upgrade`; draft PR #1 is open against `master`.
 
-**Curriculum (7 Chapters - solid foundation):**
-1. **Neuron Desk** - Single neuron, decision boundaries, XOR wall → hidden layer fix
-2. **Loss Valley** - Gradient descent by hand → update rule → divergence
-3. **The Blame Chain** - Backprop in a 2-2-1 network (forward/backward pass)
-4. **The Data Kitchen** - Train/val split, overfitting, regularization
-5. **Convolution Corner** - 3×3 kernels, edge detection, custom inputs
-6. **Token Arcade** - Embeddings (king-man+woman=queen), attention spotlight
-7. **The Forge** - Build architecture, train on spiral, ship at 95%
+## Design goals
 
-**Strengths:** Hands-on interactives, real math, progressive complexity
-**Gaps:** Weak explanation-first flow, minimal dopamine loops, no spaced repetition, limited "aha!" moments, no social/progress sharing
+EPOCH should feel like a cozy research adventure while helping players retrieve and explain deep-learning concepts. Rewards are tied to learning actions, not time spent, login frequency, or fear of losing a streak.
 
----
+1. Preserve the original Gradient Lab pixel-art identity and all seven interactive chapters.
+2. Make successful actions feel immediate and readable through sound, motion, particles and clear language.
+3. Turn mistakes into useful revision data rather than punishments.
+4. Keep the game usable with keyboard, touch, reduced-motion preferences and existing local saves.
 
-## 🧠 DEEP LEARNING CONCEPTS EXPLAINED (The "Textbook" Layer)
+## Implemented
 
-### Chapter 1: The Neuron — The Atomic Unit
-**Concept:** A neuron = weighted sum + bias + nonlinearity
-```
-ŷ = σ(w₁x₁ + w₂x₂ + b)
-```
-- **Weights (w):** How much each input matters
-- **Bias (b):** The neuron's "mood" / threshold
-- **Activation (σ):** Squashes output to 0-1 (sigmoid) or -1 to 1 (tanh) or 0+ (ReLU)
-- **Decision Boundary:** In 2D, `w₁x₁ + w₂x₂ + b = 0` is a **straight line**
+### 1. Research feedback director
 
-**The XOR Problem:** One line cannot separate "exactly one input is on" — this is why single neurons fail at XOR. The fix: **stack neurons** (hidden layer) to bend space.
+- `js/game-feel.js` coordinates objective confirmations, short research-flow combos, failure recovery and chapter breakthroughs.
+- Three closely spaced objective completions progress through CLEAN, FLOW and RESEARCH STREAK callouts.
+- Chapter completion uses one coordinated breakthrough and badge reveal rather than stacking multiple large effects.
+- `js/audio.js` adds a research milestone cue; `js/vfx.js` adds a dedicated breakthrough particle effect.
+- `css/style.css` adds tactile button states, focus rings, responsive polish and reduced-motion behavior.
 
-**YouTube Ref:** 3Blue1Brown "Neural Networks" Ch.1-2, Karpathy "Zero to Hero" Lec 1
+### 2. NEXUS Trials
 
----
+- New `js/trials.js` adds a 28-question exam bank spanning neurons, optimization, backpropagation, data/generalization, convolution, attention and training/deployment.
+- The daily five-question set is deterministic for a player's local calendar date.
+- Each answer immediately reveals the correct choice and a concise explanation.
+- A first daily clear awards 4 XP per correct answer (maximum 20 XP). Replays are unlimited practice and cannot farm the daily reward.
+- No timer, lives, streak loss or negative XP is used.
+- The NEXUS panel is available from the HUD or with the `T` key.
 
-### Chapter 2: Loss & Gradient Descent — The Optimization
-**Concept:** Loss = "how wrong am I?" | Gradient = "which way is down?"
-```
-w ← w − η · dL/dw
-```
-- **Learning Rate (η):** Step size. Too small = slow. Too large = explode.
-- **Loss Landscape:** Valleys (good), hills (bad), plateaus (stuck)
-- **Gradient:** Slope at your feet. Follow it downhill.
+### 3. Persistent mistake review
 
-**Key Insight:** All of deep learning optimization is this one equation, repeated billions of times.
+- Missed concepts are stored in the existing local save.
+- Practice rounds can add new mistakes and a later correct answer can clear a concept from the review queue.
+- Players can also self-mark a concept as understood after reading its explanation.
+- Review records, daily clear records, best score and attempts survive refreshes.
+- Existing v1 saves receive default trial fields on load; no reset is required.
 
-**YouTube Ref:** 3Blue1Brown "Gradient Descent", Karpathy "Zero to Hero" Lec 2-3
+### 4. Pixel interaction
 
----
+- Walk close to Pixel and press `E` to pet her.
+- Pixel reacts with a purr, a small visual response and occasional milestone messages.
+- Affection count is saved as a cosmetic stat and never grants XP.
 
-### Chapter 3: Backpropagation — The Blame Game
-**Concept:** Chain rule applied to computation graph
-```
-Forward: x → W₁ → tanh → W₂ → sigmoid → loss
-Backward: loss → dL/dW₂ → dL/dW₁
-```
-- **Forward Pass:** Compute predictions
-- **Backward Pass:** Blame each weight proportionally to its contribution to error
-- **Autograd:** Frameworks automate this, but it's exactly the arithmetic you do by hand
+### 5. Progression and quality
 
-**YouTube Ref:** 3Blue1Brown "Backpropagation", Andrej Karpathy "Micrograd" (build autograd from scratch)
+- Passive daily-login XP is removed. XP is earned by completing experiments and the first daily NEXUS clear.
+- The streak flame is removed from the HUD; returning to the lab is welcoming, not a penalty loop.
+- `.github/workflows/quality.yml` syntax-checks JavaScript and runs save/progression regression tests.
+- `tests/save-trials.test.cjs` covers daily reward idempotency, XP bounds, mistake review, legacy-save defaults and Pixel affection.
+- `tests/game-feel.smoke.js` provides additional browser-console checks for the loaded feedback systems and NEXUS bank.
 
----
+## Controls
 
-### Chapter 4: Data & Generalization — The Honest Mirror
-**Concept:** Memorizing ≠ Learning
-- **Train/Val Split:** Training = study, Validation = exam
-- **Underfitting:** Model too simple → both losses high
-- **Overfitting:** Model memorizes noise → train loss ↓, val loss ↑
-- **Regularization:** Weight decay, dropout, early stopping, more data
+| Action | Control |
+|---|---|
+| Walk | WASD / arrow keys |
+| Use a station | E / Enter / Space while near a station |
+| Pet Pixel | E while near Pixel |
+| Open notebook | N |
+| Open library | L |
+| Open NEXUS Trials | T |
+| Dismiss active NEXUS panel | Escape |
+| Select NEXUS answer | Click or keys 1–4 |
+| Advance NEXUS question | Next button / Enter |
 
-**YouTube Ref:** fast.ai "Practical Deep Learning" Lesson 2-3
+## Validation status
 
----
+- GitHub Actions has passed the JavaScript syntax check and save/progression tests on the feature branch.
+- The browser smoke script is committed but requires a running game page and manual execution in DevTools.
+- A human visual playtest across desktop and mobile has not yet been completed. Do not treat static checks as proof of visual quality or runtime behavior.
 
-### Chapter 5: Convolutions — Weight Sharing for Vision
-**Concept:** Slide a 3×3 kernel across image
-- **Kernel:** 9 numbers that detect a pattern (edge, corner, texture)
-- **Weight Sharing:** Same 9 numbers used at every position → massive parameter reduction
-- **Stacking:** Edge → Texture → Part → Object → Face
+## Next production passes
 
-**YouTube Ref:** 3Blue1Brown "Convolutions", CS231n Lec 5
+1. Run the game in a real browser at desktop and mobile sizes; verify station interactions, dialogue, lesson flows, NEXUS, saves and Pixel proximity.
+2. Expand NEXUS with scenario-based questions that require calculations and interpreting model behavior, not only definitions.
+3. Add true spaced-repetition scheduling (due dates and interval growth) after collecting enough review history to tune it responsibly.
+4. Add optional multi-stage chapter trials that combine existing interactive labs into a final mastery encounter.
+5. Add more character moments and environmental animation only after the gameplay and accessibility checks remain green.
 
----
+## Non-goals
 
-### Chapter 6: Embeddings & Attention — Words as Coordinates
-**Concept:** 
-- **Embeddings:** Words → vectors in high-D space (king - man + woman ≈ queen)
-- **Attention:** Each word computes "relevance" to every other word (softmax of dot products)
-- **Transformer:** Stack attention + feedforward → GPT, BERT, etc.
-
-**YouTube Ref:** 3Blue1Brown "Attention", Karpathy "Zero to Hero" Lec 6-7, "The Illustrated Transformer" (blog)
-
----
-
-### Chapter 7: Architecture Design — The Forge
-**Concept:** Putting it all together
-- **Depth vs Width:** Depth = abstraction, Width = capacity
-- **Activations:** tanh (smooth), ReLU (sharp, fast), GELU (modern)
-- **Hyperparameters:** LR, weight decay, batch size, schedule
-- **Spiral Dataset:** Two interleaved arms — requires nonlinearity + depth
-
----
-
-## 🎮 DOPAMINE DESIGN PATTERNS (From Top Edu Games)
-
-### 1. **Duolingo / Khan Academy Patterns**
-- **Streaks** → Daily login bonus (already implemented ✓)
-- **XP Bars** → Visible progress every action
-- **League/Leaderboard** → Social comparison
-- **Crown Levels** → Revisit content at higher difficulty
-- **Hearts/Lives** → Tension + forgiveness mechanic
-
-### 2. **Brilliant.org Patterns**
-- **Interactive "Aha!" Moments** → Guided discovery, not lecture
-- **Instant Feedback** → Green check / red X within 200ms
-- **Progressive Disclosure** → One concept at a time
-- **Spaced Repetition** → Review cards appear at optimal intervals
-
-### 3. **CodeCombat / CheckiO Patterns**
-- **Visual Programming** → See code execute step-by-step
-- **Level Editor** → Create/share puzzles
-- **Achievement Badges** → Specific, named accomplishments
-- **Speedrun Timer** → Replayability
-
-### 4. **Kerbal Space Program / Zachtronics Patterns**
-- **Sandbox Mode** → Free experimentation after campaign
-- **Telemetry/Replay** → Watch your solution, optimize
-- **Constraints as Creativity** → "Build with only 2 layers"
-- **Export/Share** → "Here's my solution" → social dopamine
-
-### 5. **Modern Roguelike Patterns (Hades, Slay the Spire)**
-- **Meta-Progression** → Permanent upgrades between runs
-- **Build Variety** → Multiple valid strategies
-- **Daily/Weekly Seeds** → Shared challenge + leaderboard
-- **Unlockables** → New characters, modifiers, cosmetics
-
----
-
-## 🛠 IMPLEMENTATION ROADMAP
-
-### Phase 1: Core Loop Polish (Week 1)
-- [ ] **Explanation-First Flow**: Brief → Guess → Lab → Reflect (already structured, enhance clarity)
-- [ ] **Instant Feedback**: Particle bursts, sound, screen shake on correct/incorrect
-- [ ] **Progress Visualization**: XP bar animation, level-up fanfare, chapter completion cinematic
-- [ ] **Micro-Rewards**: "First try!" bonus, "No hints" badge, "Speed run" timer
-
-### Phase 2: Dopamine Systems (Week 2)
-- [ ] **Daily Challenge**: Unique seed each day, shared leaderboard
-- [ ] **Weekly Tournament**: "Best spiral architecture under 50 params"
-- [ ] **Sandbox Mode**: Unlocked after chapter 7 — free experimentation
-- [ ] **Achievement System**: 30+ named badges with rarity tiers
-- [ ] **Replay/Export**: Share solution as GIF or code snippet
-
-### Phase 3: Spaced Repetition & Mastery (Week 3)
-- [ ] **Review Queue**: Anki-style cards for concepts
-- [ ] **Mastery Stars**: 1★ complete, 2★ no hints, 3★ speedrun, 4★ teach it
-- [ ] **Concept Map**: Visual skill tree showing prerequisites
-- [ ] **Adaptive Hints**: System learns your weak spots
-
-### Phase 4: Social & Content (Week 4)
-- [ ] **Community Solutions**: Browse others' spiral architectures
-- [ ] **Level Editor**: Create custom decision boundary puzzles
-- [ ] **YouTube Integration**: Timestamped links in each chapter
-- [ ] **Export to Colab**: One-click notebook with your architecture
-
----
-
-## 🎨 SPECIFIC UX ENHANCEMENTS
-
-### Visual Feedback Upgrades
-```javascript
-// Current: Simple toast
-// Enhanced: 
-VFX.celebration(x, y, 'large')  // Chapter complete
-VFX.badgeEarned(x, y, 'Line Cook')  // New badge
-VFX.xpPop(x, y, 120)  // XP gain with particle trail
-VFX.perfectRun(x, y)  // No-hint completion
-```
-
-### Audio Design (from audio-design skill)
-- **Success**: Major pentatonic chime (C-E-G)
-- **Error**: Minor second (dissonant but short)
-- **Level Up**: Ascending arpeggio + sub-bass
-- **Discovery**: "Pop" with reverb tail
-- **Ambient**: Subtle lab hum, changes per chapter
-
-### Progression Visualization
-```
-┌─────────────────────────────────────┐
-│  LVL 3  Junior Intern     ████████░░  │  ← Animated fill
-│  420 / 540 XP                      │
-│  🔥 7-day streak  ★★★☆☆ mastery    │
-└─────────────────────────────────────┘
-```
-
----
-
-## 📚 YOUTUBE REFERENCE INTEGRATION
-
-Each chapter gets a **"Watch & Learn"** sidebar:
-| Chapter | Video | Timestamp | Concept |
-|---------|-------|-----------|---------|
-| Neuron | 3B1B NN Ch1 | 0:00-8:30 | What is a neuron? |
-| Neuron | Karpathy Z2H #1 | 12:00-25:00 | Micrograd intro |
-| Loss | 3B1B NN Ch2 | 0:00-12:00 | Gradient descent visual |
-| Backprop | 3B1B NN Ch3 | 0:00-15:00 | Chain rule visual |
-| Backprop | Karpathy Micrograd | 0:00-40:00 | Build autograd |
-| Data | fast.ai L2 | 20:00-45:00 | Train/val, overfitting |
-| Conv | 3B1B NN Ch5 | 0:00-10:00 | Convolution visual |
-| Token | 3B1B Attention | 0:00-20:00 | Attention mechanism |
-| Forge | Karpathy Z2H #6 | 0:00-60:00 | Build GPT from scratch |
-
----
-
-## 🎯 IMMEDIATE NEXT STEPS
-
-1. **Add "Concept Cards"** before each lab — 60-second interactive explanation
-2. **Implement "First Try" Bonus** — 25% XP boost for solving without hints
-3. **Add Chapter Completion Cinematic** — VFX + sound + badge unlock
-4. **Build Daily Challenge System** — Procedural seed, shared leaderboard
-5. **Create Sandbox Mode** — Unlock after Forge, export to Python/Colab
-
----
-
-## 💡 KEY INSIGHT: The "Aha!" Moment Design
-
-**Current:** User drags line → hits XOR wall → told "add hidden layer"
-**Better:** 
-1. User drags line for OR → succeeds → "Notice how the line separates?"
-2. User drags for AND → succeeds → "Different angle, same principle"
-3. User drags for XOR → **struggles** → system detects 30s of failure
-4. **Popup:** "You're not failing. The *geometry* is impossible. Watch this..." → **Animated visualization of why one line fails** → "But what if we had TWO lines?" → **Hidden layer unlock**
-
-This is the **"productive struggle → revelation"** pattern used by Brilliant, 3Blue1Brown, and the best educational games.
-
----
-
-*Document created for EPOCH enhancement. Each phase can be implemented independently.*
+- No login-only XP, punitive streaks, paywalls, artificial lives or forced timers.
+- No network leaderboard or analytics collection without a separate privacy and security design.
+- No replacement of the current vanilla JavaScript architecture with a new engine.
+- No claim of production readiness until manual browser testing is completed.
