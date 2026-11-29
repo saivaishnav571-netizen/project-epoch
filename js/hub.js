@@ -915,7 +915,8 @@ const Hub = (() => {
 
   function nearestGuide(){
     let best=null,bd=46;
-    for(const guide of Frontier.GUIDES){const d=dist(P.x,P.y,guide.x,guide.y);if(d<bd){best=guide;bd=d;}}
+    const questDistance=worldNodes.reduce((min,node)=>Math.min(min,dist(P.x,P.y,node.x,node.y)),Infinity);
+    for(const guide of Frontier.GUIDES){const d=dist(P.x,P.y,guide.x,guide.y);if(d<bd&&d<questDistance){best=guide;bd=d;}}
     return best;
   }
   function talkToGuide(guide){
