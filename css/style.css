@@ -914,7 +914,7 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 /* ============================================================
    NEXUS TRIALS — exam challenge interface
    ============================================================ */
-#trials{z-index:9800;overflow-y:auto;align-items:flex-start}
+#trials{z-index:9800;overflow-y:auto;align-items:stretch;flex-direction:column}
 #trials .tr-header{
   width:min(100%,920px);display:flex;align-items:center;justify-content:space-between;
   padding:1rem 1.25rem;margin:0 auto;border:1px solid var(--line);
