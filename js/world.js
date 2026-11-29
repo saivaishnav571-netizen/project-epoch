@@ -12,7 +12,7 @@ const World = (() => {
   ];
   const mentors = [
     { id:'vela', name:'Dr. Vela', role:'Your field mentor', icon:'✧', color:'amber',
-      lines:()=>['Welcome to the Frontier, researcher. The world is bigger than one lab. Every region represents a skill you will need as an AI engineer.','Follow the glowing route. I will explain the why; the experiments will teach you the how.','Your first destination is Origin Village. Learn what a neuron computes, then discover why a single straight line cannot solve every problem.'] },
+      lines:()=>['Welcome to the Frontier, researcher. The world is bigger than one lab. Every region represents a skill you will need as an AI engineer.','Follow the glowing route. I will explain the why; the experiments will teach you the how.','Tell me where you are in the route and I will point you to your next experiment.'] },
     { id:'ada', name:'Ada', role:'Mathematics cartographer', icon:'∑', color:'violet',
       lines:()=>['I map the mathematics beneath machine learning: vectors, matrices, probability and derivatives.','Do not memorise formulas in isolation. Ask what each quantity represents, then test it with numbers.','I can help you connect the equations to the experiment you are currently working on.'] },
     { id:'lin', name:'Lin', role:'Data ranger', icon:'⌁', color:'teal',
