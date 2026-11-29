@@ -10,6 +10,9 @@ const main = read('js/main.js');
 const css = read('css/style.css');
 const guild = read('js/guild.js');
 const hub = read('js/hub.js');
+const frontier = read('js/frontier-world.js');
+const renderer = read('js/frontier-renderer.js');
+const audio = read('js/audio.js');
 
 test('overworld is wired into the boot flow before entering the lab', () => {
   assert.match(index, /id="world"/);
@@ -81,18 +84,33 @@ test('game starts in the lab and provides a connected explorable frontier with a
  assert.match(hub,/function enterLabWorld\(\)/);
  assert.match(hub,/function drawWorld\(t\)/);
  assert.match(hub,/function drawMinimap\(\)/);
- assert.match(hub,/worldNodes = \[/);
+ assert.match(hub,/const worldNodes = Frontier\.QUESTS/);
  assert.match(hub,/openStation\(st\)/);
  assert.match(hub,/drawExitGate\(t\)/);
  assert.match(css,/\.world-minimap/);
 });
 
 
-test('frontier gate is visible, reachable and cannot overlap the Forge station',()=>{
+test('Frontier Gate and return gate are physically reachable and visible',()=>{
  assert.match(hub,/dist\(P\.x,P\.y,578,300\)<42/);
- assert.match(hub,/drawLight\(\);drawExitGate\(t\)/);
- assert.match(hub,/P\.x=320; P\.y=280/);
- assert.match(hub,/dist\(P\.x,P\.y,320,336\)<42/);
+ assert.match(hub,/drawExitGate\(t\)/);
+ assert.match(hub,/P\.x=Frontier\.SPAWN\.x;P\.y=Frontier\.SPAWN\.y/);
+ assert.match(hub,/Frontier\.GATE\.x,Frontier\.GATE\.y-12/);
  assert.match(hub,/PRESS E · EXPLORE FRONTIER/);
- assert.match(hub,/RETURN TO THE LAB · PRESS E/);
+ assert.match(hub,/PRESS E · RETURN TO GRADIENT LAB/);
+});
+
+test('living Frontier loads the pixel-art atlas, biomes, seeded props and ambient wildlife',()=>{
+ assert.ok(index.indexOf('js/frontier-world.js')<index.indexOf('js/frontier-renderer.js'));
+ assert.ok(index.indexOf('js/frontier-renderer.js')<index.indexOf('js/hub.js'));
+ assert.match(frontier,/function generate\(seed=/);
+ assert.match(frontier,/function updateWildlife/);
+ assert.match(frontier,/function validate\(world\)/);
+ for(const biome of ['ORIGIN VILLAGE','GRADIENT FOUNDRY','VISION WILDS','TOKEN ARCHIVES','MODEL CITADEL'])assert.ok(renderer.includes(biome)||frontier.includes(biome.toLowerCase()));
+ for(const place of ['paintVillage','foundry','wilds','archives','citadel'])assert.match(renderer,new RegExp(place));
+ assert.match(renderer,/nature-atlas\.png/);
+ assert.match(renderer,/imageSmoothingEnabled=false/);
+ assert.match(renderer,/drawMinimap/);
+ assert.match(audio,/frontier:\s*\{/);
+ assert.match(audio,/birdsong:/);
 });
