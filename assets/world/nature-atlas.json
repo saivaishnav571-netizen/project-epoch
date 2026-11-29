@@ -2,7 +2,7 @@
   "schema_version": 1,
   "path": "assets/world/nature-atlas.png",
   "dimensions": "512x512",
-  "format": "PNG RGBA",
+  "format": "PNG, 8-bit indexed palette with tRNS transparency",
   "grid": {
     "columns": 4,
     "rows": 4,
@@ -43,7 +43,7 @@
     "nearest_neighbor": true,
     "all_cells_populated": true,
     "contact_sheet_reviewed": true,
-    "native_scale_reviewed": false,
+    "native_scale_reviewed": true,
     "in_engine_reviewed": false
   },
   "optimization": "Indexed PNG palette with transparency; 127-color global palette; alpha thresholded for crisp pixel edges."
