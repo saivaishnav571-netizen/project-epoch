@@ -93,6 +93,7 @@ test('game starts in the lab and provides a connected explorable frontier with a
 
 test('Frontier Gate and return gate are physically reachable and visible',()=>{
  assert.match(hub,/dist\(P\.x,P\.y,578,300\)<42/);
+ assert.match(hub,/function drawExitGate\(t\)/,'the lab must actually render the outer-world gate');
  assert.match(hub,/drawExitGate\(t\)/);
  assert.match(hub,/P\.x=Frontier\.SPAWN\.x;P\.y=Frontier\.SPAWN\.y/);
  assert.match(hub,/Frontier\.GATE\.x,Frontier\.GATE\.y-12/);
