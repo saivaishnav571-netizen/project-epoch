@@ -36,3 +36,15 @@ test('Hub supports nearby E interactions and progression-aware guide dialogue',(
  assert.match(hub,/function updateCompanion\(/);
  assert.match(hub,/PRESS E · TALK/);
 });
+
+
+test('Frontier polish keeps ambience animated and mentor silhouettes readable',()=>{
+ assert.match(renderer,/function effects\(c,t\)/);
+ assert.match(renderer,/Water catches the dusk light/);
+ assert.match(renderer,/const sway=tree\?\.012:\.035/);
+ assert.match(renderer,/g\.role/);
+ assert.match(renderer,/Orbiting pixels/);
+ assert.match(renderer,/const portal=/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+ assert.match(css,/frontier-dialogue-pop/);
+});
