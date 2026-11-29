@@ -814,7 +814,7 @@ const Hub = (() => {
   }
 
   function enterWorld() { scene='world'; P.x=320; P.y=292; if(near) markerEls[near.id]?.classList.remove('near'); near=null; catNear=false; markersEl.style.display='none'; mini.classList.remove('hidden'); walkhintEl.textContent='WASD / ARROWS to explore · Walk to a glowing quest beacon and press E · Return through the gate'; walkhintEl.classList.remove('fade'); Sound.sfx('open'); toast('Welcome to the Frontier. Find a glowing quest beacon.','ok','✦'); }
-  function enterLabWorld() { scene='lab'; P.x=320; P.y=300; markersEl.style.display=''; mini.classList.add('hidden'); walkhintEl.textContent='WASD / ARROWS to walk · E to use a station or pet Pixel · Find the exit gate to explore'; walkhintEl.classList.remove('fade'); Sound.sfx('open'); }
+  function enterLabWorld() { scene='lab'; P.x=320; P.y=242; markersEl.style.display=''; mini.classList.add('hidden'); walkhintEl.textContent='WASD / ARROWS to walk · E to use a station or pet Pixel · Find the exit gate to explore'; walkhintEl.classList.remove('fade'); Sound.sfx('open'); }
   function toggleWorld() { if(scene==='lab') enterWorld(); else enterLabWorld(); }
 
   function drawWorld(t) {
