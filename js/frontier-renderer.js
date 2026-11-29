@@ -187,7 +187,9 @@
     const left=camera.x-130,right=camera.x+W+130,top=camera.y-130,bottom=camera.y+H+130,items=[];
     for(const d of layout.decor)if(d.x>=left&&d.x<=right&&d.y>=top&&d.y<=bottom)items.push({y:d.y,fn:()=>decor(c,d,t)});
     for(const a of layout.wildlife)if(a.x>=left&&a.x<=right&&a.y>=top&&a.y<=bottom)items.push({y:a.y,fn:()=>animal(c,a)});
-    for(const n of FW.QUESTS)items.push({y:n.y+2,fn:()=>beacon(c,n,t,save)});\n    for(const g of FW.GUIDES)items.push({y:g.y,fn:()=>guideSprite(c,g,t,g.id===nearGuideId)});\n    if(companion)items.push({y:companion.y,fn:()=>companionSprite(c,companion,t)});
+    for(const n of FW.QUESTS)items.push({y:n.y+2,fn:()=>beacon(c,n,t,save)});
+    for(const g of FW.GUIDES)items.push({y:g.y,fn:()=>guideSprite(c,g,t,g.id===nearGuideId)});
+    if(companion)items.push({y:companion.y,fn:()=>companionSprite(c,companion,t)});
     items.push({y:FW.GATE.y,fn:()=>returnGate(c,t,FW.GATE)});
     items.push({y:player.y,fn:()=>drawPlayer(t)});
     items.sort((a,b)=>a.y-b.y);for(const item of items)item.fn();c.restore();
@@ -199,7 +201,8 @@
     c.strokeStyle='rgba(187,166,126,.62)';c.lineWidth=4;c.lineCap='round';c.beginPath();
     FW.TRAIL.forEach((p,i)=>i?c.lineTo(p[0]*sx,p[1]*sy):c.moveTo(p[0]*sx,p[1]*sy));c.stroke();
     for(const r of FW.REGIONS){c.fillStyle='rgba(255,255,255,.055)';c.beginPath();c.arc(r.x*sx,r.y*sy,10,0,Math.PI*2);c.fill();}
-    for(const n of FW.QUESTS){c.fillStyle=save.isDone(n.id)?'#b8e986':save.unlocked(n.id)?'#ffbd70':'#777487';c.beginPath();c.arc(n.x*sx,n.y*sy,3.4,0,Math.PI*2);c.fill();}\n    for(const g of FW.GUIDES){c.fillStyle=g.accent;c.beginPath();c.arc(g.x*sx,g.y*sy,3.1,0,Math.PI*2);c.fill();c.strokeStyle='#101722';c.lineWidth=1;c.stroke();}
+    for(const n of FW.QUESTS){c.fillStyle=save.isDone(n.id)?'#b8e986':save.unlocked(n.id)?'#ffbd70':'#777487';c.beginPath();c.arc(n.x*sx,n.y*sy,3.4,0,Math.PI*2);c.fill();}
+    for(const g of FW.GUIDES){c.fillStyle=g.accent;c.beginPath();c.arc(g.x*sx,g.y*sy,3.1,0,Math.PI*2);c.fill();c.strokeStyle='#101722';c.lineWidth=1;c.stroke();}
     c.fillStyle='#ffb35c';c.beginPath();c.arc(FW.GATE.x*sx,FW.GATE.y*sy,3,0,Math.PI*2);c.fill();
     c.fillStyle='#fff';c.beginPath();c.arc(player.x*sx,player.y*sy,4,0,Math.PI*2);c.fill();
     c.strokeStyle='#5fd3c4';c.lineWidth=1;c.stroke();
