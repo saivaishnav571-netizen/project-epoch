@@ -221,10 +221,22 @@ const VFX = (() => {
   }
 
   function objectiveSolved(x, y) {
-    burst({ x, y, count: 10, colors: ['#5fd3c4', '#b8e986'], speed: 80, life: 1, size: 4 });
-    addTrauma(0.1);
-    hitStop(0.03, 0.15);
-    spawnPop(x, y, 'SOLVED', '#5fd3c4', 1);
+    burst({ x, y, count: 14, colors: ['#5fd3c4', '#b8e986', '#f2e9d8'], speed: 88, life: 1.05, size: 4 });
+    addTrauma(0.12);
+    hitStop(0.035, 0.18);
+    spawnPop(x, y, 'EXPERIMENT VERIFIED', '#5fd3c4', 1.08);
+  }
+
+  function researchBreakthrough(x, y, title = 'RESEARCH BREAKTHROUGH') {
+    if (reducedMotion) {
+      spawnPop(x, y, title, '#b8e986', 1.2);
+      return;
+    }
+    burst({ x, y, count: 38, colors: ['#b8e986', '#5fd3c4', '#ffb35c', '#9b8cff', '#f2e9d8'], speed: 150, life: 1.7, size: 6, gravity: false });
+    burst({ x, y, count: 22, colors: ['#ffcf9a', '#5fd3c4'], speed: 72, life: 1.3, size: 3, spread: Math.PI });
+    addTrauma(0.32);
+    hitStop(0.075, 0.1);
+    spawnPop(x, y - 18, title, '#b8e986', 1.35);
   }
 
   function stationActivate(x, y) {
