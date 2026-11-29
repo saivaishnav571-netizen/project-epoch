@@ -243,6 +243,22 @@ const Save = (() => {
 
     /* --- NEXUS knowledge trials --- */
     trialRecord(date) { return data.trials.daily[date] || null; },
+    recordTrialAnswers(answers = []) {
+      for (const answer of answers) {
+        const prior = data.trials.review[answer.id];
+        if (answer.isCorrect) {
+          if (prior) { prior.mastered = true; prior.lastCorrectAt = Date.now(); }
+        } else {
+          data.trials.review[answer.id] = {
+            id: answer.id, question: answer.question, options: answer.options,
+            correct: answer.correct, explanation: answer.explanation, area: answer.area,
+            misses: (prior?.misses || 0) + 1, mastered: false, lastMissedAt: Date.now()
+          };
+        }
+      }
+      save(); emit();
+    },
+
     completeTrial(date, score, total, answers = []) {
       const existing = data.trials.daily[date];
       data.trials.attempts = (data.trials.attempts || 0) + 1;
