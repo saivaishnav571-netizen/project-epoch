@@ -9,6 +9,7 @@ const index = read('index.html');
 const main = read('js/main.js');
 const css = read('css/style.css');
 const guild = read('js/guild.js');
+const hub = read('js/hub.js');
 
 test('overworld is wired into the boot flow before entering the lab', () => {
   assert.match(index, /id="world"/);
@@ -76,12 +77,12 @@ test('full-world preview is session-only and cannot launch or reward locked ques
 test('game starts in the lab and provides a connected explorable frontier with a live quest minimap',()=>{
  assert.match(main,/\$boot\.classList\.add\('hidden'\);\s*enterLab\(\)/);
  assert.match(main,/Hub\.toggleWorld\(\)/);
- assert.match(h,/function enterWorld\(\)/);
- assert.match(h,/function enterLabWorld\(\)/);
- assert.match(h,/function drawWorld\(t\)/);
- assert.match(h,/function drawMinimap\(\)/);
- assert.match(h,/worldNodes = \[/);
- assert.match(h,/openStation\(st\)/);
- assert.match(h,/drawExitGate\(t\)/);
- assert.match(c,/\.world-minimap/);
+ assert.match(hub,/function enterWorld\(\)/);
+ assert.match(hub,/function enterLabWorld\(\)/);
+ assert.match(hub,/function drawWorld\(t\)/);
+ assert.match(hub,/function drawMinimap\(\)/);
+ assert.match(hub,/worldNodes = \[/);
+ assert.match(hub,/openStation\(st\)/);
+ assert.match(hub,/drawExitGate\(t\)/);
+ assert.match(css,/\.world-minimap/);
 });
