@@ -1,0 +1,337 @@
+/* ============================================================
+   audio.js — WebAudio synth: sfx + generative ambience + music states
+   ============================================================ */
+'use strict';
+
+const Sound = (() => {
+  let ctx = null;
+  let master, sfxBus, musicBus, delay, fb;
+  let on = true, musicOn = true, booted = false;
+  let schedTimer = null, nextTime = 0, chordIdx = 0, step16 = 0;
+  let musicState = 'hub'; // 'hub' | 'lesson' | 'tense' | 'celebrate'
+  let currentChords = null;
+
+  function init() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.55;
+    master.connect(ctx.destination);
+
+    sfxBus = ctx.createGain();
+    sfxBus.gain.value = 0.9;
+    sfxBus.connect(master);
+
+    musicBus = ctx.createGain();
+    musicBus.gain.value = 0.0;
+    delay = ctx.createDelay(1.0);
+    delay.delayTime.value = 0.42;
+    fb = ctx.createGain();
+    fb.gain.value = 0.28;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1600;
+    musicBus.connect(delay);
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(lp);
+    lp.connect(master);
+    musicBus.connect(master);
+    return ctx;
+  }
+
+  function boot() {
+    if (booted) return;
+    booted = true;
+    init();
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    setMusicState('hub');
+  }
+
+  function now() { return ctx ? ctx.currentTime : 0; }
+
+  function tone({ freq = 440, type = 'square', dur = 0.12, gain = 0.12, slide = 0, when = 0, attack = 0.005, dest = null, filter = 0 }) {
+    if (!ctx) return;
+    const t = (when || now()) + 0;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(Math.max(20, freq), t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq + slide), t + dur);
+    let node = o;
+    if (filter) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = filter;
+      o.connect(f);
+      node = f;
+    }
+    node.connect(g);
+    g.connect(dest || sfxBus);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
+  function noise(dur = 0.1, gain = 0.05, hp = 800) {
+    if (!ctx) return;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const f = ctx.createBiquadFilter();
+    f.type = 'highpass'; f.frequency.value = hp;
+    const g = ctx.createGain(); g.gain.value = gain;
+    src.connect(f); f.connect(g); g.connect(sfxBus);
+    src.start();
+  }
+
+  /* ======================== SFX DEFINITIONS ======================== */
+  const SFX = {
+    /* UI micro-feedback */
+    click: () => { tone({ freq: 720, type: 'square', dur: 0.045, gain: 0.07, slide: 140 }); },
+    hover: () => { tone({ freq: 1400, type: 'sine', dur: 0.03, gain: 0.02 }); },
+    type: () => { tone({ freq: 1800 + Math.random() * 600, type: 'square', dur: 0.012, gain: 0.014 }); },
+    pop: () => { tone({ freq: 520, type: 'sine', dur: 0.08, gain: 0.09, slide: 260 }); },
+    toggle: () => { tone({ freq: 880, type: 'sine', dur: 0.06, gain: 0.05, slide: 200 }); },
+
+    /* Success / progress */
+    ok: () => {
+      const t = now();
+      [523.25, 659.25, 783.99].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.16, gain: 0.09, when: t + i * 0.07 }));
+    },
+    coin: () => {
+      const t = now();
+      tone({ freq: 987, type: 'square', dur: 0.06, gain: 0.06, when: t });
+      tone({ freq: 1318, type: 'square', dur: 0.14, gain: 0.06, when: t + 0.06 });
+    },
+    xpSmall: () => { tone({ freq: 660, type: 'sine', dur: 0.1, gain: 0.08, slide: 300 }); },
+    xpMedium: () => { tone({ freq: 523, type: 'triangle', dur: 0.15, gain: 0.09, slide: 400 }); },
+    xpLarge: () => {
+      const t = now();
+      [523, 659, 784].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.2, gain: 0.08, when: t + i * 0.06 }));
+    },
+    levelUp: () => {
+      const t = now();
+      [523, 659, 784, 1046, 1318, 1568].forEach((f, i) =>
+        tone({ freq: f, type: 'triangle', dur: 0.35, gain: 0.08, when: t + i * 0.07 }));
+    },
+    badge: () => {
+      const t = now();
+      [784, 988, 1175, 1568].forEach((f, i) =>
+        tone({ freq: f, type: 'sine', dur: 0.6, gain: 0.07, when: t + i * 0.12 }));
+    },
+    objective: () => {
+      const t = now();
+      [659, 784, 1046].forEach((f, i) => tone({ freq: f, type: 'sine', dur: 0.18, gain: 0.08, when: t + i * 0.05 }));
+    },
+    chapterComplete: () => {
+      const t = now();
+      [523, 659, 784, 1046, 1318, 1568, 2093].forEach((f, i) =>
+        tone({ freq: f, type: 'triangle', dur: 0.4, gain: 0.07, when: t + i * 0.06 }));
+    },
+
+    /* Negative / error */
+    err: () => {
+      tone({ freq: 190, type: 'sawtooth', dur: 0.18, gain: 0.07, slide: -70, filter: 900 });
+      noise(0.08, 0.02, 400);
+    },
+    fail: () => {
+      const t = now();
+      [392, 349, 294, 261].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.22, gain: 0.07, when: t + i * 0.12 }));
+    },
+    locked: () => {
+      tone({ freq: 220, type: 'square', dur: 0.12, gain: 0.06, slide: -100 });
+      noise(0.06, 0.03, 300);
+    },
+
+    /* Transitions */
+    open: () => {
+      tone({ freq: 300, type: 'sine', dur: 0.28, gain: 0.06, slide: 420 });
+      noise(0.18, 0.02, 1500);
+    },
+    close: () => { tone({ freq: 620, type: 'sine', dur: 0.2, gain: 0.05, slide: -380 }); },
+    whoosh: () => { noise(0.35, 0.035, 500); },
+    step: () => { tone({ freq: 160, type: 'sine', dur: 0.07, gain: 0.05, slide: -40 }); },
+    tick: () => { tone({ freq: 2200, type: 'square', dur: 0.02, gain: 0.02 }); },
+
+    /* Character / world */
+    meow: () => {
+      const t = now();
+      tone({ freq: 620, type: 'sawtooth', dur: 0.32, gain: 0.05, slide: 240, when: t, filter: 1400 });
+      tone({ freq: 880, type: 'sine', dur: 0.3, gain: 0.035, slide: -300, when: t + 0.04 });
+    },
+    purr: () => {
+      const t = now();
+      for (let i = 0; i < 4; i++) {
+        tone({ freq: 80 + Math.random() * 40, type: 'sine', dur: 0.3, gain: 0.02, when: t + i * 0.15 });
+      }
+    },
+    footstep: () => { noise(0.03, 0.015, 200); },
+
+    /* Teaching moments */
+    insight: () => {
+      const t = now();
+      tone({ freq: 880, type: 'sine', dur: 0.4, gain: 0.06, slide: 400, when: t });
+      tone({ freq: 1320, type: 'sine', dur: 0.3, gain: 0.04, when: t + 0.15 });
+    },
+    reveal: () => {
+      const t = now();
+      [440, 554, 659, 880].forEach((f, i) =>
+        tone({ freq: f, type: 'triangle', dur: 0.25, gain: 0.06, when: t + i * 0.08 }));
+    }
+  };
+
+  function sfx(name) {
+    if (!on || !ctx) return;
+    (SFX[name] || SFX.click)();
+  }
+
+  /* ======================== MUSIC STATES ======================== */
+  const MUSIC_STATES = {
+    hub: {
+      chords: [
+        [110.00, 164.81, 220.00, 261.63],   // Am7
+        [87.31, 130.81, 174.61, 220.00],    // Fmaj7
+        [130.81, 196.00, 246.94, 329.63],   // Cmaj7
+        [98.00, 146.83, 196.00, 246.94]     // G
+      ],
+      tempo: 0.42,
+      padGain: 0.04,
+      bellChance: 0.18,
+      bellGain: 0.02
+    },
+    lesson: {
+      chords: [
+        [130.81, 196.00, 261.63, 329.63],   // Cmaj7
+        [110.00, 164.81, 220.00, 277.18],   // Am7(add9)
+        [146.83, 220.00, 293.66, 369.99],   // Dm9
+        [98.00, 146.83, 196.00, 246.94]     // G
+      ],
+      tempo: 0.5,
+      padGain: 0.03,
+      bellChance: 0.12,
+      bellGain: 0.015
+    },
+    tense: {
+      chords: [
+        [116.54, 174.61, 233.08, 277.18],   // Bbm7
+        [110.00, 164.81, 220.00, 261.63],   // Am7
+        [123.47, 185.00, 246.94, 293.66],   // Bm7b5
+        [130.81, 196.00, 261.63, 311.13]    // Cm7
+      ],
+      tempo: 0.35,
+      padGain: 0.05,
+      bellChance: 0.08,
+      bellGain: 0.018
+    },
+    celebrate: {
+      chords: [
+        [130.81, 196.00, 261.63, 329.63],   // Cmaj7
+        [164.81, 246.94, 329.63, 415.30],   // Emaj7
+        [196.00, 293.66, 392.00, 493.88],   // Gmaj7
+        [220.00, 329.63, 440.00, 554.37]    // Amaj7
+      ],
+      tempo: 0.3,
+      padGain: 0.06,
+      bellChance: 0.3,
+      bellGain: 0.03
+    }
+  };
+
+  const PENTA = [440, 493.88, 523.25, 587.33, 659.25, 783.99, 880, 987.77, 1046.5];
+
+  function pad(freqs, when, dur, gain) {
+    freqs.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = 700;
+      o.type = i === 0 ? 'triangle' : 'sine';
+      o.frequency.value = f * (i === 0 ? 1 : 2) * (1 + (Math.random() - .5) * 0.002);
+      o.detune.value = (Math.random() - .5) * 8;
+      o.connect(filt); filt.connect(g); g.connect(musicBus);
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(gain, when + 1.6);
+      g.gain.linearRampToValueAtTime(0.0001, when + dur + 2.2);
+      o.start(when); o.stop(when + dur + 2.4);
+    });
+  }
+
+  function bell(f, when, gain = 0.03) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = f;
+    o.connect(g); g.connect(musicBus);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(gain, when + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 1.8);
+    o.start(when); o.stop(when + 1.9);
+  }
+
+  function schedule() {
+    if (!ctx || !musicOn) return;
+    const state = MUSIC_STATES[musicState] || MUSIC_STATES.hub;
+    const ahead = ctx.currentTime + 2.0;
+    while (nextTime < ahead) {
+      if (step16 % 16 === 0) {
+        pad(state.chords[chordIdx % state.chords.length], nextTime, 5.6, state.padGain);
+        chordIdx++;
+      }
+      if (Math.random() < state.bellChance) {
+        bell(PENTA[Math.floor(Math.random() * PENTA.length)], nextTime + Math.random() * 0.5, state.bellGain);
+      }
+      nextTime += state.tempo;
+      step16++;
+    }
+  }
+
+  function setMusicState(state) {
+    if (!MUSIC_STATES[state]) state = 'hub';
+    musicState = state;
+    chordIdx = 0;
+    step16 = 0;
+    nextTime = ctx ? ctx.currentTime + 0.3 : 0;
+    schedule();
+  }
+
+  function startMusic() {
+    if (!ctx) return;
+    if (musicOn) musicBus.gain.setTargetAtTime(0.5, ctx.currentTime, 1.5);
+    if (schedTimer) return;
+    nextTime = ctx.currentTime + 0.3;
+    schedTimer = setInterval(schedule, 600);
+    schedule();
+  }
+
+  function stopMusic() {
+    if (!ctx) return;
+    musicBus.gain.setTargetAtTime(0.0, ctx.currentTime, 0.4);
+  }
+
+  return {
+    boot,
+    sfx,
+    setMusicState,
+    get on() { return on; },
+    get musicOn() { return musicOn; },
+    setEnabled(v) {
+      on = !!v;
+      if (master) master.gain.setTargetAtTime(on ? 0.55 : 0.0, ctx.currentTime, 0.1);
+    },
+    setMusic(v) {
+      musicOn = !!v;
+      if (!ctx) return;
+      if (musicOn) { startMusic(); } else { stopMusic(); }
+    },
+    toggle() { this.setEnabled(!on); return on; }
+  };
+})();

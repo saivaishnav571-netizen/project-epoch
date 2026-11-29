@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0910" />
+<title>EPOCH — A Deep Learning Internship</title>
+<meta name="description" content="A cozy pixel-art game where you learn deep learning by doing: perceptrons, gradient descent, backpropagation, overfitting, convolutions, attention, and building your own network from scratch." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0910'/%3E%3Ccircle cx='4' cy='8' r='2' fill='%23ffb35c'/%3E%3Ccircle cx='12' cy='4' r='2' fill='%235fd3c4'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%239b8cff'/%3E%3Cpath d='M5.5 7.2 10.5 4.6M5.5 8.8 10.5 11.4' stroke='%23f2e9d8' stroke-width='.7'/%3E</svg>">
+</head>
+<body>
+<div id="crt" aria-hidden="true"></div>
+<div id="vignette" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- ============ TITLE ============ -->
+  <section id="boot" class="screen">
+    <canvas id="titlefx" aria-hidden="true"></canvas>
+    <div class="boot-inner">
+      <div class="boot-kicker">GRADIENT LAB · INTERN PROGRAM</div>
+      <h1 class="boot-title" data-text="EPOCH">EPOCH</h1>
+      <p class="boot-sub">a deep learning internship</p>
+      <div class="boot-rule"></div>
+      <p class="boot-blurb">Seven stations. One lab. Build a neural network<br>with your own hands — then ship it.</p>
+      <button id="btnStart" class="btn btn-primary btn-lg">▶ CLOCK IN</button>
+      <p class="boot-foot"><span class="kbd">ENTER</span> to start &nbsp;·&nbsp; progress saves automatically</p>
+      <p class="boot-credit">Curriculum follows <b>fast.ai</b> & Karpathy's <b>Zero to Hero</b> · original game, not affiliated</p>
+    </div>
+    <div class="boot-scan"></div>
+  </section>
+
+  <!-- ============ GAME / HUB ============ -->
+  <section id="game" class="screen hidden">
+    <header id="hud">
+      <div class="hud-left">
+        <div class="logo">EPOCH</div>
+        <div class="lvl">
+          <span class="lvl-tag">LVL <b id="lvlNum">1</b></span>
+          <div class="xpbar"><i id="xpfill"></i></div>
+          <span class="xp-txt" id="xpTxt">0 XP</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button class="hud-btn" id="btnNotes">NOTEBOOK <span class="kbd">N</span></button>
+        <button class="hud-btn" id="btnLib">LIBRARY <span class="kbd">L</span></button>
+        <button class="hud-btn icon" id="btnSound" title="Sound on/off" aria-label="Toggle sound">♪</button>
+      </div>
+    </header>
+
+    <div id="stage">
+      <div id="stage-inner">
+        <canvas id="hub" width="640" height="360" aria-label="The Gradient Lab"></canvas>
+        <div id="markers"></div>
+        <div id="walkhint" class="walkhint">WASD / ARROWS to walk &nbsp;·&nbsp; E to use a station &nbsp;·&nbsp; click a station to jump in</div>
+      </div>
+    </div>
+
+    <div id="hintbar">
+      <span id="hintText">Day one. Find your desk.</span>
+      <span class="hint-right" id="hintProg">0 / 7 chapters</span>
+    </div>
+  </section>
+
+  <!-- ============ DIALOGUE ============ -->
+  <div id="dialogue" class="hidden" role="dialog" aria-modal="true">
+    <div class="dlg-box">
+      <div class="dlg-portrait"><canvas id="portrait" width="192" height="192"></canvas></div>
+      <div class="dlg-main">
+        <div class="dlg-name" id="dlgName">DR. VELA</div>
+        <p class="dlg-text" id="dlgText"></p>
+        <div class="dlg-foot">
+          <span class="dlg-hint">click / <span class="kbd">SPACE</span></span>
+          <span class="dlg-count" id="dlgCount"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LESSON ============ -->
+  <div id="lesson" class="overlay hidden"></div>
+
+  <!-- ============ NOTEBOOK / LIBRARY ============ -->
+  <div id="notebook" class="overlay hidden"></div>
+
+  <div id="toasts" aria-live="polite"></div>
+  <div id="xpfloat"></div>
+</div>
+
+<noscript><div style="padding:2rem;color:#f2e9d8;font-family:monospace">EPOCH needs JavaScript enabled.</div></noscript>
+
+<script src="js/util.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/state.js"></script>
+<script src="js/nn.js"></script>
+<script src="js/portrait.js"></script>
+<script src="js/dialogue.js"></script>
+<script src="js/lesson-ui.js"></script>
+<script src="js/lessons/neuron.js"></script>
+<script src="js/lessons/loss.js"></script>
+<script src="js/lessons/backprop.js"></script>
+<script src="js/lessons/data.js"></script>
+<script src="js/lessons/conv.js"></script>
+<script src="js/lessons/token.js"></script>
+<script src="js/lessons/forge.js"></script>
+<script src="js/notebook.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
