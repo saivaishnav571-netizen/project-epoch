@@ -20,7 +20,7 @@ A cozy, hand-crafted pixel-art adventure world that feels like a small indie RPG
 The authored lantern trail passes near every quest beacon and the return gate. Procedural decoration is seeded, independent of rendering and collision, and is rejected near the trail, quest clearings and spawn. Only tree trunks receive small collision circles; canopy artwork does not imply a wall.
 
 ## Asset atlas
-`assets/world/nature-atlas.png` is a 4×4 atlas, 512×512 total, 128×128 cells. Each cell contains a 64×64 transparent source sprite centered in its 128×128 cell and anchored bottom-centre. Sampling is nearest-neighbour. Frame coordinates are recorded in `assets/world/nature-atlas.json`.
+`assets/world/nature-atlas.svg` is a transparent 4×4 atlas, 512×512 total, with 128×128 cells. Its crisp-edge vector sprites are anchored bottom-centre and sampled by the Canvas renderer as one texture. Frame IDs and coordinates are recorded in `assets/world/nature-atlas.json`.
 
 ## Interaction and readability
 - Quest beacons show the existing Save state: available, locked or cleared. They remain attached to the existing lesson IDs and unlock logic.
@@ -36,4 +36,4 @@ The authored lantern trail passes near every quest beacon and the return gate. P
 - Wildlife uses a small FSM (idle/wander → flee → return); it does not pathfind or chase the player.
 
 ## Provenance
-The 16-sprite sheet was generated on 2026-11-29 with OpenAI image generation from an original prompt describing fantasy pixel-art flora and fauna, without naming or imitating a specific game or living artist. The atlas was sliced, normalized to a shared bottom-centre anchor and packed into a single texture. OpenAI's Terms of Use effective 2026-01-01 state that, as between the user and OpenAI and to the extent permitted by law, the user owns Output; they also note that outputs may not be unique. See https://openai.com/policies/terms-of-use/. This record is not a guarantee of copyright exclusivity or clearance in every jurisdiction.
+The 16-sprite sheet is original SVG artwork hand-authored for EPOCH on 2026-11-29. Sprite proportions, silhouettes and palette were informed by an internally generated concept sheet; the shipped atlas is transparent vector geometry in a crisp-edge pixel-art style. No third-party game assets or artist names are used. This records asset provenance, not a claim of exclusive copyright protection.
