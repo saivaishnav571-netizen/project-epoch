@@ -25,6 +25,8 @@ test('world map has five gated provinces and interactive mentor directions', () 
   assert.match(world, /data-region/);
   assert.match(world, /NEXT OBJECTIVE/);
   assert.match(world, /YOUR CURRENT QUEST/);
+  assert.match(world, /lines\.push\(\{who:'vela'/);
+  assert.match(world, /stage\?\.label/);
   assert.match(world, /stage\\?\.label|stage\?\.label/);
   assert.match(world, /regionUnlocked/);
 });
