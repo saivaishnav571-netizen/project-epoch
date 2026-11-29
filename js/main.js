@@ -224,6 +224,8 @@
      ============================================================ */
   $('#btnNotes').addEventListener('click', () => { Sound.sfx('click'); Notebook.open('chapters'); });
   $('#btnLib').addEventListener('click', () => { Sound.sfx('click'); Notebook.open('library'); });
+  $('#btnTrials').addEventListener('click', () => { Sound.sfx('open'); Trials.open(); });
+  window.addEventListener('trials-closed', () => { Hub.refresh(); refreshHint(); });
 
   window.addEventListener('notebook-closed', () => {
     Hub.refresh();
@@ -239,12 +241,13 @@
   });
 
   function blocked() {
-    return LessonUI.isOpen || Notebook.isOpen || Dialogue.active || !$boot.classList.contains('hidden');
+    return LessonUI.isOpen || Notebook.isOpen || Trials.isOpen || Dialogue.active || !$boot.classList.contains('hidden');
   }
 
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (Notebook.isOpen) { Notebook.close(); return; }
+      if (Trials.isOpen) { Trials.close(); return; }
       return;
     }
     if (blocked()) return;
@@ -252,6 +255,7 @@
     if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); Notebook.open('chapters'); }
     else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); Notebook.open('library'); }
+    else if (e.key === 't' || e.key === 'T') { e.preventDefault(); Trials.open(); }
   });
 
   /* ============================================================
