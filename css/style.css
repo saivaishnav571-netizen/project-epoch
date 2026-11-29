@@ -1157,3 +1157,45 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 .world-next-objective{display:grid;gap:.3rem;margin:.85rem 0;padding:.7rem .8rem;border:1px solid rgba(95,211,196,.18);border-radius:8px;background:rgba(95,211,196,.045)}
 .world-next-objective small{font:.47rem var(--f-mono);letter-spacing:.12em;color:var(--teal)}
 .world-next-objective strong{font-size:.75rem;line-height:1.5;color:#e9e3d8}
+
+/* Playable Engineering Guild quests */
+.guild-open-btn{width:100%;margin-top:.85rem;min-height:38px;border:1px solid rgba(95,211,196,.3);border-radius:8px;background:rgba(95,211,196,.07);color:var(--teal);font: .52rem var(--f-mono);letter-spacing:.08em;cursor:pointer}
+.guild-open-btn:hover:not(:disabled){background:rgba(95,211,196,.14);border-color:var(--teal)}
+.guild-open-btn:disabled{opacity:.42;cursor:not-allowed}
+.world-guild-count{display:block;margin-top:.65rem;color:#9b95aa;font:.48rem var(--f-mono);letter-spacing:.1em}
+.guild-modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:1rem;background:rgba(5,6,13,.84);backdrop-filter:blur(12px);overflow:auto}
+.guild-sheet{width:min(100%,760px);max-height:min(92vh,900px);overflow:auto;padding:clamp(1rem,3vw,2rem);border:1px solid rgba(95,211,196,.25);border-radius:17px;background:radial-gradient(ellipse at 100% 0%,rgba(155,140,255,.12),transparent 42%),linear-gradient(160deg,#1a1929,#0f101b);box-shadow:0 35px 120px #000}
+.guild-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.guild-kicker{font:.55rem var(--f-mono);letter-spacing:.15em;color:var(--teal)}
+.guild-head h2{margin:.65rem 0 .35rem;font:clamp(.9rem,2vw,1.2rem) var(--f-display);line-height:1.6;color:var(--cream)}
+.guild-head p{font:.55rem var(--f-mono);letter-spacing:.08em;color:var(--amber)}
+.guild-close{width:38px;height:38px;border:1px solid var(--line);border-radius:9px;background:#12111d;color:var(--dim);font-size:1.5rem;cursor:pointer}
+.guild-progress{height:5px;margin:1rem 0 1.3rem;border-radius:10px;background:#302c40;overflow:hidden}.guild-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--violet));transition:width .2s}
+.guild-lesson,.guild-boss,.guild-proof,.guild-success{padding:clamp(1rem,3vw,1.5rem);border:1px solid var(--line);border-radius:12px;background:rgba(9,11,20,.52)}
+.guild-step-count{font:.52rem var(--f-mono);letter-spacing:.12em;color:var(--violet)}
+.guild-lesson h3,.guild-boss h3,.guild-proof h3{margin:.75rem 0;font-size:1.08rem;line-height:1.55;color:var(--cream)}
+.guild-lesson>p,.guild-proof>p{font-size:.9rem;line-height:1.8;color:#bcb6c8}
+.guild-step-dots{display:flex;gap:.4rem;margin:1.2rem 0}.guild-step-dots i{height:4px;flex:1;border-radius:8px;background:#383349}.guild-step-dots i.active{background:var(--teal)}.guild-step-dots i.done{background:var(--lime)}
+.guild-step-actions{display:flex;justify-content:space-between;gap:.7rem;margin-top:1rem}
+.guild-boss{margin-top:1rem;border-color:rgba(255,179,92,.28)}
+.guild-boss h3{font-size:1rem}
+.guild-options{display:grid;gap:.55rem;margin-top:1rem}
+.guild-option{display:flex;align-items:center;gap:.75rem;width:100%;padding:.8rem;border:1px solid var(--line);border-radius:9px;background:#171625;color:var(--cream);text-align:left;cursor:pointer;font-size:.86rem;line-height:1.5}
+.guild-option:hover{border-color:var(--teal);background:#1d202c}
+.guild-option b{display:grid;place-items:center;width:27px;height:27px;flex:0 0 auto;border:1px solid var(--line2);border-radius:6px;color:var(--amber);font:.62rem var(--f-mono)}
+.guild-feedback{margin-top:.8rem;min-height:2.2em;color:#a9a3b7;font-size:.83rem;line-height:1.6}
+.guild-feedback.good{color:var(--lime)}.guild-feedback.bad{color:var(--amber)}
+.guild-proof{margin-top:1rem;border-color:rgba(184,233,134,.28)}
+.guild-proof label{display:block;margin:.8rem 0 .35rem;color:#d6cfdf;font-size:.76rem}
+.guild-proof textarea,.guild-proof input{width:100%;padding:.75rem;border:1px solid var(--line2);border-radius:8px;background:#0c0d17;color:var(--cream);font: .8rem var(--f-body);resize:vertical}
+.guild-proof textarea:focus,.guild-proof input:focus{outline:2px solid var(--teal);outline-offset:2px}
+.guild-proof-help{margin:.6rem 0;color:#827d92;font-size:.68rem;line-height:1.6}
+.guild-claim{width:100%;margin-top:.6rem}.guild-claim:disabled{opacity:.45;cursor:not-allowed}
+.guild-success{text-align:center;margin-top:1rem;padding:clamp(1.2rem,4vw,2.5rem)}
+.guild-success-icon{font-size:2.8rem;color:var(--amber);text-shadow:0 0 28px rgba(255,179,92,.45)}
+.guild-success h3{margin:.7rem 0;font:1rem var(--f-display);color:var(--lime)}
+.guild-success>p{margin:.8rem auto;max-width:58ch;color:#b5afc1;font-size:.86rem;line-height:1.7}
+.guild-success blockquote{margin:1rem 0;padding:.8rem;border-left:2px solid var(--teal);background:rgba(95,211,196,.05);text-align:left;color:#aaa5b8;font-size:.78rem;line-height:1.65}
+.guild-reward{margin:.6rem 0;font:1.8rem var(--f-display);color:var(--amber)}
+@media(max-width:520px){.guild-modal{padding:.45rem}.guild-sheet{max-height:96vh;padding:.8rem;border-radius:12px}.guild-step-actions{flex-direction:column-reverse}.guild-step-actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.guild-progress i{transition:none}}
