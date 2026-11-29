@@ -233,11 +233,8 @@ const Save = (() => {
       const today = todayKey();
       if (data.dailyClaimed === today) return { claimed: false };
       data.dailyClaimed = today;
-      const reward = 50 + data.streak * 10;
-      data.xp += reward;
-      data.xpHistory.push({ amount: reward, source: `daily:streak${data.streak}`, time: Date.now(), total: data.xp });
       save(); emit();
-      return { claimed: true, reward, streak: data.streak };
+      return { claimed: true, reward: 0, streak: data.streak };
     },
 
     getStreak() { return data.streak; },
