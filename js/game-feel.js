@@ -47,7 +47,7 @@ const GameFeel = (() => {
 
     if (window.VFX) {
       const x = 320, y = 180;
-      if (intensity === 'large') VFX.celebration(x, y, 'large');
+      if (intensity === 'large') VFX.researchBreakthrough?.(x, y, label);
       else if (intensity === 'medium') VFX.celebration(x, y, 'small');
       else VFX.spawnPop(x, y, label, color, 1.05);
     }
@@ -63,7 +63,7 @@ const GameFeel = (() => {
     action({
       label: tier + ' · ' + label,
       detail,
-      sound: combo === 3 ? 'xpLarge' : 'objective',
+      sound: combo === 3 ? 'xpLarge' : 'research',
       intensity: combo === 3 ? 'medium' : 'small',
       target
     });
