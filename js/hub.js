@@ -65,6 +65,8 @@ const Hub = (() => {
   const held = new Set();
   const markerEls = {};
   let near = null;
+  let catNear = false;
+  let lastPetAt = 0;
   let blocked = () => false;
   let started = false;
   let meowTimer = 14;
@@ -657,7 +659,7 @@ const Hub = (() => {
   }
 
   function drawPrompt(t) {
-    if (!near) return;
+    if (!near && !catNear) return;
     const x = Math.round(P.x);
     const y = Math.round(P.y) - 40 + Math.sin(t * 4) * 1.5;
     ctx.save();
@@ -734,6 +736,7 @@ const Hub = (() => {
       e.preventDefault();
     }
     if (code === 'KeyE' || code === 'Space' || code === 'Enter') {
+      if (catNear) { e.preventDefault(); petPixel(); return; }
       if (near) { e.preventDefault(); openStation(near); }
       return;
     }
@@ -796,6 +799,7 @@ const Hub = (() => {
   }
 
   function updateNear() {
+    catNear = dist(P.x, P.y, cat.x, cat.y) < 24;
     let best = null, bd = 36;
     for (const st of STATIONS) {
       const d = dist(P.x, P.y, st.use.x, st.use.y);
@@ -806,6 +810,21 @@ const Hub = (() => {
       near = best;
       if (near) markerEls[near.id]?.classList.add('near');
     }
+  }
+
+  function petPixel() {
+    const now = performance.now();
+    if (!catNear || now - lastPetAt < 1800) return;
+    lastPetAt = now;
+    const count = Save.petPixel?.() || 1;
+    cat.bubble = 2.4;
+    cat.wait = rand(3, 5);
+    cat.tx = clamp(P.x + rand(-24, 24), 180, 470);
+    cat.ty = clamp(P.y + rand(-14, 14), 300, 340);
+    Sound.sfx('meow');
+    VFX?.spawnPop?.(P.x, P.y - 34, 'PURR...', '#b8e986', .85);
+    if (count % 5 === 0) toast('Pixel has officially accepted you as lab staff.', 'ok', '♥');
+    else toast(pick(['Pixel approves of your research.', 'A tiny purr for a big brain.', 'Pixel says: keep experimenting.']), '', '🐾');
   }
 
   function updateCat(dt, t) {
@@ -888,6 +907,7 @@ const Hub = (() => {
   return {
     start, refresh,
     get near() { return near; },
+    get catNear() { return catNear; },
     get player() { return P; },
     get isStarted() { return started; }
   };
