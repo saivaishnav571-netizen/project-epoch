@@ -14,11 +14,11 @@ const World = (() => {
     { id:'vela', name:'Dr. Vela', role:'Your field mentor', icon:'✧', color:'amber',
       lines:()=>['Welcome to the Frontier, researcher. The world is bigger than one lab. Every region represents a skill you will need as an AI engineer.','Follow the glowing route. I will explain the why; the experiments will teach you the how.','Your first destination is Origin Village. Learn what a neuron computes, then discover why a single straight line cannot solve every problem.'] },
     { id:'ada', name:'Ada', role:'Mathematics cartographer', icon:'∑', color:'violet',
-      lines:()=>['I map the mathematics beneath machine learning: vectors, matrices, probability and derivatives.','Do not memorise formulas in isolation. Ask what each quantity represents, then test it with numbers.','Your route: master the neuron, then visit Loss Valley. You will use gradients to make a model less wrong.'] },
+      lines:()=>['I map the mathematics beneath machine learning: vectors, matrices, probability and derivatives.','Do not memorise formulas in isolation. Ask what each quantity represents, then test it with numbers.','I can help you connect the equations to the experiment you are currently working on.'] },
     { id:'lin', name:'Lin', role:'Data ranger', icon:'⌁', color:'teal',
-      lines:()=>['A model is only as trustworthy as the evidence it learns from.','You will learn data cleaning, splits, leakage, baselines, metrics and error analysis.','When the Foundry opens, bring me a clean validation strategy. A high training score is not proof of a useful model.'] },
+      lines:()=>['A model is only as trustworthy as the evidence it learns from.','You will learn data cleaning, splits, leakage, baselines, metrics and error analysis.','Bring me your validation strategy when you reach the data missions.'] },
     { id:'noor', name:'Noor', role:'Applied AI explorer', icon:'◉', color:'blue',
-      lines:()=>['Computer vision and language models look different, but both learn useful representations from data.','In the Vision Wilds, kernels discover local patterns. In the Token Archives, attention connects context.','Your challenge is to explain what the model is attending to — not just celebrate a score.'] },
+      lines:()=>['Computer vision and language models look different, but both learn useful representations from data.','In the Vision Wilds, kernels discover local patterns. In the Token Archives, attention connects context.','I can help you choose a vision or language experiment when those provinces become available.'] },
     { id:'forge', name:'The Forgekeeper', role:'Engineering guild master', icon:'⬡', color:'rose',
       lines:()=>['A notebook experiment is not yet an engineered system.','A real engineer tests assumptions, tracks experiments, packages a model, serves predictions, monitors drift and documents trade-offs.','The Citadel is your capstone. You will combine the foundations into a reproducible project and defend your decisions.'] }
   ];
@@ -62,6 +62,13 @@ const World = (() => {
   function talk(id) {
     const m=mentors.find(x=>x.id===id); if(!m)return;
     const lines=m.lines().map(text=>({who:'vela',name:m.name.toUpperCase(),color:'var(--'+m.color+')',text}));
+    const s=current();
+    if (s.chapter) {
+      const stage=s.chapter.stages?.find(item=>!Save.objDone(s.next,item.id));
+      lines.push({who:'vela',name:m.name.toUpperCase(),color:'var(--'+m.color+')',text:'YOUR CURRENT QUEST: **'+s.chapter.title+'**. Next objective: **'+(stage?.label || 'Review the chapter and claim your badge')+'**. '+s.chapter.blurb+' Enter the Gradient Lab and follow the amber quest marker.'});
+    } else {
+      lines.push({who:'vela',name:m.name.toUpperCase(),color:'var(--'+m.color+')',text:'You have cleared all seven foundation labs. Your next route is the nine-stage Engineering Guild path below: start with Python and maths, then data systems, classical ML, evaluation, deep learning, LLMs and production MLOps.'});
+    }
     Dialogue.play(lines,()=>{ if(open) render(); });
   }
   function showRegion(id) {
