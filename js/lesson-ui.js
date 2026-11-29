@@ -68,6 +68,9 @@ const LessonUI = (() => {
 
     const paneBrief = mk('section', { class: 'pane', dataset: { pane: 'brief' }, role: 'tabpanel' });
     const paneConcept = mk('section', { class: 'pane', dataset: { pane: 'concept' }, hidden: true, role: 'tabpanel' });
+    const conceptHost = mk('div', { class: 'concept-lessons' });
+    const coachHost = mk('div', { class: 'concept-coach' });
+    paneConcept.append(conceptHost, coachHost);
     const paneLab = mk('section', { class: 'pane', dataset: { pane: 'lab' }, hidden: true, role: 'tabpanel' });
     const paneReflect = mk('section', { class: 'pane', dataset: { pane: 'reflect' }, hidden: true, role: 'tabpanel' });
     const body = mk('div', { class: 'ls-body' }, paneBrief, paneConcept, paneLab, paneReflect);
@@ -91,7 +94,7 @@ const LessonUI = (() => {
       });
     });
 
-    return { sheet, closeBtn, stepBtns, body, panes: { brief: paneBrief, concept: paneConcept, lab: paneLab, reflect: paneReflect }, objList, nextBtn };
+    return { sheet, closeBtn, stepBtns, body, panes: { brief: paneBrief, concept: paneConcept, lab: paneLab, reflect: paneReflect }, conceptHost, coachHost, objList, nextBtn };
   }
 
   function renderObjectives() {
@@ -373,14 +376,14 @@ const LessonUI = (() => {
     try { def.brief(dom.panes.brief, api); } catch (e) { console.error(e); dom.panes.brief.innerHTML = '<p class="prose">Something went wrong loading this chapter.</p>'; }
     try { 
       if (typeof def.concept === 'function') {
-        def.concept(dom.panes.concept, api);
+        def.concept(dom.conceptHost, api);
       } else {
         dom.panes.concept.hidden = true;
       }
     } catch (e) { console.error(e); dom.panes.concept.innerHTML = '<p class="prose">Something went wrong loading the concept.</p>'; }
     if (typeof window.LearningCoach?.mount === 'function' && typeof def.concept === 'function') {
       try {
-        const cleanup = LearningCoach.mount(dom.panes.concept, id, () => {
+        const cleanup = LearningCoach.mount(dom.coachHost, id, () => {
           if (!session || session.def.id !== id) return;
           session.coachPassed = true;
           updateNext();
