@@ -17,6 +17,7 @@ test('overworld is wired into the boot flow before entering the lab', () => {
   assert.match(main, /World\.open\(\)/);
   assert.match(main, /enter-gradient-lab/);
   assert.match(main, /World\.isOpen/);
+  assert.match(main, /Guild\.reset\(\)[\s\S]*World\.refresh\(\)/);
 });
 
 test('world map has five gated provinces and interactive mentor directions', () => {
