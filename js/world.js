@@ -49,7 +49,8 @@ const World = (() => {
   }
   function render() {
     const s = current();
-    const percent = Math.round(s.done / ORDER.length * 100);\n    const nextStage = s.chapter?.stages?.find(stage => !Save.objDone(s.next, stage.id));
+    const percent = Math.round(s.done / ORDER.length * 100);
+    const nextStage = s.chapter?.stages?.find(stage => !Save.objDone(s.next, stage.id));
     const quest = s.chapter
       ? '<div class="world-quest"><div class="world-quest-kicker">✦ YOUR ACTIVE QUEST</div><div class="world-quest-title">'+esc(s.chapter.title)+'</div><p>'+esc(s.chapter.blurb)+'</p><div class="world-next-objective"><small>NEXT OBJECTIVE</small><strong>'+esc(nextStage?.label || 'Review the chapter and claim your badge')+'</strong></div><div class="world-quest-meta"><span>REGION · '+esc(s.region?.name || 'THE FRONTIER')+'</span><span>REWARD · '+esc(s.chapter.xp)+' XP + badge</span></div><button class="btn btn-primary world-enter" data-enter>ENTER THE GRADIENT LAB →</button></div>'
       : '<div class="world-quest world-complete"><div class="world-quest-kicker">✦ FOUNDATIONS COMPLETE</div><div class="world-quest-title">The frontier is yours.</div><p>You have completed the original seven interactive labs. Your next guild path is advanced engineering: Python, data systems, classical ML, deployment and MLOps.</p><button class="btn btn-primary world-enter" data-enter>RETURN TO THE LAB →</button></div>';
