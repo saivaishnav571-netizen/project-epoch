@@ -28,6 +28,16 @@
     { id:'citadel', name:'MODEL CITADEL', x:1320, y:910, radius:300, tone:'#85869a',
       trees:['pine_tree','autumn_tree'], plants:['mossy_boulder','golden_reeds','fern_cluster','mushroom_cluster'] }
   ];
+  const GUIDES = [
+    {id:'vela',name:'Dr. Vela',role:'FIELD MENTOR',region:'origins',x:245,y:790,accent:'#ffbd70',mark:'V'},
+    {id:'ada',name:'Ada',role:'MATHEMATICS CARTOGRAPHER',region:'workshop',x:650,y:445,accent:'#b6a2ff',mark:'A'},
+    {id:'lin',name:'Lin',role:'DATA RANGER',region:'workshop',x:980,y:590,accent:'#d49a68',mark:'L'},
+    {id:'noor',name:'Noor',role:'APPLIED AI EXPLORER',region:'wilds',x:1260,y:445,accent:'#b9e78e',mark:'N'},
+    {id:'forgekeeper',name:'The Forgekeeper',role:'ENGINEERING GUILD MASTER',region:'citadel',x:1390,y:1090,accent:'#ff8f86',mark:'F'}
+  ];
+  function createCompanion(){
+    return {x:SPAWN.x-24,y:SPAWN.y+20,phase:0,hintCooldown:0,lastRegion:null};
+  }
   // An authored route connects the arrival clearing to every chapter stop and back.
   const TRAIL = [
     [960,1095],[820,940],[610,810],[430,700],[320,610],[380,470],
@@ -152,7 +162,7 @@
   }
 
   window.FrontierWorld={
-    WIDTH,HEIGHT,SPAWN,GATE,QUESTS,REGIONS,TRAIL,
-    generate,validate,distanceToTrail,updateWildlife
+    WIDTH,HEIGHT,SPAWN,GATE,QUESTS,REGIONS,GUIDES,TRAIL,
+    generate,validate,distanceToTrail,updateWildlife,createCompanion
   };
 })();
