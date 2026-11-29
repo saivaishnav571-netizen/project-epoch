@@ -130,8 +130,9 @@ const LessonUI = (() => {
       nextBtn.textContent = hasConcept ? 'Learn the concept →' : 'To the workbench →';
       nextBtn.classList.add('btn-primary');
     } else if (step === 'concept') {
-      nextBtn.textContent = 'To the workbench →';
-      nextBtn.classList.add('btn-primary');
+      nextBtn.textContent = session.coachRequired && !session.coachPassed ? 'Complete the learning check first' : 'To the workbench →';
+      nextBtn.disabled = !!(session.coachRequired && !session.coachPassed);
+      nextBtn.classList.add(session.coachRequired && !session.coachPassed ? 'btn-ghost' : 'btn-primary');
     } else if (step === 'lab') {
       nextBtn.textContent = 'Read the debrief →';
       nextBtn.classList.add('btn-primary');
@@ -222,6 +223,11 @@ const LessonUI = (() => {
 
     goto(step) {
       if (!session) return;
+      if (step === 'lab' && session.coachRequired && !session.coachPassed) {
+        toast('Watch the walkthrough and pass the concept check to unlock the workbench.', 'warn', '◎');
+        Sound.sfx('err');
+        return;
+      }
       const prev = session.step;
       if (prev === step) return;
       session.step = step;
@@ -354,7 +360,9 @@ const LessonUI = (() => {
       def, dom, step: 'brief', state: {}, cleanups: [], stepHooks: [], doneAll: false,
       hintUsed: false,
       firstTry: true,
-      conceptSeen: false
+      conceptSeen: false,
+      coachRequired: false,
+      coachPassed: false
     };
     root.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
@@ -370,6 +378,22 @@ const LessonUI = (() => {
         dom.panes.concept.hidden = true;
       }
     } catch (e) { console.error(e); dom.panes.concept.innerHTML = '<p class="prose">Something went wrong loading the concept.</p>'; }
+    if (typeof window.LearningCoach?.mount === 'function' && typeof def.concept === 'function') {
+      try {
+        const cleanup = LearningCoach.mount(dom.panes.concept, id, () => {
+          if (!session || session.def.id !== id) return;
+          session.coachPassed = true;
+          updateNext();
+          Sound.sfx('research');
+          toast('Concept understood. Workbench unlocked.', 'ok', '✓');
+        });
+        if (typeof cleanup === 'function') {
+          session.coachRequired = true;
+          session.cleanups.push(cleanup);
+        }
+      } catch (e) { console.error('Learning coach failed:', e); }
+    }
+
     try {
       const cleanup = def.lab(dom.panes.lab, api);
       if (typeof cleanup === 'function') session.cleanups.push(cleanup);
