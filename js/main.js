@@ -261,6 +261,7 @@
     const daily = Save.claimDaily();
     if (daily.claimed) {
       toast('Welcome back to the lab. Your research record is ready.', '', '◈');
+      if (daily.streak > 1) setTimeout(() => toast(`${daily.streak}-day research rhythm · no pressure to keep a streak`, '', '✦'), 520);
     }
   }
 
