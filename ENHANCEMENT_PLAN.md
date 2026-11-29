@@ -70,7 +70,7 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 
 - GitHub Actions has passed the JavaScript syntax check and save/progression tests on the feature branch.
 - GitHub Actions passed on the latest feature-branch commit (syntax check + all 6 save/progression tests).
-- Headless Chromium interaction QA passed at 1440×900 and 390×844: boot, first chapter open/close, NEXUS HUD + `T` shortcut, answer feedback, daily first-clear reward, mistake review, and no page/console errors.
+- Headless Chromium interaction QA passed at 1440×900 and 390×844: boot, first chapter open/close, NEXUS HUD + `T` shortcut, answer feedback, daily first-clear reward, mistake review, Pixel proximity/first pet with saved affection, and no page/console errors.
 - The mobile NEXUS layout was corrected after QA found horizontal overflow; the overlay now stacks its header and content vertically. The browser smoke script asserts this layout contract.
 - A human visual playtest on real desktop/mobile devices is still outstanding; headless checks are not a substitute for that final visual pass.
 
