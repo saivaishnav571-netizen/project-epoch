@@ -13,7 +13,7 @@ window.__epochLearningSmoke = (async () => {
     const next = document.querySelector('#lesson .ls-foot button');
     assert(next.disabled, id + ' keeps the workbench locked before the check');
     document.querySelector('#lesson .step-btn[data-step="lab"]').click();
-    assert(!document.querySelector('#lesson .pane[data-pane="lab"]').hidden, id + ' must remain on concept after blocked navigation') === false;
+    assert(document.querySelector('#lesson .pane[data-pane="lab"]').hidden, id + ' must remain on concept after blocked navigation');
     document.querySelector('#lesson .step-btn[data-step="reflect"]').click();
     assert(document.querySelector('#lesson .pane[data-pane="concept"]').hidden === false, id + ' must block debrief before the check');
     document.querySelector('#lesson .lc-option[data-answer="' + correct + '"]').click();
