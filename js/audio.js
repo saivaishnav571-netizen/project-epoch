@@ -113,6 +113,7 @@ const Sound = (() => {
     },
     xpSmall: () => { tone({ freq: 660, type: 'sine', dur: 0.1, gain: 0.08, slide: 300 }); },
     xpMedium: () => { tone({ freq: 523, type: 'triangle', dur: 0.15, gain: 0.09, slide: 400 }); },
+    research: () => { const t = now(); [740, 988, 1480].forEach((f, i) => tone({ freq: f, type: 'sine', dur: 0.18, gain: 0.055, when: t + i * 0.045 })); },
     xpLarge: () => {
       const t = now();
       [523, 659, 784].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.2, gain: 0.08, when: t + i * 0.06 }));
