@@ -24,6 +24,7 @@ const Hub = (() => {
   const worldNodes = Frontier.QUESTS;
   const worldLayout = Frontier.generate(0x45504f43);
   const worldCamera = { x:0, y:0 };
+  let lastAmbientChirp = 0;
   const mini = document.createElement('div'); mini.className='world-minimap hidden'; mini.innerHTML='<div class="world-minimap-title">FIELD ATLAS <span>LIVE POSITION</span></div><canvas width="220" height="140" aria-label="Frontier map showing quest beacons, return gate and player position"></canvas><div class="world-minimap-legend"><i class="quest-dot"></i> QUEST <b>●</b> YOU <i class="gate-dot"></i> GATE</div>'; $('#stage-inner').appendChild(mini);
   const miniCtx = mini.querySelector('canvas').getContext('2d');
 
@@ -830,12 +831,13 @@ const Hub = (() => {
     if(near)markerEls[near.id]?.classList.remove('near');near=null;catNear=false;
     markersEl.style.display='';mini.classList.remove('hidden');snapWorldCamera();
     walkhintEl.textContent='THE FRONTIER · WASD / ARROWS TO EXPLORE · E AT A QUEST BEACON · FIND THE GATE TO RETURN';
-    walkhintEl.classList.remove('fade');Sound.sfx('open');toast('The frontier is alive. Follow the lantern trail.','ok','✦');
+    walkhintEl.classList.remove('fade');Sound.sfx('open');Sound.setMusicState('frontier');
+    lastAmbientChirp=performance.now();toast('The frontier is alive. Follow the lantern trail.','ok','✦');
   }
   function enterLabWorld(){
     scene='lab';P.x=320;P.y=242;markersEl.style.display='';mini.classList.add('hidden');
     walkhintEl.textContent='WASD / ARROWS to walk · E to use a station or pet Pixel · Exit through the glowing gate on the right';
-    walkhintEl.classList.remove('fade');Sound.sfx('open');
+    walkhintEl.classList.remove('fade');Sound.sfx('open');Sound.setMusicState('hub');
   }
   function toggleWorld(){if(scene==='lab')enterWorld();else enterLabWorld();}
   function drawWorld(t){FrontierRenderer.draw(ctx,t,P,worldCamera,worldLayout,Save,drawPlayer);}
@@ -906,7 +908,10 @@ const Hub = (() => {
     movePlayer(dt);
     if(scene==='lab') updateNear(); else { near=null; catNear=false; }
     if(scene==='lab') updateCat(dt,t);
-    else { updateWorldCamera(dt); Frontier.updateWildlife(worldLayout,P,Math.min(dt,.05)); }
+    else {
+      updateWorldCamera(dt);Frontier.updateWildlife(worldLayout,P,Math.min(dt,.05));
+      if(t-lastAmbientChirp>23000){Sound.sfx('birdsong');lastAmbientChirp=t;}
+    }
 
     ctx.clearRect(0, 0, W, H);
     if(scene==='world') drawWorld(t); else { ctx.drawImage(bg,0,0); drawScreens(t); drawClock(t); drawBulbs(t); drawGlowPools(t); }
