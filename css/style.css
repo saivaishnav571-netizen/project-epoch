@@ -1210,3 +1210,16 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 
 /* Connected overworld HUD */
 .world-minimap{position:absolute;right:12px;top:12px;z-index:8;width:240px;padding:9px;border:1px solid rgba(95,211,196,.32);border-radius:10px;background:rgba(9,12,22,.88);box-shadow:0 12px 35px rgba(0,0,0,.35);pointer-events:none}.world-minimap-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;color:#f2e9d8;font:7px var(--f-mono);letter-spacing:.12em}.world-minimap-title span{color:var(--teal)}.world-minimap canvas{width:100%;height:auto;border-radius:5px;background:#10131f}.world-minimap-legend{display:flex;gap:12px;margin-top:5px;color:#aaa5b8;font:7px var(--f-mono)}.world-minimap-legend i{width:6px;height:6px;border-radius:50%;background:var(--amber);margin:auto 0}.world-minimap-legend b{color:#fff;font-size:10px}@media(max-width:600px){.world-minimap{width:150px;right:6px;top:6px;padding:6px}.world-minimap-title{font-size:6px}.world-minimap-legend{font-size:6px}}
+
+
+/* Living Frontier field atlas */
+.world-minimap{width:248px;padding:10px;border-color:rgba(129,205,182,.4);background:rgba(8,17,23,.9);backdrop-filter:blur(6px)}
+.world-minimap-title{font-size:8px;letter-spacing:.14em;color:#e9e1cf}
+.world-minimap-title span{color:#84d7bf}
+.world-minimap canvas{display:block;image-rendering:pixelated;border:1px solid rgba(210,195,155,.16)}
+.world-minimap-legend{align-items:center;gap:7px;font-size:7px;letter-spacing:.08em}
+.world-minimap-legend i{display:inline-block;width:6px;height:6px;border-radius:50%}
+.world-minimap-legend .quest-dot{background:#ffbd70;box-shadow:0 0 5px #ffbd70}
+.world-minimap-legend .gate-dot{background:#ffb35c;box-shadow:0 0 5px #ffb35c}
+.world-minimap-legend b{color:#fff;font-size:10px}
+@media(max-width:600px){.world-minimap{width:154px;padding:6px}.world-minimap-title{font-size:6px}.world-minimap-legend{font-size:6px}}
