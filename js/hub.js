@@ -24,6 +24,8 @@ const Hub = (() => {
   const worldNodes = Frontier.QUESTS;
   const worldLayout = Frontier.generate(0x45504f43);
   const worldCamera = { x:0, y:0 };
+  const companion = Frontier.createCompanion();
+  let nearGuide = null;
   let lastAmbientChirp = 0;
   const mini = document.createElement('div'); mini.className='world-minimap hidden'; mini.innerHTML='<div class="world-minimap-title">FIELD ATLAS <span>LIVE POSITION</span></div><canvas width="220" height="140" aria-label="Frontier map showing quest beacons, mentor guides, return gate and player position"></canvas><div class="world-minimap-legend"><i class="quest-dot"></i> QUEST <i class="guide-dot"></i> GUIDE <b>●</b> YOU <i class="gate-dot"></i> GATE</div>'; $('#stage-inner').appendChild(mini);
   const miniCtx = mini.querySelector('canvas').getContext('2d');
@@ -801,6 +803,7 @@ const Hub = (() => {
       e.preventDefault();
       if (scene === 'lab' && dist(P.x,P.y,578,300)<42) { enterWorld(); return; }
       if (scene === 'world' && dist(P.x,P.y,Frontier.GATE.x,Frontier.GATE.y-12)<50) { enterLabWorld(); return; }
+      if(scene==='world' && nearGuide){talkToGuide(nearGuide);return;}
       if (scene === 'world') { const node=worldNodes.reduce((best,n)=>dist(P.x,P.y,n.x,n.y)<(best?best.d:42)?{node:n,d:dist(P.x,P.y,n.x,n.y)}:best,null); if(node){const st=STATIONS.find(x=>x.id===node.node.id);openStation(st);} return; }
       if (catNear) { petPixel(); return; }
       if (near) { openStation(near); }
@@ -892,7 +895,7 @@ const Hub = (() => {
     walkhintEl.classList.remove('fade');Sound.sfx('open');Sound.setMusicState('hub');
   }
   function toggleWorld(){if(scene==='lab')enterWorld();else enterLabWorld();}
-  function drawWorld(t){FrontierRenderer.draw(ctx,t,P,worldCamera,worldLayout,Save,drawPlayer);}
+  function drawWorld(t){FrontierRenderer.draw(ctx,t,P,worldCamera,worldLayout,Save,drawPlayer,companion,nearGuide?.id);}
   function drawMinimap(){if(scene==='world')FrontierRenderer.drawMinimap(miniCtx,P,worldCamera,Save);}
 
   function updateNear() {
@@ -907,6 +910,41 @@ const Hub = (() => {
       near = best;
       if (near) markerEls[near.id]?.classList.add('near');
     }
+  }
+
+
+  function nearestGuide(){
+    let best=null,bd=46;
+    for(const guide of Frontier.GUIDES){const d=dist(P.x,P.y,guide.x,guide.y);if(d<bd){best=guide;bd=d;}}
+    return best;
+  }
+  function talkToGuide(guide){
+    if(!guide)return;
+    const next=Save.nextUp();
+    const greeting=guide.id==='vela'?'Welcome to the Frontier, intern. I will help you find your next experiment. Follow the lantern trail and speak to the specialists you meet.':
+      guide.id==='ada'?'Every model begins with a clear question and the mathematics to describe it. Let us make the next step manageable.':
+      guide.id==='lin'?'Good data makes good models. Check the quality of the evidence before trusting a result.':
+      guide.id==='noor'?'Look closely: patterns, features and context are the clues that help a model see the world.':
+      'The Forge rewards patience. Build, test, measure, and improve—one deliberate step at a time.';
+    const lines=[{who:'vela',name:guide.name.toUpperCase(),color:guide.accent,text:greeting}];
+    if(next){
+      const stage=next.stages?.find(s=>!Save.objDone(next.id,s.id));
+      lines.push({who:'sys',name:'YOUR NEXT ASSIGNMENT',text:'**'+next.title+'** — '+(stage?'Next objective: **'+stage.label+'**. ':'')+next.blurb+' Find its glowing quest beacon on your field atlas.'});
+    }else{
+      const guildNext=Guild.nextUp();
+      lines.push({who:'sys',name:'ENGINEERING GUILD',text:guildNext?'You have completed the seven foundation chapters. Your next guild quest is **'+guildNext.name+'**. '+guildNext.goal+' Speak to The Forgekeeper for a deeper briefing.':'You have completed the seven foundation chapters and all nine Guild quests. Keep building real systems, testing them carefully, and sharing what you learn.'});
+    }
+    Dialogue.play(lines);
+  }
+  function updateCompanion(dt){
+    companion.phase+=dt*1.8;
+    const angle=P.dir>0?Math.PI*.82:Math.PI*.18;
+    const tx=P.x+Math.cos(angle)*22,ty=P.y+Math.sin(angle)*17+5;
+    const dx=tx-companion.x,dy=ty-companion.y,d=Math.hypot(dx,dy);
+    if(d>105){companion.x=tx;companion.y=ty;}
+    else{const f=1-Math.exp(-Math.min(12,dt*5));companion.x+=dx*f;companion.y+=dy*f;}
+    companion.x=clamp(companion.x,18,WORLD_W-18);companion.y=clamp(companion.y,24,WORLD_H-18);
+    companion.hintCooldown=Math.max(0,companion.hintCooldown-dt);
   }
 
   function petPixel() {
@@ -961,7 +999,7 @@ const Hub = (() => {
     if(scene==='lab') updateNear(); else { near=null; catNear=false; }
     if(scene==='lab') updateCat(dt,t);
     else {
-      updateWorldCamera(dt);Frontier.updateWildlife(worldLayout,P,Math.min(dt,.05));
+      updateWorldCamera(dt);Frontier.updateWildlife(worldLayout,P,Math.min(dt,.05));updateCompanion(Math.min(dt,.05));nearGuide=nearestGuide();
       if(t-lastAmbientChirp>23000){Sound.sfx('birdsong');lastAmbientChirp=t;}
     }
 
@@ -973,7 +1011,8 @@ const Hub = (() => {
     else {
       drawMinimap();
       const nearNode=worldNodes.find(n=>dist(P.x,P.y,n.x,n.y)<54);
-      if(nearNode){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · '+CHAPTER[nearNode.id].title.toUpperCase(),320,326);}
+      if(nearGuide){ctx.fillStyle=nearGuide.accent;ctx.font='bold 8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · TALK TO '+nearGuide.name.toUpperCase(),320,326);}
+      else if(nearNode){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · '+CHAPTER[nearNode.id].title.toUpperCase(),320,326);}
       if(dist(P.x,P.y,Frontier.GATE.x,Frontier.GATE.y-12)<58){ctx.fillStyle='#ffdb9b';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · RETURN TO GRADIENT LAB',320,326);}
     }
 
