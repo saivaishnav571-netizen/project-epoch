@@ -294,6 +294,7 @@ const VFX = (() => {
     levelUp,
     badgeEarned,
     chapterComplete,
+    researchBreakthrough,
     objectiveSolved,
     stationActivate,
     errorShake,
