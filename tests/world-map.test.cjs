@@ -9,11 +9,10 @@ const index = read('index.html');
 const main = read('js/main.js');
 const css = read('css/style.css');
 const guild = read('js/guild.js');
-const guildIndex = index.indexOf('js/guild.js');
 
 test('overworld is wired into the boot flow before entering the lab', () => {
   assert.match(index, /id="world"/);
-  assert.match(index, /js\/world\.js/);
+  assert.ok(index.indexOf('js/guild.js') > 0 && index.indexOf('js/guild.js') < index.indexOf('js/world.js'));
   assert.ok(index.indexOf('js/world.js') < index.indexOf('js/main.js'));
   assert.match(main, /World\.open\(\)/);
   assert.match(main, /enter-gradient-lab/);
@@ -29,12 +28,12 @@ test('world map has five gated provinces and interactive mentor directions', () 
   assert.match(world, /YOUR CURRENT QUEST/);
   assert.match(world, /lines\.push\(\{who:'vela'/);
   assert.match(world, /stage\?\.label/);
-  assert.match(world, /stage\\?\.label|stage\?\.label/);
   assert.match(world, /regionUnlocked/);
-  assert.match(world, /Guild\\.open/);
+  assert.match(world, /Guild\.open/);
+  assert.match(world, /Guild\.nextUp/);
 });
 
-test('career guild curriculum covers the full AI/ML engineering lifecycle', () => {
+test('guild curriculum contains nine teach-before-boss quests with one-time proof rewards', () => {
   for (const topic of ['Python & maths','Data engineering for ML','Classical machine learning','Evaluation & responsible ML','Deep learning with PyTorch','Computer vision & sequence models','NLP, transformers & LLMs','RAG, agents & generative AI','Deployment, MLOps & capstone']) {
     assert.ok(guild.includes(topic), 'missing curriculum topic: '+topic);
   }
@@ -47,9 +46,11 @@ test('career guild curriculum covers the full AI/ML engineering lifecycle', () =
   assert.match(guild, /isUnlocked\(id\)/);
 });
 
-test('overworld is responsive and respects reduced motion', () => {
+test('overworld and guild UI are responsive and respect reduced motion', () => {
   assert.match(css, /\.world-map/);
   assert.match(css, /@media\(max-width:760px\)/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css, /\.world-curriculum-grid/);
+  assert.match(css, /\.guild-modal/);
+  assert.match(css, /\.guild-boss/);
 });
