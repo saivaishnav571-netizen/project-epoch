@@ -190,6 +190,7 @@ const LessonUI = (() => {
       if (!result) return;
 
       Sound.sfx(result.stage ? (result.stage.xp >= 30 ? 'xpMedium' : 'xpSmall') : 'coin');
+      GameFeel?.objective?.({ label: o?.label || 'Experiment verified', detail: 'The lab recorded a new research milestone.', amount: result.xp });
       renderObjectives();
       const o = def.objectives.find(o => o.id === oid);
       toast('Objective complete — ' + o.label, 'ok', '◆');
@@ -309,6 +310,7 @@ const LessonUI = (() => {
         
         const ch = CHAPTER[def.id];
         toast(`Chapter ${ch.num} complete — ${def.title}`, 'ok', '★');
+        GameFeel?.chapter?.({ title: def.title, badge: ch.badge });
         
         /* First-try bonus XP */
         if (!session.hintUsed) {
