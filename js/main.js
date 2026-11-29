@@ -236,6 +236,7 @@
     refreshHUD();
     refreshHint();
     Hub.refresh();
+    World.refresh();
   });
 
   function blocked() {
