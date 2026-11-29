@@ -217,7 +217,7 @@
   /* ============================================================
      OVERLAYS
      ============================================================ */
-  $('#btnWorld').addEventListener('click', () => { Sound.sfx('open'); $game.classList.add('hidden'); World.open(); });
+  $('#btnWorld').addEventListener('click', () => { Sound.sfx('open'); Hub.toggleWorld(); });
   window.addEventListener('enter-gradient-lab', () => enterLab());
   $('#btnNotes').addEventListener('click', () => { Sound.sfx('click'); Notebook.open('chapters'); });
   $('#btnLib').addEventListener('click', () => { Sound.sfx('click'); Notebook.open('library'); });
@@ -255,7 +255,7 @@
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); Notebook.open('chapters'); }
     else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); Notebook.open('library'); }
     else if (e.key === 't' || e.key === 'T') { e.preventDefault(); Trials.open(); }
-    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); $game.classList.add('hidden'); World.open(); }
+    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); Hub.toggleWorld(); }
   });
 
   /* ============================================================
@@ -358,6 +358,7 @@
     $game.style.transition = 'opacity 0.5s cubic-bezier(0.2,0.9,0.2,1), transform 0.5s cubic-bezier(0.2,0.9,0.2,1)';
     requestAnimationFrame(() => { $game.style.opacity = '1'; $game.style.transform = 'scale(1)'; });
     Hub.start(blocked);
+    Hub.enterLabWorld();
     refreshHUD();
     refreshHint();
     Save.checkDaily();
@@ -365,7 +366,7 @@
     setTimeout(() => {
       if (!Save.hasSeen('intro')) {
         Save.markSeen('intro');
-        Dialogue.play(INTRO, () => toast('Tip: talk to mentors in the World (M) whenever you need direction.', '', '◈'));
+        Dialogue.play(INTRO, () => toast('Tip: use the glowing Frontier Gate to explore the world, or press M to travel between the lab and frontier.', '', '◈'));
       } else Hub.refresh();
     }, 420);
   }
@@ -379,7 +380,7 @@
     $boot.style.transform = 'scale(1.02)';
     setTimeout(() => {
       $boot.classList.add('hidden');
-      World.open();
+      enterLab();
     }, 500);
   }
   $btnStart.addEventListener('click', startGame);
