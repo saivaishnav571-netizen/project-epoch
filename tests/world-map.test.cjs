@@ -57,3 +57,16 @@ test('overworld and guild UI are responsive and respect reduced motion', () => {
   assert.match(css, /\.guild-modal/);
   assert.match(css, /\.guild-boss/);
 });
+
+
+test('full-world preview is session-only and cannot launch or reward locked quests', () => {
+  assert.match(world, /let previewMode = false/);
+  assert.match(world, /data-preview-toggle/);
+  assert.match(world, /previewMode \|\| first <= 0/);
+  assert.match(world, /PREVIEW · NOT CLEARED/);
+  assert.match(world, /PREVIEW ONLY · QUESTS DISABLED/);
+  assert.match(world, /if \(!previewMode\) root\.querySelectorAll\('\[data-guild-quest\]'\)/);
+  assert.match(world, /previewMode=false/);
+  assert.match(world, /does not unlock missions, award XP or change your saved progress/);
+  assert.match(css, /\.world-preview-toggle/);
+});
