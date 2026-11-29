@@ -11,7 +11,9 @@
   assert(typeof window.VFX.researchBreakthrough === 'function', 'breakthrough VFX must exist');
   assert(typeof window.Sound.sfx === 'function', 'sound director must exist');
   assert(typeof window.Trials.open === 'function', 'NEXUS trials must be available');
-  assert(Trials.questionCount === 28, 'NEXUS question bank must contain 28 questions');
+  assert(Trials.questionCount === 36, 'NEXUS question bank must contain 36 questions');
+  assert(Trials.caseCount === 8, 'NEXUS must include eight applied case files');
+  assert(Trials.dailyCaseCount === 2, 'each daily round must include two applied case files');
   assert(getComputedStyle(document.querySelector('#trials')).flexDirection === 'column', 'NEXUS header and content must stack vertically on every viewport');
   const first = GameFeel.objective({ label: 'Regression probe', amount: 1 });
   assert(first && first.combo >= 1 && first.combo <= 3, 'objective returns a bounded combo tier');
