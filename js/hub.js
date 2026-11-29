@@ -749,8 +749,8 @@ const Hub = (() => {
     }
     if (code === 'KeyE' || code === 'Space' || code === 'Enter') {
       e.preventDefault();
-      if (scene === 'lab' && dist(P.x,P.y,320,322)<42) { enterWorld(); return; }
-      if (scene === 'world' && dist(P.x,P.y,320,322)<42) { enterLabWorld(); return; }
+      if (scene === 'lab' && dist(P.x,P.y,578,300)<42) { enterWorld(); return; }
+      if (scene === 'world' && dist(P.x,P.y,320,336)<42) { enterLabWorld(); return; }
       if (scene === 'world') { const node=worldNodes.reduce((best,n)=>dist(P.x,P.y,n.x,n.y)<(best?best.d:42)?{node:n,d:dist(P.x,P.y,n.x,n.y)}:best,null); if(node){const st=STATIONS.find(x=>x.id===node.node.id);openStation(st);} return; }
       if (catNear) { petPixel(); return; }
       if (near) { openStation(near); }
@@ -813,8 +813,8 @@ const Hub = (() => {
     return false;
   }
 
-  function enterWorld() { scene='world'; P.x=320; P.y=292; if(near) markerEls[near.id]?.classList.remove('near'); near=null; catNear=false; markersEl.style.display='none'; mini.classList.remove('hidden'); walkhintEl.textContent='WASD / ARROWS to explore · Walk to a glowing quest beacon and press E · Return through the gate'; walkhintEl.classList.remove('fade'); Sound.sfx('open'); toast('Welcome to the Frontier. Find a glowing quest beacon.','ok','✦'); }
-  function enterLabWorld() { scene='lab'; P.x=320; P.y=242; markersEl.style.display=''; mini.classList.add('hidden'); walkhintEl.textContent='WASD / ARROWS to walk · E to use a station or pet Pixel · Find the exit gate to explore'; walkhintEl.classList.remove('fade'); Sound.sfx('open'); }
+  function enterWorld() { scene='world'; P.x=320; P.y=280; if(near) markerEls[near.id]?.classList.remove('near'); near=null; catNear=false; markersEl.style.display='none'; mini.classList.remove('hidden'); walkhintEl.textContent='WASD / ARROWS to explore · Walk to a glowing quest beacon and press E · Use the glowing south gate to return'; walkhintEl.classList.remove('fade'); Sound.sfx('open'); toast('Welcome to the Frontier. Find a glowing quest beacon.','ok','✦'); }
+  function enterLabWorld() { scene='lab'; P.x=320; P.y=242; markersEl.style.display=''; mini.classList.add('hidden'); walkhintEl.textContent='WASD / ARROWS to walk · E to use a station or pet Pixel · Exit through the glowing gate on the right'; walkhintEl.classList.remove('fade'); Sound.sfx('open'); }
   function toggleWorld() { if(scene==='lab') enterWorld(); else enterLabWorld(); }
 
   function drawWorld(t) {
@@ -825,11 +825,11 @@ const Hub = (() => {
     const areas=[['ORIGIN VILLAGE',95,185,'rgba(255,179,92,.16)'],['GRADIENT FOUNDRY',265,145,'rgba(155,140,255,.16)'],['VISION WILDS',390,270,'rgba(184,233,134,.14)'],['TOKEN ARCHIVES',485,115,'rgba(111,168,255,.16)'],['MODEL CITADEL',555,245,'rgba(255,107,138,.16)']];
     for(const [name,x,y,col] of areas){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,65,0,TAU);ctx.fill();ctx.fillStyle='rgba(242,233,216,.8)';ctx.font='7px "Space Mono"';ctx.textAlign='center';ctx.fillText(name,x,y-72);}
     for(const n of worldNodes){const done=Save.isDone(n.id),unlocked=Save.unlocked(n.id),pulse=1+Math.sin(t*3+n.x)*.12;ctx.save();ctx.shadowColor=n.color;ctx.shadowBlur=unlocked?16:5;ctx.fillStyle=done?'#b8e986':unlocked?n.color:'#5b5870';ctx.beginPath();ctx.arc(n.x,n.y,done?7:8*pulse,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText(CHAPTER[n.id].short.toUpperCase(),n.x,n.y+22);ctx.fillStyle=unlocked?'#b8e986':'#a49db8';ctx.font='6px "Space Mono"';ctx.fillText(done?'CLEARED':unlocked?'QUEST':'LOCKED',n.x,n.y+31);ctx.restore();}
-    ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('EXIT TO GRADIENT LAB',320,346);ctx.strokeStyle='#ffb35c';ctx.lineWidth=3;ctx.strokeRect(296,310,48,34);ctx.fillStyle='rgba(255,179,92,.15)';ctx.fillRect(299,313,42,28);
+    ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('RETURN TO THE LAB · PRESS E',320,302);ctx.strokeStyle='#ffb35c';ctx.lineWidth=3;ctx.strokeRect(296,310,48,34);ctx.fillStyle='rgba(255,179,92,.15)';ctx.fillRect(299,313,42,28);
     ctx.fillStyle='rgba(5,8,14,.6)';ctx.fillRect(14,12,155,23);ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='left';ctx.fillText('THE FRONTIER · OPEN WORLD',22,27);
   }
 
-  function drawExitGate(t) { ctx.save();ctx.shadowColor='#ffb35c';ctx.shadowBlur=12;ctx.strokeStyle='#ffb35c';ctx.lineWidth=3;ctx.strokeRect(286,296,68,48);ctx.fillStyle='rgba(255,179,92,.12)';ctx.fillRect(290,300,60,40);ctx.shadowBlur=0;ctx.fillStyle='#f2e9d8';ctx.font='7px "Space Mono"';ctx.textAlign='center';ctx.fillText('FRONTIER GATE',320,289);ctx.restore(); }
+  function drawExitGate(t) { const pulse=.72+Math.sin(t*.004)*.18;ctx.save();ctx.shadowColor='#ffb35c';ctx.shadowBlur=22;ctx.strokeStyle='rgba(255,179,92,'+pulse+')';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(552,324);ctx.lineTo(552,278);ctx.quadraticCurveTo(552,250,580,250);ctx.quadraticCurveTo(608,250,608,278);ctx.lineTo(608,324);ctx.stroke();const glow=ctx.createLinearGradient(0,254,0,322);glow.addColorStop(0,'rgba(255,179,92,.2)');glow.addColorStop(1,'rgba(255,179,92,.03)');ctx.fillStyle=glow;ctx.fillRect(557,272,46,50);ctx.shadowBlur=0;ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('FRONTIER GATE',580,238);ctx.fillStyle='#ffcf83';ctx.font='7px "Space Mono"';ctx.fillText('PRESS E TO EXPLORE',580,340);ctx.restore(); }
 
   function drawMinimap() { if(scene!=='world')return;miniCtx.clearRect(0,0,220,140);miniCtx.fillStyle='#10131f';miniCtx.fillRect(0,0,220,140);miniCtx.strokeStyle='rgba(95,211,196,.3)';miniCtx.lineWidth=5;miniCtx.beginPath();miniCtx.moveTo(32,82);miniCtx.bezierCurveTo(62,120,75,35,102,70);miniCtx.bezierCurveTo(138,110,151,30,169,52);miniCtx.stroke();for(const n of worldNodes){miniCtx.fillStyle=Save.isDone(n.id)?'#b8e986':Save.unlocked(n.id)?'#ffb35c':'#666174';miniCtx.beginPath();miniCtx.arc(n.x/640*220,n.y/360*140,3,0,TAU);miniCtx.fill();}miniCtx.fillStyle='#fff';miniCtx.beginPath();miniCtx.arc(P.x/640*220,P.y/360*140,4,0,TAU);miniCtx.fill();miniCtx.strokeStyle='#5fd3c4';miniCtx.lineWidth=1;miniCtx.stroke();}
 
@@ -900,11 +900,11 @@ const Hub = (() => {
     if(scene==='lab') updateCat(dt,t);
 
     ctx.clearRect(0, 0, W, H);
-    if(scene==='world') drawWorld(t); else { ctx.drawImage(bg,0,0); drawScreens(t); drawClock(t); drawBulbs(t); drawGlowPools(t); drawExitGate(t); }
+    if(scene==='world') drawWorld(t); else { ctx.drawImage(bg,0,0); drawScreens(t); drawClock(t); drawBulbs(t); drawGlowPools(t); }
 
     /* depth-sorted actors */
-    if(scene==='lab') { const actors=[{y:330,fn:()=>drawBench(t)},{y:cat.y,fn:()=>drawCat(t)},{y:P.y,fn:()=>drawPlayer(t)}].sort((a,b)=>a.y-b.y);for(const a of actors)a.fn();drawDust(dt);drawPrompt(t);drawLight(); }
-    else { drawPlayer(t);drawMinimap();const nearNode=worldNodes.find(n=>dist(P.x,P.y,n.x,n.y)<38);if(nearNode){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · '+CHAPTER[nearNode.id].title.toUpperCase(),P.x,P.y-42);}if(dist(P.x,P.y,320,322)<42){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · RETURN TO LAB',320,270);}}
+    if(scene==='lab') { const actors=[{y:330,fn:()=>drawBench(t)},{y:cat.y,fn:()=>drawCat(t)},{y:P.y,fn:()=>drawPlayer(t)}].sort((a,b)=>a.y-b.y);for(const a of actors)a.fn();drawDust(dt);drawPrompt(t);drawLight();drawExitGate(t);if(dist(P.x,P.y,578,300)<52){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · EXPLORE FRONTIER',578,220);} }
+    else { drawPlayer(t);drawMinimap();const nearNode=worldNodes.find(n=>dist(P.x,P.y,n.x,n.y)<38);if(nearNode){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · '+CHAPTER[nearNode.id].title.toUpperCase(),P.x,P.y-42);}if(dist(P.x,P.y,320,336)<48){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · RETURN TO LAB',320,278);}}
 
     /* draw VFX on top */
     VFX?.draw?.(ctx, trailCtx);
