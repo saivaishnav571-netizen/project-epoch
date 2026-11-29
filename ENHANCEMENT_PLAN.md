@@ -69,12 +69,14 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 ## Validation status
 
 - GitHub Actions has passed the JavaScript syntax check and save/progression tests on the feature branch.
-- The browser smoke script is committed but requires a running game page and manual execution in DevTools.
-- A human visual playtest across desktop and mobile has not yet been completed. Do not treat static checks as proof of visual quality or runtime behavior.
+- GitHub Actions passed on the latest feature-branch commit (syntax check + all 6 save/progression tests).
+- Headless Chromium interaction QA passed at 1440×900 and 390×844: boot, first chapter open/close, NEXUS HUD + `T` shortcut, answer feedback, daily first-clear reward, mistake review, and no page/console errors.
+- The mobile NEXUS layout was corrected after QA found horizontal overflow; the overlay now stacks its header and content vertically. The browser smoke script asserts this layout contract.
+- A human visual playtest on real desktop/mobile devices is still outstanding; headless checks are not a substitute for that final visual pass.
 
 ## Next production passes
 
-1. Run the game in a real browser at desktop and mobile sizes; verify station interactions, dialogue, lesson flows, NEXUS, saves and Pixel proximity.
+1. Complete a human visual playtest on real desktop and mobile devices; additionally verify all seven lesson flows and Pixel proximity.
 2. Expand NEXUS with scenario-based questions that require calculations and interpreting model behavior, not only definitions.
 3. Add true spaced-repetition scheduling (due dates and interval growth) after collecting enough review history to tune it responsibly.
 4. Add optional multi-stage chapter trials that combine existing interactive labs into a final mastery encounter.
