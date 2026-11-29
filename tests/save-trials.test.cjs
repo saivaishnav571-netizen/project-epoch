@@ -13,10 +13,12 @@ function createSave(seed = null) {
     getItem: key => store.has(key) ? store.get(key) : null,
     setItem: (key, value) => store.set(key, value)
   };
+  let clock = 1_800_000_000_000;
+  class ClockDate extends Date { static now() { return clock; } }
   const window = {};
-  vm.runInNewContext(source, { window, localStorage, clamp: (v, a, b) => Math.max(a, Math.min(b, v)) });
+  vm.runInNewContext(source, { window, localStorage, Date: ClockDate, clamp: (v, a, b) => Math.max(a, Math.min(b, v)) });
   window.Save.load();
-  return { Save: window.Save, store };
+  return { Save: window.Save, store, advance: ms => { clock += ms; } };
 }
 
 test('first daily NEXUS clear awards bounded XP and persists the record', () => {
@@ -68,4 +70,40 @@ test('Pixel affection persists as a harmless cosmetic stat', () => {
   assert.equal(Save.petPixel(), 2);
   assert.equal(Save.getPixelPets(), 2);
   assert.equal(Save.xp, 0);
+});
+
+
+test('spaced review grows intervals and only shows concepts when due', () => {
+  const { Save, advance } = createSave();
+  Save.recordTrialAnswers([{ id:'q-spaced', question:'What does softmax do?', options:['Normalizes scores','Sorts rows'], correct:0, explanation:'It converts scores into normalized weights.', area:'ATTENTION', isCorrect:false }]);
+  assert.equal(Save.getTrialStats().reviewCount, 1);
+  assert.equal(Save.getTrialReview().length, 1);
+
+  const first = Save.gradeTrialReview('q-spaced', true);
+  assert.equal(first.intervalDays, 1);
+  assert.equal(first.dueAt, 1_800_000_000_000 + 86400000);
+  assert.equal(Save.getTrialStats().reviewCount, 0);
+  assert.equal(Save.getTrialStats().scheduledCount, 1);
+  assert.equal(Save.getTrialReview().length, 0);
+
+  advance(86400000);
+  assert.equal(Save.getTrialReview().length, 1);
+  const second = Save.gradeTrialReview('q-spaced', true);
+  assert.equal(second.intervalDays, 3);
+  advance(3 * 86400000);
+  const third = Save.gradeTrialReview('q-spaced', true);
+  assert.equal(third.intervalDays, 7);
+});
+
+test('a missed scheduled review resets recall progress and returns tomorrow', () => {
+  const { Save, advance } = createSave();
+  Save.recordTrialAnswers([{ id:'q-reset', question:'What is a gradient?', options:['Slope','Dataset'], correct:0, explanation:'A gradient gives local direction.', area:'OPTIMIZATION', isCorrect:false }]);
+  Save.gradeTrialReview('q-reset', true);
+  advance(86400000);
+  const retry = Save.gradeTrialReview('q-reset', false);
+  assert.equal(retry.intervalDays, 0);
+  assert.equal(retry.dueAt, 1_800_000_000_000 + 2 * 86400000);
+  assert.equal(Save.getTrialReview().length, 0);
+  advance(86400000);
+  assert.equal(Save.getTrialReview().length, 1);
 });
