@@ -48,6 +48,7 @@
       <div class="hud-right">
         <button class="hud-btn" id="btnNotes">NOTEBOOK <span class="kbd">N</span></button>
         <button class="hud-btn" id="btnLib">LIBRARY <span class="kbd">L</span></button>
+        <button class="hud-btn tr-hud-btn" id="btnTrials">NEXUS <span class="kbd">T</span></button>
         <button class="hud-btn icon" id="btnSound" title="Sound on/off" aria-label="Toggle sound">♪</button>
       </div>
     </header>
@@ -86,6 +87,7 @@
 
   <!-- ============ NOTEBOOK / LIBRARY ============ -->
   <div id="notebook" class="overlay hidden"></div>
+  <div id="trials" class="overlay hidden" role="dialog" aria-modal="true" aria-label="NEXUS research trials"></div>
 
   <div id="toasts" aria-live="polite"></div>
   <div id="xpfloat"></div>
@@ -110,6 +112,7 @@
 <script src="js/lessons/token.js"></script>
 <script src="js/lessons/forge.js"></script>
 <script src="js/notebook.js"></script>
+<script src="js/trials.js"></script>
 <script src="js/hub.js"></script>
 <script src="js/main.js"></script>
 </body>
