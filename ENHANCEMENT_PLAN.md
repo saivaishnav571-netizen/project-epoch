@@ -106,8 +106,9 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - The active quest board reads the player's saved progression and shows the next chapter, its next incomplete objective and its XP/badge reward.
 - Province unlocks follow the existing chapter sequence. Cleared regions receive a visual completion state; the World shortcut (M) lets players return to the map from the lab.
 - The map is responsive and honors reduced-motion preferences.
-- The overworld includes a curated nine-stage AI/ML engineering guild roadmap: Python/math, data engineering, classical ML, evaluation/responsible AI, PyTorch/deep learning, vision, NLP/transformers, RAG/agents, and deployment/MLOps/capstone. Each stage defines a proof-of-skill artifact and links to a reputable course or official documentation.
-- Important scope distinction: the original seven in-game labs are the neural-network foundation. They are not presented as sufficient to certify someone as a professional AI/ML engineer. The nine-stage guild roadmap is the broader target curriculum; its additional hands-on quests need to be implemented as playable labs in subsequent development passes.
+- The Engineering Guild now contains nine playable quests: Python/math, data engineering, classical ML, evaluation/responsible AI, PyTorch, computer vision, transformers/LLMs, RAG/agents and deployment/MLOps.
+- Every guild quest teaches three short concept beats before unlocking its boss encounter. Correct answers unlock a required proof-of-skill note, optional project URL, one-time XP reward and named badge. Quests unlock sequentially; cleared quests can be reviewed without farming XP.
+- Guild progress and evidence notes persist locally. The existing full progress reset also clears Guild records. Evidence notes are self-reported; external project links are not automatically verified, and the game does not issue a professional certification.
 
 
 ### Frontier browser validation (2026-11-29)
@@ -115,4 +116,6 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - All 10 Node regression tests passed: the original six save/progression tests plus four world/curriculum checks.
 - Headless Chromium passed at 1440×900 and 390×844: world entry, five provinces, five mentor NPCs, nine curriculum cards, NPC dialogue, return-to-world shortcut, entry to the Gradient Lab, and all seven existing teach-before-test chapter flows.
 - No browser page errors or console errors were observed in those tested flows; the world and page widths matched the viewport at both sizes.
-- The nine-stage Guild roadmap is curriculum guidance with resource links and project deliverables. The added nine stages are not yet playable in-game labs; that is the next major implementation milestone.
+- The nine Guild stages are now playable teach-before-boss quests with sequential unlocks, one-time XP/badges and saved proof notes. The next major milestone is deeper, executable coding labs and automatic evaluation of submitted project artifacts.
+
+- Full guild browser simulation passed on desktop and mobile: all nine quests completed in order, boss challenges stayed locked until all three teaching beats were completed, 1,080 XP was awarded exactly once, the next quest unlocked, proof notes persisted, and full progress reset cleared guild records.
