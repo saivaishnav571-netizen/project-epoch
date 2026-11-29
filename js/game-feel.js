@@ -83,8 +83,8 @@ const GameFeel = (() => {
       intensity: 'large'
     });
     if (window.VFX) {
-      VFX.chapterComplete(320, 180);
-      window.setTimeout(() => VFX.badgeEarned(320, 145, badge), 240);
+      // The action above already played the single large breakthrough burst.
+      window.setTimeout(() => VFX.badgeEarned(320, 145, badge), 260);
     }
   }
 
