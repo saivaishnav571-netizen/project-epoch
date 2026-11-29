@@ -70,3 +70,17 @@ test('full-world preview is session-only and cannot launch or reward locked ques
   assert.match(world, /does not unlock missions, award XP or change your saved progress/);
   assert.match(css, /\.world-preview-toggle/);
 });
+
+
+test('game starts in the lab and provides a connected explorable frontier with a live quest minimap',()=>{
+ assert.match(m,/\$boot\.classList\.add\('hidden'\);\s*enterLab\(\)/);
+ assert.match(m,/Hub\.toggleWorld\(\)/);
+ assert.match(h,/function enterWorld\(\)/);
+ assert.match(h,/function enterLabWorld\(\)/);
+ assert.match(h,/function drawWorld\(t\)/);
+ assert.match(h,/function drawMinimap\(\)/);
+ assert.match(h,/worldNodes = \[/);
+ assert.match(h,/openStation\(st\)/);
+ assert.match(h,/drawExitGate\(t\)/);
+ assert.match(c,/\.world-minimap/);
+});
