@@ -1,0 +1,23 @@
+name: EPOCH Quality Checks
+
+on:
+  push:
+    branches: [master, "feat/**"]
+  pull_request:
+    branches: [master]
+
+jobs:
+  syntax-and-save-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check game scripts
+        run: |
+          find js tests -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Run save and progression regression tests
+        run: node --test tests/*.test.cjs

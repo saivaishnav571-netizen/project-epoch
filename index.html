@@ -26,13 +26,16 @@
       <h1 class="boot-title" data-text="EPOCH">EPOCH</h1>
       <p class="boot-sub">a deep learning internship</p>
       <div class="boot-rule"></div>
-      <p class="boot-blurb">Seven stations. One lab. Build a neural network<br>with your own hands — then ship it.</p>
+      <p class="boot-blurb">A living frontier. Mentor-led quests. Learn AI<br>by experimenting, building and earning your rank.</p>
       <button id="btnStart" class="btn btn-primary btn-lg">▶ CLOCK IN</button>
       <p class="boot-foot"><span class="kbd">ENTER</span> to start &nbsp;·&nbsp; progress saves automatically</p>
       <p class="boot-credit">Curriculum follows <b>fast.ai</b> & Karpathy's <b>Zero to Hero</b> · original game, not affiliated</p>
     </div>
     <div class="boot-scan"></div>
   </section>
+
+  <!-- ============ OVERWORLD ============ -->
+  <section id="world" class="screen hidden" aria-label="The EPOCH overworld"></section>
 
   <!-- ============ GAME / HUB ============ -->
   <section id="game" class="screen hidden">
@@ -46,8 +49,10 @@
         </div>
       </div>
       <div class="hud-right">
+        <button class="hud-btn" id="btnWorld">WORLD <span class="kbd">M</span></button>
         <button class="hud-btn" id="btnNotes">NOTEBOOK <span class="kbd">N</span></button>
         <button class="hud-btn" id="btnLib">LIBRARY <span class="kbd">L</span></button>
+        <button class="hud-btn tr-hud-btn" id="btnTrials">NEXUS <span class="kbd">T</span></button>
         <button class="hud-btn icon" id="btnSound" title="Sound on/off" aria-label="Toggle sound">♪</button>
       </div>
     </header>
@@ -56,7 +61,7 @@
       <div id="stage-inner">
         <canvas id="hub" width="640" height="360" aria-label="The Gradient Lab"></canvas>
         <div id="markers"></div>
-        <div id="walkhint" class="walkhint">WASD / ARROWS to walk &nbsp;·&nbsp; E to use a station &nbsp;·&nbsp; click a station to jump in</div>
+        <div id="walkhint" class="walkhint">WASD / ARROWS to walk &nbsp;·&nbsp; E to use a station or pet Pixel &nbsp;·&nbsp; click a station to jump in</div>
       </div>
     </div>
 
@@ -86,6 +91,7 @@
 
   <!-- ============ NOTEBOOK / LIBRARY ============ -->
   <div id="notebook" class="overlay hidden"></div>
+  <div id="trials" class="overlay hidden" role="dialog" aria-modal="true" aria-label="NEXUS research trials"></div>
 
   <div id="toasts" aria-live="polite"></div>
   <div id="xpfloat"></div>
@@ -95,6 +101,7 @@
 
 <script src="js/util.js"></script>
 <script src="js/vfx.js"></script>
+<script src="js/game-feel.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/state.js"></script>
 <script src="js/nn.js"></script>
@@ -108,8 +115,12 @@
 <script src="js/lessons/conv.js"></script>
 <script src="js/lessons/token.js"></script>
 <script src="js/lessons/forge.js"></script>
+<script src="js/learning-coach.js"></script>
 <script src="js/notebook.js"></script>
+<script src="js/trials.js"></script>
 <script src="js/hub.js"></script>
+<script src="js/guild.js"></script>
+<script src="js/world.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

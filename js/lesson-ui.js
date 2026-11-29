@@ -68,6 +68,9 @@ const LessonUI = (() => {
 
     const paneBrief = mk('section', { class: 'pane', dataset: { pane: 'brief' }, role: 'tabpanel' });
     const paneConcept = mk('section', { class: 'pane', dataset: { pane: 'concept' }, hidden: true, role: 'tabpanel' });
+    const conceptHost = mk('div', { class: 'concept-lessons' });
+    const coachHost = mk('div', { class: 'concept-coach' });
+    paneConcept.append(conceptHost, coachHost);
     const paneLab = mk('section', { class: 'pane', dataset: { pane: 'lab' }, hidden: true, role: 'tabpanel' });
     const paneReflect = mk('section', { class: 'pane', dataset: { pane: 'reflect' }, hidden: true, role: 'tabpanel' });
     const body = mk('div', { class: 'ls-body' }, paneBrief, paneConcept, paneLab, paneReflect);
@@ -91,7 +94,7 @@ const LessonUI = (() => {
       });
     });
 
-    return { sheet, closeBtn, stepBtns, body, panes: { brief: paneBrief, concept: paneConcept, lab: paneLab, reflect: paneReflect }, objList, nextBtn };
+    return { sheet, closeBtn, stepBtns, body, panes: { brief: paneBrief, concept: paneConcept, lab: paneLab, reflect: paneReflect }, conceptHost, coachHost, objList, nextBtn };
   }
 
   function renderObjectives() {
@@ -130,8 +133,9 @@ const LessonUI = (() => {
       nextBtn.textContent = hasConcept ? 'Learn the concept →' : 'To the workbench →';
       nextBtn.classList.add('btn-primary');
     } else if (step === 'concept') {
-      nextBtn.textContent = 'To the workbench →';
-      nextBtn.classList.add('btn-primary');
+      nextBtn.textContent = session.coachRequired && !session.coachPassed ? 'Complete the learning check first' : 'To the workbench →';
+      nextBtn.disabled = !!(session.coachRequired && !session.coachPassed);
+      nextBtn.classList.add(session.coachRequired && !session.coachPassed ? 'btn-ghost' : 'btn-primary');
     } else if (step === 'lab') {
       nextBtn.textContent = 'Read the debrief →';
       nextBtn.classList.add('btn-primary');
@@ -189,9 +193,10 @@ const LessonUI = (() => {
       const result = Save.completeObj(def.id, oid);
       if (!result) return;
 
-      Sound.sfx(result.stage ? (result.stage.xp >= 30 ? 'xpMedium' : 'xpSmall') : 'coin');
-      renderObjectives();
       const o = def.objectives.find(o => o.id === oid);
+      Sound.sfx(result.stage ? (result.stage.xp >= 30 ? 'xpMedium' : 'xpSmall') : 'coin');
+      GameFeel?.objective?.({ label: o ? o.label : 'Experiment verified', detail: 'The lab recorded a new research milestone.', amount: result.xp });
+      renderObjectives();
       toast('Objective complete — ' + o.label, 'ok', '◆');
 
       /* VFX at objective list position */
@@ -221,6 +226,11 @@ const LessonUI = (() => {
 
     goto(step) {
       if (!session) return;
+      if ((step === 'lab' || step === 'reflect') && session.coachRequired && !session.coachPassed) {
+        toast('Watch the walkthrough and pass the concept check to unlock the workbench.', 'warn', '◎');
+        Sound.sfx('err');
+        return;
+      }
       const prev = session.step;
       if (prev === step) return;
       session.step = step;
@@ -304,11 +314,10 @@ const LessonUI = (() => {
           teach: 'Teacher'
         };
         
-        Sound.sfx('badge');
-        setTimeout(() => Sound.sfx('level'), 260);
         
         const ch = CHAPTER[def.id];
         toast(`Chapter ${ch.num} complete — ${def.title}`, 'ok', '★');
+        GameFeel?.chapter?.({ title: def.title, badge: ch.badge });
         
         /* First-try bonus XP */
         if (!session.hintUsed) {
@@ -332,14 +341,6 @@ const LessonUI = (() => {
           }, 1400);
         }
 
-        /* Cinematic VFX celebration */
-        const sheet = session.dom.sheet;
-        const rect = sheet.getBoundingClientRect();
-        triggerVFX('chapter', rect.width / 2, rect.height / 2);
-        setTimeout(() => triggerVFX('badge', rect.width / 2, rect.height / 2 - 40), 400);
-        if (!session.hintUsed) {
-          setTimeout(() => triggerVFX('celebrate', rect.width / 2, rect.height / 2 + 20, { tier: 'large' }), 800);
-        }
       }
       const body = session.dom.sheet;
       body.style.transition = 'transform 0.3s cubic-bezier(0.2,0.9,0.2,1), opacity 0.3s';
@@ -362,7 +363,9 @@ const LessonUI = (() => {
       def, dom, step: 'brief', state: {}, cleanups: [], stepHooks: [], doneAll: false,
       hintUsed: false,
       firstTry: true,
-      conceptSeen: false
+      conceptSeen: false,
+      coachRequired: false,
+      coachPassed: false
     };
     root.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
@@ -373,11 +376,28 @@ const LessonUI = (() => {
     try { def.brief(dom.panes.brief, api); } catch (e) { console.error(e); dom.panes.brief.innerHTML = '<p class="prose">Something went wrong loading this chapter.</p>'; }
     try { 
       if (typeof def.concept === 'function') {
-        def.concept(dom.panes.concept, api);
+        def.concept(dom.conceptHost, api);
       } else {
         dom.panes.concept.hidden = true;
       }
     } catch (e) { console.error(e); dom.panes.concept.innerHTML = '<p class="prose">Something went wrong loading the concept.</p>'; }
+    if (typeof window.LearningCoach?.mount === 'function' && typeof def.concept === 'function') {
+      try {
+        const cleanup = LearningCoach.mount(dom.coachHost, id, () => {
+          if (!session || session.def.id !== id) return;
+          session.coachPassed = true;
+          updateNext();
+          Sound.sfx('research');
+          toast('Concept understood. Workbench unlocked.', 'ok', '✓');
+        });
+        if (typeof cleanup === 'function') {
+          session.coachRequired = true;
+          session.cleanups.push(cleanup);
+          session.stepHooks.push(step => { if (step !== 'concept') cleanup(); });
+        }
+      } catch (e) { console.error('Learning coach failed:', e); }
+    }
+
     try {
       const cleanup = def.lab(dom.panes.lab, api);
       if (typeof cleanup === 'function') session.cleanups.push(cleanup);
