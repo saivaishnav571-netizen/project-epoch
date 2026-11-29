@@ -814,7 +814,7 @@ const Hub = (() => {
 
   function petPixel() {
     const now = performance.now();
-    if (!catNear || now - lastPetAt < 1800) return;
+    if (!catNear || (lastPetAt > 0 && now - lastPetAt < 1800)) return;
     lastPetAt = now;
     const count = Save.petPixel?.() || 1;
     cat.bubble = 2.4;
