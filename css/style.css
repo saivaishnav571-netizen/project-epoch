@@ -1199,3 +1199,14 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 .guild-reward{margin:.6rem 0;font:1.8rem var(--f-display);color:var(--amber)}
 @media(max-width:520px){.guild-modal{padding:.45rem}.guild-sheet{max-height:96vh;padding:.8rem;border-radius:12px}.guild-step-actions{flex-direction:column-reverse}.guild-step-actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.guild-progress i{transition:none}}
+
+
+/* Session-only full-world preview */
+.world-preview-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;margin-top:.75rem;padding:.65rem .8rem;border:1px solid rgba(95,211,196,.35);border-radius:8px;background:rgba(95,211,196,.07);color:#a8e9df;font:.48rem var(--f-mono);letter-spacing:.08em;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.world-preview-toggle:hover,.world-preview-toggle.active{background:rgba(95,211,196,.16);border-color:var(--teal);transform:translateY(-1px)}
+.world-preview-toggle:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media(max-width:760px){.world-preview-toggle{width:100%;min-height:42px}}
+
+
+/* Connected overworld HUD */
+.world-minimap{position:absolute;right:12px;top:12px;z-index:8;width:240px;padding:9px;border:1px solid rgba(95,211,196,.32);border-radius:10px;background:rgba(9,12,22,.88);box-shadow:0 12px 35px rgba(0,0,0,.35);pointer-events:none}.world-minimap-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;color:#f2e9d8;font:7px var(--f-mono);letter-spacing:.12em}.world-minimap-title span{color:var(--teal)}.world-minimap canvas{width:100%;height:auto;border-radius:5px;background:#10131f}.world-minimap-legend{display:flex;gap:12px;margin-top:5px;color:#aaa5b8;font:7px var(--f-mono)}.world-minimap-legend i{width:6px;height:6px;border-radius:50%;background:var(--amber);margin:auto 0}.world-minimap-legend b{color:#fff;font-size:10px}@media(max-width:600px){.world-minimap{width:150px;right:6px;top:6px;padding:6px}.world-minimap-title{font-size:6px}.world-minimap-legend{font-size:6px}}

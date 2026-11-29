@@ -9,12 +9,14 @@ const index = read('index.html');
 const main = read('js/main.js');
 const css = read('css/style.css');
 const guild = read('js/guild.js');
+const hub = read('js/hub.js');
 
 test('overworld is wired into the boot flow before entering the lab', () => {
   assert.match(index, /id="world"/);
   assert.ok(index.indexOf('js/guild.js') > 0 && index.indexOf('js/guild.js') < index.indexOf('js/world.js'));
   assert.ok(index.indexOf('js/world.js') < index.indexOf('js/main.js'));
-  assert.match(main, /World\.open\(\)/);
+  assert.match(main, /enterLab\(\)/);
+  assert.match(main, /Hub\.enterLabWorld\(\)/);
   assert.match(main, /enter-gradient-lab/);
   assert.match(main, /World\.isOpen/);
   assert.match(main, /Guild\.reset\(\)[\s\S]*World\.refresh\(\)/);
@@ -56,4 +58,41 @@ test('overworld and guild UI are responsive and respect reduced motion', () => {
   assert.match(css, /\.world-curriculum-grid/);
   assert.match(css, /\.guild-modal/);
   assert.match(css, /\.guild-boss/);
+});
+
+
+test('full-world preview is session-only and cannot launch or reward locked quests', () => {
+  assert.match(world, /let previewMode = false/);
+  assert.match(world, /data-preview-toggle/);
+  assert.match(world, /previewMode \|\| first <= 0/);
+  assert.match(world, /PREVIEW · NOT CLEARED/);
+  assert.match(world, /PREVIEW ONLY · QUESTS DISABLED/);
+  assert.match(world, /if \(!previewMode\) root\.querySelectorAll\('\[data-guild-quest\]'\)/);
+  assert.match(world, /previewMode=false/);
+  assert.match(world, /does not unlock missions, award XP or change your saved progress/);
+  assert.match(css, /\.world-preview-toggle/);
+});
+
+
+test('game starts in the lab and provides a connected explorable frontier with a live quest minimap',()=>{
+ assert.match(main,/\$boot\.classList\.add\('hidden'\);\s*enterLab\(\)/);
+ assert.match(main,/Hub\.toggleWorld\(\)/);
+ assert.match(hub,/function enterWorld\(\)/);
+ assert.match(hub,/function enterLabWorld\(\)/);
+ assert.match(hub,/function drawWorld\(t\)/);
+ assert.match(hub,/function drawMinimap\(\)/);
+ assert.match(hub,/worldNodes = \[/);
+ assert.match(hub,/openStation\(st\)/);
+ assert.match(hub,/drawExitGate\(t\)/);
+ assert.match(css,/\.world-minimap/);
+});
+
+
+test('frontier gate is visible, reachable and cannot overlap the Forge station',()=>{
+ assert.match(hub,/dist\(P\.x,P\.y,578,300\)<42/);
+ assert.match(hub,/drawLight\(\);drawExitGate\(t\)/);
+ assert.match(hub,/P\.x=320; P\.y=280/);
+ assert.match(hub,/dist\(P\.x,P\.y,320,336\)<42/);
+ assert.match(hub,/PRESS E · EXPLORE FRONTIER/);
+ assert.match(hub,/RETURN TO THE LAB · PRESS E/);
 });
