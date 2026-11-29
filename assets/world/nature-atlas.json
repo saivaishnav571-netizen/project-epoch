@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "path": "assets/world/nature-atlas.png",
+  "dimensions": "512x512",
+  "format": "PNG RGBA",
+  "grid": {
+    "columns": 4,
+    "rows": 4,
+    "cell": "128x128",
+    "spriteCanvas": "96x96",
+    "anchor": "bottom-center",
+    "filtering": "nearest"
+  },
+  "sprites": [
+    "oak_tree",
+    "pine_tree",
+    "moonwillow_tree",
+    "autumn_tree",
+    "berry_bush",
+    "fern_cluster",
+    "wildflower_patch",
+    "golden_reeds",
+    "mossy_boulder",
+    "mushroom_cluster",
+    "spotted_deer",
+    "red_fox",
+    "white_rabbit",
+    "great_owl",
+    "blue_butterflies",
+    "songbird"
+  ],
+  "source": {
+    "kind": "generated",
+    "tool": "OpenAI image generation",
+    "created_at": "2026-11-29",
+    "prompt": "A transparent, borderless 4x4 pixel-art sprite sheet presents nature and wildlife assets in evenly spaced cells, with crisp outlines, detailed shading, warm dusk tones, and no text. It includes trees, plants, rocks, mushrooms, a deer, fox, rabbit, owl, butterflies, and a small songbird, each isolated with ample padding on a transparent background and rendered in a consistent slightly top-down, side-facing game style.",
+    "original_file": "a_clean_transparent_background_image_no_backgroun.png",
+    "terms_url": "https://openai.com/policies/terms-of-use/",
+    "provenance_note": "OpenAI Terms of Use effective 2026-01-01 state that the user owns Output as between the user and OpenAI and to the extent permitted by law; output may not be unique. Verify current terms and obtain any needed independent rights review before commercial release."
+  },
+  "verification": {
+    "alpha": true,
+    "nearest_neighbor": true,
+    "all_cells_populated": true,
+    "contact_sheet_reviewed": true,
+    "native_scale_reviewed": false,
+    "in_engine_reviewed": false
+  }
+}
