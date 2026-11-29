@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "path": "assets/world/nature-atlas.png",
+  "path": "assets/world/nature-atlas.svg",
   "dimensions": "512x512",
-  "format": "PNG, 8-bit indexed palette with tRNS transparency",
+  "format": "SVG, transparent vector atlas",
   "grid": {
     "columns": 4,
     "rows": 4,
     "cell": "128x128",
-    "spriteCanvas": "64x64",
+    "spriteCanvas": "vector",
     "anchor": "bottom-center",
-    "filtering": "nearest"
+    "filtering": "crisp edges; imageSmoothingEnabled=false"
   },
   "sprites": [
     "oak_tree",
@@ -30,13 +30,13 @@
     "songbird"
   ],
   "source": {
-    "kind": "generated",
-    "tool": "OpenAI image generation",
+    "kind": "original-vector",
+    "tool": "Hand-authored SVG artwork for EPOCH",
     "created_at": "2026-11-29",
-    "prompt": "A transparent, borderless 4x4 pixel-art sprite sheet presents nature and wildlife assets in evenly spaced cells, with crisp outlines, detailed shading, warm dusk tones, and no text. It includes trees, plants, rocks, mushrooms, a deer, fox, rabbit, owl, butterflies, and a small songbird, each isolated with ample padding on a transparent background and rendered in a consistent slightly top-down, side-facing game style.",
-    "original_file": "a_clean_transparent_background_image_no_backgroun.png",
-    "terms_url": "https://openai.com/policies/terms-of-use/",
-    "provenance_note": "OpenAI Terms of Use effective 2026-01-01 state that the user owns Output as between the user and OpenAI and to the extent permitted by law; output may not be unique. Verify current terms and obtain any needed independent rights review before commercial release."
+    "prompt": "16 original fantasy pixel-art flora and fauna sprite motifs, authored as transparent crisp-edge vector groups within a 4x4 atlas; no imitation of named games or living artists.",
+    "original_file": "assets/world/nature-atlas.svg",
+    "terms_url": "",
+    "provenance_note": "Original vector artwork hand-authored for the EPOCH project; no third-party assets used."
   },
   "verification": {
     "alpha": true,
