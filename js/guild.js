@@ -41,6 +41,7 @@ const Guild = (() => {
   function isUnlocked(id) { const i=index(id); return i>=0 && (i===0 || isComplete(quests[i-1].id)); }
   function nextUp() { return quests.find(q=>!isComplete(q.id)) || null; }
   function stats() { return {completed:quests.filter(q=>isComplete(q.id)).length,total:quests.length}; }
+  function reset() { data={completed:{},proofs:{},attempts:{}}; save(); }
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function close() { if(modal){modal.remove();modal=null;} activeId=null; if(onChange)onChange(); }
   function open(id, callback) {
@@ -88,5 +89,5 @@ const Guild = (() => {
   }
   function onKey(e){if(e.key==='Escape'){e.preventDefault();close();}}
   load();
-  return {quests,open,close,isComplete,isUnlocked,nextUp,stats,get attempts(){return data.attempts;}};
+  return {quests,open,close,isComplete,isUnlocked,nextUp,stats,reset,get attempts(){return data.attempts;}};
 })();
