@@ -34,6 +34,9 @@
     <div class="boot-scan"></div>
   </section>
 
+  <!-- ============ OVERWORLD ============ -->
+  <section id="world" class="screen hidden" aria-label="The EPOCH overworld"></section>
+
   <!-- ============ GAME / HUB ============ -->
   <section id="game" class="screen hidden">
     <header id="hud">
@@ -46,6 +49,7 @@
         </div>
       </div>
       <div class="hud-right">
+        <button class="hud-btn" id="btnWorld">WORLD <span class="kbd">M</span></button>
         <button class="hud-btn" id="btnNotes">NOTEBOOK <span class="kbd">N</span></button>
         <button class="hud-btn" id="btnLib">LIBRARY <span class="kbd">L</span></button>
         <button class="hud-btn tr-hud-btn" id="btnTrials">NEXUS <span class="kbd">T</span></button>
@@ -115,6 +119,7 @@
 <script src="js/notebook.js"></script>
 <script src="js/trials.js"></script>
 <script src="js/hub.js"></script>
+<script src="js/world.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
