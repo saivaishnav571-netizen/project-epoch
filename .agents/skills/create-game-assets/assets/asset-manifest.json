@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "art_direction_brief": "docs/art-direction-brief.md",
+  "art_direction_brief": "docs/frontier-art-direction.md",
   "assets": [
     {
       "id": "player-idle",
@@ -34,6 +34,42 @@
         "native_scale_reviewed": false,
         "in_engine_reviewed": false,
         "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "frontier-nature-atlas",
+      "role": "Shared flora, fauna and biome dressing atlas",
+      "path": "assets/world/nature-atlas.png",
+      "status": "generated-needs-in-engine-review",
+      "technical": {
+        "dimensions": "512x512",
+        "alpha": true,
+        "anchor": "bottom-center",
+        "frames": 16,
+        "grid": "4x4 cells at 128x128; sprite canvases 96x96",
+        "filtering": "nearest"
+      },
+      "visual_locks": [
+        "palette",
+        "silhouette",
+        "proportions",
+        "ground-anchor",
+        "light-direction"
+      ],
+      "source": {
+        "kind": "generated",
+        "url_or_tool": "OpenAI image generation",
+        "creator": "OpenAI image generation",
+        "created_at": "2026-11-29",
+        "license": "OpenAI Terms of Use effective 2026-01-01; user owns Output as between user and OpenAI and to extent permitted by law; output may not be unique",
+        "attribution": "No third-party source used",
+        "prompt_or_source_record": "See assets/world/nature-atlas.json and docs/frontier-art-direction.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
         "approved_by": ""
       }
     }
