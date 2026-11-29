@@ -20,7 +20,7 @@ A cozy, hand-crafted pixel-art adventure world that feels like a small indie RPG
 The authored lantern trail passes near every quest beacon and the return gate. Procedural decoration is seeded, independent of rendering and collision, and is rejected near the trail, quest clearings and spawn. Only tree trunks receive small collision circles; canopy artwork does not imply a wall.
 
 ## Asset atlas
-`assets/world/nature-atlas.png` is a 4×4 atlas, 512×512 total, 128×128 cells. Each cell contains a 96×96 transparent source sprite anchored bottom-centre. Sampling is nearest-neighbour. Frame coordinates are recorded in `assets/world/nature-atlas.json`.
+`assets/world/nature-atlas.png` is a 4×4 atlas, 512×512 total, 128×128 cells. Each cell contains a 64×64 transparent source sprite centered in its 128×128 cell and anchored bottom-centre. Sampling is nearest-neighbour. Frame coordinates are recorded in `assets/world/nature-atlas.json`.
 
 ## Interaction and readability
 - Quest beacons show the existing Save state: available, locked or cleared. They remain attached to the existing lesson IDs and unlock logic.
