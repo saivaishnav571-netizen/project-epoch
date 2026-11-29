@@ -3,7 +3,7 @@
 
 (() => {
   const W=640,H=360,FW=window.FrontierWorld,WW=FW.WIDTH,WH=FW.HEIGHT;
-  const atlas=new Image();atlas.decoding='async';atlas.src='assets/world/nature-atlas.png';
+  const atlas=new Image();atlas.decoding='async';atlas.src='assets/world/nature-atlas.svg';
   const cells={
     oak_tree:[0,0],pine_tree:[1,0],moonwillow_tree:[2,0],autumn_tree:[3,0],
     berry_bush:[0,1],fern_cluster:[1,1],wildflower_patch:[2,1],golden_reeds:[3,1],
