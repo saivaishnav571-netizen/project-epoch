@@ -113,7 +113,7 @@ const Save = (() => {
     perfectChapters: 0,
     xpHistory: [],
     hintsUsed: 0,
-    trials: { daily: {}, bestScore: 0, attempts: 0 }
+    trials: { daily: {}, bestScore: 0, attempts: 0, review: {} }
   });
 
   let data = fresh();
@@ -134,8 +134,9 @@ const Save = (() => {
         data.settings = Object.assign({ sfx: true, music: true, shake: 100, flash: 100 }, p.settings || {});
         if (!data.xpHistory) data.xpHistory = [];
         if (!data.hintsUsed) data.hintsUsed = 0;
-        data.trials = Object.assign({ daily: {}, bestScore: 0, attempts: 0 }, p.trials || {});
+        data.trials = Object.assign({ daily: {}, bestScore: 0, attempts: 0, review: {} }, p.trials || {});
         data.trials.daily = Object.assign({}, (p.trials && p.trials.daily) || {});
+        data.trials.review = Object.assign({}, (p.trials && p.trials.review) || {});
       }
     } catch (e) { /* ignore */ }
     return data;
@@ -242,10 +243,22 @@ const Save = (() => {
 
     /* --- NEXUS knowledge trials --- */
     trialRecord(date) { return data.trials.daily[date] || null; },
-    completeTrial(date, score, total) {
+    completeTrial(date, score, total, answers = []) {
       const existing = data.trials.daily[date];
       data.trials.attempts = (data.trials.attempts || 0) + 1;
       data.trials.bestScore = Math.max(data.trials.bestScore || 0, score);
+      for (const answer of answers) {
+        const prior = data.trials.review[answer.id];
+        if (answer.isCorrect) {
+          if (prior) { prior.mastered = true; prior.lastCorrectAt = Date.now(); }
+        } else {
+          data.trials.review[answer.id] = {
+            id: answer.id, question: answer.question, options: answer.options,
+            correct: answer.correct, explanation: answer.explanation, area: answer.area,
+            misses: (prior?.misses || 0) + 1, mastered: false, lastMissedAt: Date.now()
+          };
+        }
+      }
       if (existing) {
         save(); emit();
         return { firstClear: false, xp: 0, record: existing };
@@ -264,8 +277,18 @@ const Save = (() => {
       return {
         bestScore: data.trials.bestScore || 0,
         attempts: data.trials.attempts || 0,
-        completedDays: Object.keys(data.trials.daily || {}).length
+        completedDays: Object.keys(data.trials.daily || {}).length,
+        reviewCount: Object.values(data.trials.review || {}).filter(item => !item.mastered).length
       };
+    },
+    getTrialReview() { return Object.values(data.trials.review || {}).filter(item => !item.mastered); },
+    markTrialReviewed(id) {
+      const item = data.trials.review[id];
+      if (!item) return false;
+      item.mastered = true;
+      item.lastCorrectAt = Date.now();
+      save(); emit();
+      return true;
     },
 
     getStreak() { return data.streak; },
