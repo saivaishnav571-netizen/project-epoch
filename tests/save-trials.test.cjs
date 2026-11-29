@@ -52,7 +52,7 @@ test('mistakes enter review and a later correct answer masters the concept', () 
 test('legacy saves without trial fields migrate safely', () => {
   const { Save } = createSave({ v:1, xp:42, done:{}, obj:{}, badges:[], seen:{}, settings:{sfx:true,music:true,shake:100,flash:100} });
   assert.equal(Save.xp, 42);
-  assert.deepEqual(JSON.parse(JSON.stringify(Save.getTrialStats())), { bestScore:0, attempts:0, completedDays:0, reviewCount:0 });
+  assert.deepEqual(JSON.parse(JSON.stringify(Save.getTrialStats())), { bestScore:0, attempts:0, completedDays:0, reviewCount:0, scheduledCount:0 });
 });
 
 test('reviewing a saved mistake marks it mastered without changing XP', () => {
