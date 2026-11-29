@@ -1378,3 +1378,36 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
   .sheet{max-height:98vh}
   .lc-stage{max-height:48vh;min-height:210px}
 }
+
+
+/* FINAL VIEWPORT FIX: size the stage by height, not by the wide modal width.
+   SVG preserveAspectRatio="xMidYMid meet" now fits the complete 960×360 diagram. */
+.lc-video-frame{min-width:0;overflow:hidden}
+.lc-stage{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:clamp(300px,42vh,380px)!important;
+  min-height:300px!important;
+  max-height:380px!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+}
+.lc-stage svg{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:960px!important;
+  max-height:100%!important;
+  flex:0 1 960px!important;
+  overflow:hidden!important;
+  preserveAspectRatio:xMidYMid meet;
+}
+.lc-stage text{dominant-baseline:middle}
+@media(max-width:760px){
+  .lc-stage{height:clamp(240px,38vh,320px)!important;min-height:240px!important;max-height:320px!important}
+}
+@media(max-height:700px){
+  .lc-stage{height:300px!important;min-height:300px!important;max-height:300px!important}
+}
