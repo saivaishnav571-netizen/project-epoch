@@ -41,7 +41,7 @@ test('guild curriculum contains nine teach-before-boss quests with one-time proo
   assert.equal((guild.match(/id:'[^']+'/g)||[]).length, 9, 'nine playable engineering quests must exist');
   assert.match(guild, /teach:\[/);
   assert.match(guild, /boss:\{/);
-  assert.match(guild, /proof note is saved locally/);
+  assert.match(guild, /Your note is saved locally/);
   assert.match(guild, /Save\.addXp\(q\.reward,'guild:'/);
   assert.match(guild, /isUnlocked\(id\)/);
 });
