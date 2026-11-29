@@ -107,8 +107,8 @@ test('living Frontier loads the pixel-art atlas, biomes, seeded props and ambien
  assert.match(frontier,/function updateWildlife/);
  assert.match(frontier,/function validate\(world\)/);
  for(const biome of ['ORIGIN VILLAGE','GRADIENT FOUNDRY','VISION WILDS','TOKEN ARCHIVES','MODEL CITADEL']){const needle=biome.toLowerCase();assert.ok(renderer.toLowerCase().includes(needle)||frontier.toLowerCase().includes(needle),'missing biome label: '+biome);}
- for(const place of ['paintVillage','foundry','wilds','archives','citadel'])assert.match(renderer,new RegExp(place));
- assert.match(renderer,/nature-atlas\.png/);
+ for(const place of ['village','foundry','wilds','archives','citadel'])assert.match(renderer,new RegExp('function '+place+'\\('));
+ assert.match(renderer,/nature-atlas\.svg/);
  assert.match(renderer,/imageSmoothingEnabled=false/);
  assert.match(renderer,/drawMinimap/);
  assert.match(audio,/frontier:\s*\{/);
