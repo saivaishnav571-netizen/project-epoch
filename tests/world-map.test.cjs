@@ -74,8 +74,8 @@ test('full-world preview is session-only and cannot launch or reward locked ques
 
 
 test('game starts in the lab and provides a connected explorable frontier with a live quest minimap',()=>{
- assert.match(m,/\$boot\.classList\.add\('hidden'\);\s*enterLab\(\)/);
- assert.match(m,/Hub\.toggleWorld\(\)/);
+ assert.match(main,/\$boot\.classList\.add\('hidden'\);\s*enterLab\(\)/);
+ assert.match(main,/Hub\.toggleWorld\(\)/);
  assert.match(h,/function enterWorld\(\)/);
  assert.match(h,/function enterLabWorld\(\)/);
  assert.match(h,/function drawWorld\(t\)/);
