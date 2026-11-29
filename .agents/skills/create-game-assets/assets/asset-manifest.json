@@ -47,7 +47,7 @@
         "alpha": true,
         "anchor": "bottom-center",
         "frames": 16,
-        "grid": "4x4 cells at 128x128; sprite canvases 96x96",
+        "grid": "4x4 cells at 128x128; 64x64 sprite art centered in each cell",
         "filtering": "nearest"
       },
       "visual_locks": [
