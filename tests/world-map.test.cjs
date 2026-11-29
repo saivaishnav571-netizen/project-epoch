@@ -44,6 +44,8 @@ test('guild curriculum contains nine teach-before-boss quests with one-time proo
   assert.match(guild, /Your note is saved locally/);
   assert.match(guild, /Save\.addXp\(q\.reward,'guild:'/);
   assert.match(guild, /isUnlocked\(id\)/);
+  assert.match(guild, /function reset\(\)/);
+  assert.match(main, /Guild\.reset\(\)/);
 });
 
 test('overworld and guild UI are responsive and respect reduced motion', () => {
