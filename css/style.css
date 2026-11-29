@@ -1411,3 +1411,25 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 @media(max-height:700px){
   .lc-stage{height:300px!important;min-height:300px!important;max-height:300px!important}
 }
+
+
+/* Frontier polish: restrained motion, tactile controls and accessible transitions. */
+#hub{image-rendering:pixelated}
+#stage-inner{isolation:isolate}
+.world-minimap{transition:opacity .28s ease,transform .28s ease}
+.world-minimap:not(.hidden){animation:frontier-map-in .42s cubic-bezier(.2,.8,.2,1) both}
+.hud-btn,.btn,.world-preview-toggle{transition:transform .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.hud-btn:hover,.btn:hover,.world-preview-toggle:hover{transform:translateY(-2px)}
+.hud-btn:active,.btn:active,.world-preview-toggle:active{transform:translateY(1px) scale(.985)}
+.hud-btn:focus-visible,.btn:focus-visible,.world-preview-toggle:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+#dialogue:not(.hidden){animation:frontier-dialogue-in .24s cubic-bezier(.2,.8,.2,1) both}
+.dlg-box{transform-origin:50% 100%;animation:frontier-dialogue-pop .28s cubic-bezier(.18,.85,.28,1.12) both}
+#toasts>*{animation:frontier-toast-in .24s ease-out both}
+@keyframes frontier-map-in{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes frontier-dialogue-in{from{opacity:0}to{opacity:1}}
+@keyframes frontier-dialogue-pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes frontier-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+  .world-minimap:not(.hidden),#dialogue:not(.hidden),.dlg-box,#toasts>*{animation:none!important}
+  .hud-btn,.btn,.world-preview-toggle,.world-minimap{transition:none!important}
+}
