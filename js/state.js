@@ -250,12 +250,21 @@ const Save = (() => {
       for (const answer of answers) {
         const prior = data.trials.review[answer.id];
         if (answer.isCorrect) {
-          if (prior) { prior.mastered = true; prior.lastCorrectAt = Date.now(); }
+          if (prior && !prior.mastered) {
+            const interval = [1, 3, 7, 14, 30][Math.min(prior.repetitions || 0, 4)];
+            prior.intervalDays = interval;
+            prior.repetitions = Math.min((prior.repetitions || 0) + 1, 5);
+            prior.dueAt = Date.now() + interval * 86400000;
+            prior.lastCorrectAt = Date.now();
+            prior.lastReviewedAt = Date.now();
+          }
         } else {
           data.trials.review[answer.id] = {
             id: answer.id, question: answer.question, options: answer.options,
             correct: answer.correct, explanation: answer.explanation, area: answer.area,
-            misses: (prior?.misses || 0) + 1, mastered: false, lastMissedAt: Date.now()
+            misses: (prior?.misses || 0) + 1, mastered: false,
+            repetitions: 0, intervalDays: 0, dueAt: Date.now(),
+            lastMissedAt: Date.now(), lastReviewedAt: Date.now()
           };
         }
       }
@@ -269,12 +278,21 @@ const Save = (() => {
       for (const answer of answers) {
         const prior = data.trials.review[answer.id];
         if (answer.isCorrect) {
-          if (prior) { prior.mastered = true; prior.lastCorrectAt = Date.now(); }
+          if (prior && !prior.mastered) {
+            const interval = [1, 3, 7, 14, 30][Math.min(prior.repetitions || 0, 4)];
+            prior.intervalDays = interval;
+            prior.repetitions = Math.min((prior.repetitions || 0) + 1, 5);
+            prior.dueAt = Date.now() + interval * 86400000;
+            prior.lastCorrectAt = Date.now();
+            prior.lastReviewedAt = Date.now();
+          }
         } else {
           data.trials.review[answer.id] = {
             id: answer.id, question: answer.question, options: answer.options,
             correct: answer.correct, explanation: answer.explanation, area: answer.area,
-            misses: (prior?.misses || 0) + 1, mastered: false, lastMissedAt: Date.now()
+            misses: (prior?.misses || 0) + 1, mastered: false,
+            repetitions: 0, intervalDays: 0, dueAt: Date.now(),
+            lastMissedAt: Date.now(), lastReviewedAt: Date.now()
           };
         }
       }
@@ -299,10 +317,38 @@ const Save = (() => {
         bestScore: data.trials.bestScore || 0,
         attempts: data.trials.attempts || 0,
         completedDays: Object.keys(data.trials.daily || {}).length,
-        reviewCount: Object.values(data.trials.review || {}).filter(item => !item.mastered).length
+        reviewCount: Object.values(data.trials.review || {}).filter(item => !item.mastered && (item.dueAt || 0) <= Date.now()).length,
+        scheduledCount: Object.values(data.trials.review || {}).filter(item => !item.mastered).length
       };
     },
-    getTrialReview() { return Object.values(data.trials.review || {}).filter(item => !item.mastered); },
+    getTrialReview() {
+      return Object.values(data.trials.review || {})
+        .filter(item => !item.mastered && (item.dueAt || 0) <= Date.now())
+        .sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
+    },
+    getNextTrialReviewDue() {
+      const due = Object.values(data.trials.review || {}).filter(item => !item.mastered && (item.dueAt || 0) > Date.now()).sort((a, b) => a.dueAt - b.dueAt)[0];
+      return due ? due.dueAt : null;
+    },
+    gradeTrialReview(id, remembered) {
+      const item = data.trials.review[id];
+      if (!item || item.mastered) return false;
+      const now = Date.now();
+      if (remembered) {
+        const interval = [1, 3, 7, 14, 30][Math.min(item.repetitions || 0, 4)];
+        item.repetitions = Math.min((item.repetitions || 0) + 1, 5);
+        item.intervalDays = interval;
+        item.lastCorrectAt = now;
+        item.dueAt = now + interval * 86400000;
+      } else {
+        item.repetitions = 0;
+        item.intervalDays = 0;
+        item.dueAt = now + 86400000;
+      }
+      item.lastReviewedAt = now;
+      save(); emit();
+      return { dueAt: item.dueAt, intervalDays: item.intervalDays };
+    },
     markTrialReviewed(id) {
       const item = data.trials.review[id];
       if (!item) return false;
