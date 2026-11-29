@@ -21,7 +21,15 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - `js/audio.js` adds a research milestone cue; `js/vfx.js` adds a dedicated breakthrough particle effect.
 - `css/style.css` adds tactile button states, focus rings, responsive polish and reduced-motion behavior.
 
-### 2. NEXUS Trials
+### 2. Teach-before-test learning system
+
+- New `js/learning-coach.js` adds a chapter-specific animated visual walkthrough for all seven chapters: neuron signal flow, loss landscape, forward/backward gradient flow, train-vs-validation curves, sliding convolution kernel, attention weighting and a multi-layer network.
+- Each walkthrough has three guided explanation beats with play/pause, next, previous and replay controls; animations respect reduced-motion preferences.
+- Every chapter ends its concept section with a short four-option knowledge check and an explanation for the correct answer.
+- A correct answer unlocks the practical workbench. The lab and debrief tabs cannot be opened before the learning check is passed; wrong answers can be retried with an explanation.
+- The visual coach is mounted in its own container so existing concept-slide navigation remains intact; playback is stopped when leaving the concept stage and when the lesson closes.
+
+### 3. NEXUS Trials
 
 - New `js/trials.js` adds a 36-question exam bank spanning neurons, optimization, backpropagation, data/generalization, convolution, attention and training/deployment.
 - The daily five-question set is deterministic for a player's local calendar date and always mixes three concept checks with two applied case files.
@@ -30,7 +38,7 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - No timer, lives, streak loss or negative XP is used.
 - The NEXUS panel is available from the HUD or with the `T` key.
 
-### 3. Persistent mistake review
+### 4. Persistent mistake review
 
 - Missed concepts are stored in the existing local save.
 - Practice rounds can add new mistakes and a later correct answer can clear a concept from the review queue.
@@ -38,19 +46,20 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - Review records, daily clear records, best score and attempts survive refreshes.
 - Existing v1 saves receive default trial fields on load; no reset is required.
 
-### 4. Pixel interaction
+### 5. Pixel interaction
 
 - Walk close to Pixel and press `E` to pet her.
 - Pixel reacts with a purr, a small visual response and occasional milestone messages.
 - Affection count is saved as a cosmetic stat and never grants XP.
 
-### 5. Progression and quality
+### 6. Progression and quality
 
 - Passive daily-login XP is removed. XP is earned by completing experiments and the first daily NEXUS clear.
 - The streak flame is removed from the HUD; returning to the lab is welcoming, not a penalty loop.
 - `.github/workflows/quality.yml` syntax-checks JavaScript and runs save/progression regression tests.
 - `tests/save-trials.test.cjs` covers daily reward idempotency, XP bounds, mistake review, legacy-save defaults and Pixel affection.
-- `tests/game-feel.smoke.js` provides additional browser-console checks for the loaded feedback systems, 36-question NEXUS bank, eight applied cases, daily 3+2 mix and responsive overlay layout.
+- `tests/game-feel.smoke.js` provides browser-console checks for feedback systems, all seven teaching walkthroughs/checkpoints, the 36-question NEXUS bank, eight applied cases, daily 3+2 mix and responsive overlay layout.
+- `tests/learning-coach.smoke.js` opens every chapter at desktop and mobile sizes, verifies the visual lesson and quiz, confirms practical stages stay locked until the correct answer, and verifies the workbench unlocks afterward.
 
 ## Controls
 
