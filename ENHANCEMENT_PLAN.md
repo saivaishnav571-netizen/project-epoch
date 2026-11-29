@@ -1,6 +1,6 @@
 # EPOCH — Game Feel & Exam-Ready Learning Upgrade
 
-**Status:** Implemented on `feat/epoch-game-feel-upgrade`; draft PR #1 is open against `master`.
+**Status:** Frontier overworld and Engineering Guild merged into `master` via PR #1. NEXUS spaced-repetition improvements are in progress on `feat/nexus-spaced-repetition`.
 
 ## Design goals
 
@@ -119,3 +119,13 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - The nine Guild stages are now playable teach-before-boss quests with sequential unlocks, one-time XP/badges and saved proof notes. The next major milestone is deeper, executable coding labs and automatic evaluation of submitted project artifacts.
 
 - Full guild browser simulation passed on desktop and mobile: all nine quests completed in order, boss challenges stayed locked until all three teaching beats were completed, 1,080 XP was awarded exactly once, the next quest unlocked, proof notes persisted, and full progress reset cleared guild records.
+
+
+## 8. NEXUS spaced-repetition scheduling (next production pass)
+
+- Review mistakes now carry due dates, recall repetitions and interval lengths rather than disappearing permanently after one correct answer.
+- Correct recall grows intervals through 1, 3, 7, 14 and 30 days. A missed review resets the interval and schedules another attempt for the next day.
+- The review queue only presents concepts that are due; the landing screen reports the next scheduled review when nothing is due.
+- Correct answers in daily and practice rounds advance an existing review item's interval; incorrect answers return it to the due queue immediately.
+- Existing saved mistakes without scheduling metadata remain due immediately and migrate naturally when reviewed.
+- Automated tests cover due filtering, interval growth, retry resets and persistence-compatible legacy defaults.
