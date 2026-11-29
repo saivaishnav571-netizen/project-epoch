@@ -36,9 +36,9 @@ test('world map has five gated provinces and interactive mentor directions', () 
 
 test('career guild curriculum covers the full AI/ML engineering lifecycle', () => {
   for (const topic of ['Python & maths','Data engineering for ML','Classical machine learning','Evaluation & responsible ML','Deep learning with PyTorch','Computer vision & sequence models','NLP, transformers & LLMs','RAG, agents & generative AI','Deployment, MLOps & capstone']) {
-    assert.ok(world.includes(topic), 'missing curriculum topic: '+topic);
+    assert.ok(guild.includes(topic), 'missing curriculum topic: '+topic);
   }
-  for (const url of ['cs50.harvard.edu/python','developers.google.com/machine-learning/crash-course','huggingface.co/learn/llm-course','fullstackdeeplearning.com']) assert.ok(world.includes(url));
+  for (const url of ['cs50.harvard.edu/python','developers.google.com/machine-learning/crash-course','huggingface.co/learn/llm-course','fullstackdeeplearning.com']) assert.ok(guild.includes(url));
   assert.equal((guild.match(/id:'[^']+'/g)||[]).length, 9, 'nine playable engineering quests must exist');
   assert.match(guild, /teach:\[/);
   assert.match(guild, /boss:\{/);
