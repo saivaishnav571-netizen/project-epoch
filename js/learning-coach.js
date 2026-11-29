@@ -36,6 +36,6 @@ const LearningCoach = (() => {
     wrap.querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>{if(passed)return;const chosen=Number(btn.dataset.answer),feedback=$('.lc-feedback');if(chosen===check.correct){passed=true;stop();btn.classList.add('correct');feedback.textContent='Correct. '+check.why+' You are ready for the experiment.';feedback.classList.add('is-correct');wrap.classList.add('is-mastered');wrap.querySelectorAll('[data-answer]').forEach(b=>b.disabled=true);onPass?.();}else{btn.classList.add('incorrect');feedback.textContent='Not quite. '+check.why+' Try again.';feedback.classList.remove('is-correct');}}));
     render();return ()=>stop();
   }
-  return {mount};
+  return {mount,get chapters(){return Object.keys(LESSONS);},get checkCount(){return Object.keys(CHECKS).length;}};
 })();
 window.LearningCoach=LearningCoach;
