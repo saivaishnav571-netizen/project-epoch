@@ -14,7 +14,8 @@ test('overworld is wired into the boot flow before entering the lab', () => {
   assert.match(index, /id="world"/);
   assert.ok(index.indexOf('js/guild.js') > 0 && index.indexOf('js/guild.js') < index.indexOf('js/world.js'));
   assert.ok(index.indexOf('js/world.js') < index.indexOf('js/main.js'));
-  assert.match(main, /World\.open\(\)/);
+  assert.match(main, /enterLab\(\)/);
+  assert.match(main, /Hub\.enterLabWorld\(\)/);
   assert.match(main, /enter-gradient-lab/);
   assert.match(main, /World\.isOpen/);
   assert.match(main, /Guild\.reset\(\)[\s\S]*World\.refresh\(\)/);
