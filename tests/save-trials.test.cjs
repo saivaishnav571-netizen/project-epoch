@@ -61,3 +61,11 @@ test('reviewing a saved mistake marks it mastered without changing XP', () => {
   assert.equal(Save.getTrialStats().reviewCount, 0);
   assert.equal(Save.xp, before);
 });
+
+test('Pixel affection persists as a harmless cosmetic stat', () => {
+  const { Save } = createSave();
+  assert.equal(Save.petPixel(), 1);
+  assert.equal(Save.petPixel(), 2);
+  assert.equal(Save.getPixelPets(), 2);
+  assert.equal(Save.xp, 0);
+});
