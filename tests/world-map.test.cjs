@@ -86,3 +86,13 @@ test('game starts in the lab and provides a connected explorable frontier with a
  assert.match(hub,/drawExitGate\(t\)/);
  assert.match(css,/\.world-minimap/);
 });
+
+
+test('frontier gate is visible, reachable and cannot overlap the Forge station',()=>{
+ assert.match(hub,/dist\(P\.x,P\.y,578,300\)<42/);
+ assert.match(hub,/drawLight\(\);drawExitGate\(t\)/);
+ assert.match(hub,/P\.x=320; P\.y=280/);
+ assert.match(hub,/dist\(P\.x,P\.y,320,336\)<42/);
+ assert.match(hub,/PRESS E · EXPLORE FRONTIER/);
+ assert.match(hub,/RETURN TO THE LAB · PRESS E/);
+});
