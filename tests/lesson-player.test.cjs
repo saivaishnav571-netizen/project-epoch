@@ -92,3 +92,15 @@ test('continuous tutor film covers every beat in both pilot lessons', () => {
     assert.ok(scenes.every(scene=>scene.camera && scene.focus && scene.line && scene.action), id+' scenes include camera, focus, dialogue and action');
   }
 });
+
+test('narrator uses directed Dr. Vela film dialogue for each scene', () => {
+  const player = loadPlayer();
+  for (const id of ['backprop','learningRate']) {
+    const lesson = player.LESSONS[id];
+    for (let beat=0; beat<lesson.beats.length; beat++) {
+      const scene = player.FILM[id].scenes.find(s=>beat>=s.from&&beat<=s.to);
+      assert.ok(scene.line.length > 25);
+      assert.ok(scene.action.length > 25);
+    }
+  }
+});
