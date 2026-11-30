@@ -222,7 +222,8 @@ const LessonPlayer = (() => {
     }
     function speakBeat(){
       const beat=lesson().beats[timeline.index]; if(!beat)return;
-      const text=(beat.caption+'. '+beat.narration);
+      const scene=FILM[playlist].scenes.find(item=>timeline.index>=item.from&&timeline.index<=item.to);
+      const text=(scene?.line||beat.caption+'. '+beat.narration)+' '+beat.narration;
       const spoken=narrator.speak(text,()=>{if(!playing)return;if(replaying){stop();return;}if(beat.pauseForQuestion){stop();return;}if(timeline.atEnd()){stop();return;}timeline.next();render();speakBeat();},()=>{$('[data-fallback]').textContent='Voice narration is unavailable or muted. Captions and the transcript remain available; use Next to continue.';stop();},()=>{$('[data-tutor]').classList.add('is-speaking');});
       if(spoken){$('[data-fallback]').textContent='';playButton.textContent='Ⅱ Pause';stage.classList.add('is-playing');$('[data-tutor]').classList.add('is-speaking');}
     }
