@@ -34,6 +34,10 @@ Browser smoke scripts live in `tests/`. Run the lesson flow at both 1440×900 de
 
 EPOCH uses public courses and books as curriculum references and writes its own explanations and examples. It is an independent project and is not endorsed by the referenced educators or institutions. See the in-game Credits and Further Learning screen as it is completed.
 
+## Lesson film experience
+
+The narrated tutor pilot uses a continuous scene plan with Dr. Vela on screen, animated concept diagrams, directed camera/focus changes, in-scene dialogue subtitles, prediction pauses and browser speech. It is authored and rendered in vanilla JavaScript/CSS/SVG; it is not a pre-rendered MP4 and does not fetch lesson content from a network. The full curriculum migration is tracked in `ENHANCEMENT_PLAN.md`.
+
 ## Current enhancement status
 
 See [ENHANCEMENT_PLAN.md](ENHANCEMENT_PLAN.md) for implemented work, the narrated-player pilot, validation status and remaining production passes.
