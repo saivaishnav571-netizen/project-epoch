@@ -17,6 +17,9 @@ test('pilot lesson scripts satisfy the 8–12 beat schema', () => {
   assert.equal(player.LESSONS.backprop.beats.length, 10);
   assert.equal(player.LESSONS.learningRate.beats.length, 10);
   assert.equal(player.validateLesson({ id:'broken', beats:[{caption:'Only one'}] }), false);
+  const invalidTerm = JSON.parse(JSON.stringify(player.LESSONS.backprop));
+  invalidTerm.beats[0].terms.push('mystery-term');
+  assert.equal(player.validateLesson(invalidTerm), false);
 });
 
 test('lesson timeline supports previous, next, replay and bounded navigation', () => {
@@ -57,4 +60,22 @@ test('prediction beats pause before reveal and carry an explained question', () 
     assert.ok(pause.question.explanation.length > 20);
     assert.ok(pause.question.options[pause.question.correct]);
   }
+});
+
+test('voice adapter applies the selected rate and can be muted', () => {
+  const player = loadPlayer();
+  let spoken = null, canceled = 0;
+  class MockUtterance { constructor(text) { this.text = text; } }
+  const speechWindow = {
+    SpeechSynthesisUtterance: MockUtterance,
+    speechSynthesis: { speak(value) { spoken = value; }, cancel() { canceled++; } }
+  };
+  const narrator = player.createNarrator(speechWindow);
+  narrator.setRate(1.25);
+  assert.equal(narrator.speak('hello', () => {}, () => {}), true);
+  assert.equal(spoken.rate, 1.25);
+  assert.equal(spoken.text, 'hello');
+  narrator.setMuted(true);
+  assert.ok(canceled > 0);
+  assert.equal(narrator.speak('muted', () => {}, () => {}), false);
 });
