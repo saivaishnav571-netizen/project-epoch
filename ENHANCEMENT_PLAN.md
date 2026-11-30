@@ -129,3 +129,33 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - Correct answers in daily and practice rounds advance an existing review item's interval; incorrect answers return it to the due queue immediately.
 - Existing saved mistakes without scheduling metadata remain due immediately and migrate naturally when reviewed.
 - Automated tests cover due filtering, interval growth, retry resets and persistence-compatible legacy defaults.
+
+
+## 9. Narrated tutor player — pilot in progress
+
+- Added `js/lesson-player.js`, a data-driven lesson player layered over the existing `LearningCoach.mount` contract. Existing chapter players remain the fallback while the pilot is reviewed.
+- The pilot adds ten-beat scripts for backpropagation and learning rate, including intuition, visual focus actions, worked values, formula/code mapping, prediction pauses, glossary terms and alternate analogies.
+- Dr. Vela's player supports play/pause, previous/next, replay, 0.75×/1×/1.25× rate, captions, transcript, voice selection and mute. When Web Speech is unavailable, the player remains usable in captions-only mode.
+- The backpropagation chapter now requires both pilot knowledge checks before the existing practical workbench unlocks. No save schema or XP behavior was changed.
+- Added schema/timeline/speed/narration fallback tests and expanded the browser smoke test for the two-part pilot.
+- This is a deliberately limited pilot. The remaining five chapter scripts, all nine Guild quest conversions, NEXUS calculation expansion, credits screen and final README/plan polish are not yet complete.
+- Review and verify the pilot at 1440×900 and 390×844 before migrating the remaining lessons. Headless browser and human device checks are still required; do not infer that they passed from the Node tests alone.
+
+
+## 10. Continuous tutor-film direction — pilot
+
+- Reviewed the public Lemo-Opuscar agent, director and technique guides. Adapted its transferable film-direction concepts: a clear narrative arc, shot/camera grammar, scene action, narrated dialogue, subtitle placement, held prediction pauses and sound cue direction. No Lemo-Opuscar renderer, third-party engine, TTS stack, media assets or source scripts were copied into EPOCH.
+- Added original scene direction for both narrated pilot lessons: scene ranges, camera language, focus targets, Dr. Vela dialogue, stage action and cue intent.
+- Dr. Vela now appears inside the SVG lesson frame as a lightweight CSS/SVG-style illustrated mentor; scene subtitles and scene identifiers appear over the continuous visual. Speech includes directed tutor lines plus the beat explanation.
+- The scene plan covers all ten beats for backpropagation and learning rate. This is an in-browser continuously directed animation experience, not a pre-rendered MP4. It continues to use browser speech and local lesson data only.
+- Automated schema, timeline, narration fallback and film-scene coverage checks were extended. Manual visual QA on desktop/mobile and assistive technologies is still required.
+- Do not migrate the rest of the curriculum until this pilot has been visually reviewed for tutor scale, legibility, scene continuity and mobile framing.
+
+### Lemo-Opuscar technique reference
+
+- https://github.com/lemomo-ai/lemo-opuscar
+- https://github.com/lemomo-ai/lemo-opuscar/blob/main/AGENTS.md
+- https://github.com/lemomo-ai/lemo-opuscar/blob/main/DIRECTOR.md
+- https://github.com/lemomo-ai/lemo-opuscar/blob/main/TECHNIQUE.md
+
+The reference project's code and assets remain separate; EPOCH uses original lesson scripts, characters and animations.
