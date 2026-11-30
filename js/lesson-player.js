@@ -60,8 +60,12 @@ const LessonPlayer = (() => {
     if (!lesson || typeof lesson.id !== 'string' || !Array.isArray(lesson.beats) || lesson.beats.length < 8 || lesson.beats.length > 12) return false;
     return lesson.beats.every(beat => typeof beat.caption === 'string' && beat.caption.trim() &&
       typeof beat.narration === 'string' && beat.narration.trim() &&
-      beat.visualAction && typeof beat.visualAction === 'object' &&
-      (!beat.pauseForQuestion || (beat.question && Array.isArray(beat.question.options) && Number.isInteger(beat.question.correct))));
+      beat.visualAction && typeof beat.visualAction.focus === 'string' &&
+      Array.isArray(beat.terms) && beat.terms.every(term => Object.prototype.hasOwnProperty.call(TERMS, term)) &&
+      (!beat.pauseForQuestion || (beat.question && typeof beat.question.prompt === 'string' &&
+        Array.isArray(beat.question.options) && beat.question.options.length >= 2 &&
+        Number.isInteger(beat.question.correct) && beat.question.correct >= 0 && beat.question.correct < beat.question.options.length &&
+        typeof beat.question.explanation === 'string')));
   }
   function createTimeline(beats, start = 0) {
     return { index: Math.max(0, Math.min(beats.length - 1, start)), length: beats.length,
