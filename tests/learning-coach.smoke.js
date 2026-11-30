@@ -18,6 +18,9 @@ window.__epochLearningSmoke = (async () => {
     assert(document.querySelector('#lesson .pane[data-pane="concept"]').hidden === false, id + ' must block debrief before the check');
     if (id === 'backprop') {
       assert(document.querySelector('#lesson .lc-tutor'), 'backprop uses the narrated tutor player');
+      assert(document.querySelector('#lesson .lc-film-tutor'), 'Dr. Vela is visible inside the animated lesson film');
+      assert(document.querySelector('#lesson .lc-film-subtitle'), 'continuous tutor dialogue appears as an in-scene subtitle');
+      assert(document.querySelector('#lesson .lc-film-scene'), 'lesson film shows directed scene labels');
       assert(document.querySelector('#lesson .lc-tutor .lc-video-step').textContent.includes('BEAT 01 / 10'), 'pilot timeline is mounted');
       assert(document.querySelectorAll('#lesson .lc-tutor [data-playlist]').length === 2, 'backprop and learning-rate lessons are available');
       assert(document.querySelectorAll('#lesson .lc-tutor [data-transcript] li').length === 10, 'backprop transcript contains ten beats');
