@@ -104,13 +104,13 @@ const LessonPlayer = (() => {
   function narrationAvailable(targetWindow) { return !!(targetWindow && 'speechSynthesis' in targetWindow && 'SpeechSynthesisUtterance' in targetWindow); }
   function createNarrator(targetWindow) {
     const available = narrationAvailable(targetWindow);
-    let utterance = null, muted = false, rate = 1, voice = null;
+    let utterance = null, muted = false, rate = 1, voice = null, speaking=false;
     return {
       available,
       setMuted(value) { muted=!!value; if(muted) this.stop(); },
       setRate(value) { rate=normalizeSpeed(value); },
       setVoice(value) { voice=value || null; },
-      stop() { if(available) targetWindow.speechSynthesis.cancel(); utterance=null; },
+      stop() { if(available) targetWindow.speechSynthesis.cancel(); speaking=false; utterance=null; },
       speak(text,onEnd,onUnavailable) {
         if(muted || !available) { onUnavailable?.(); return false; }
         this.stop();
@@ -223,7 +223,7 @@ const LessonPlayer = (() => {
     function speakBeat(){
       const beat=lesson().beats[timeline.index]; if(!beat)return;
       const text=(beat.caption+'. '+beat.narration);
-      const spoken=narrator.speak(text,()=>{if(!playing)return;if(replaying){stop();return;}if(beat.pauseForQuestion){stop();return;}if(timeline.atEnd()){stop();return;}timeline.next();render();speakBeat();},()=>{$('[data-fallback]').textContent='Voice narration is unavailable or muted. Captions and the transcript remain available; use Next to continue.';stop();});
+      const spoken=narrator.speak(text,()=>{if(!playing)return;if(replaying){stop();return;}if(beat.pauseForQuestion){stop();return;}if(timeline.atEnd()){stop();return;}timeline.next();render();speakBeat();},()=>{$('[data-fallback]').textContent='Voice narration is unavailable or muted. Captions and the transcript remain available; use Next to continue.';stop();},()=>{$('[data-tutor]').classList.add('is-speaking');});
       if(spoken){$('[data-fallback]').textContent='';playButton.textContent='Ⅱ Pause';stage.classList.add('is-playing');$('[data-tutor]').classList.add('is-speaking');}
     }
     function grade(choice){const data=lesson();if(choice===data.check.correct){passed[playlist]=true;$('[data-feedback]').textContent='Understood. '+data.check.explanation; $('[data-feedback]').classList.add('is-correct');$('[data-options]').querySelectorAll('button').forEach(b=>b.disabled=true);if(passed.backprop&&passed.learningRate&&!unlocked){unlocked=true;stop();onPass?.();$('[data-feedback]').textContent+=' Both pilot lessons are complete. The workbench is now unlocked.';}}else{$('[data-feedback]').textContent='Not quite. '+data.check.explanation+' Take your time and try again.';}}
@@ -249,7 +249,7 @@ const LessonPlayer = (() => {
     window.LearningCoach.mount=function(host,chapterId,onPass){return mount(host,chapterId,onPass,legacyMount);};
     window.LearningCoach.__lessonPlayerInstalled=true;
   }
-  return {LESSONS,TERMS,validateLesson,createTimeline,normalizeSpeed,narrationAvailable,createNarrator,mount,install};
+  return {LESSONS,TERMS,FILM,validateLesson,createTimeline,normalizeSpeed,narrationAvailable,createNarrator,mount,install};
 })();
 
 window.LessonPlayer=LessonPlayer;
