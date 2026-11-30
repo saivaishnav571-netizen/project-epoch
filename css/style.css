@@ -1477,3 +1477,8 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
   .lc-tutor .lc-stage.is-playing *{animation:none!important}
   .lc-tutor .lc-stage *{scroll-behavior:auto!important}
 }
+
+.lc-tutor .lc-stage[data-chapter="loss"][data-focus="update"] .lc-ball{filter:drop-shadow(0 0 24px #b8e986);stroke:#eaffd4;stroke-width:7}
+.lc-tutor .lc-stage[data-chapter="loss"][data-focus="all"] .lc-ball,
+.lc-tutor .lc-stage[data-chapter="loss"][data-focus="all"] .lc-curve,
+.lc-tutor .lc-stage[data-chapter="loss"][data-focus="all"] .lc-tangent{filter:drop-shadow(0 0 12px #5fd3c4)}
