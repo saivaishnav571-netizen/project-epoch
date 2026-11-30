@@ -93,8 +93,8 @@ const LessonPlayer = (() => {
     };
   }
 
-  function mount(host, chapterId, onPass) {
-    const original = window.LearningCoach?.mount;
+  function mount(host, chapterId, onPass, legacyMount) {
+    const original = legacyMount || window.LearningCoach?.mount;
     if(chapterId !== 'backprop' || !host) return original ? original(host,chapterId,onPass) : null;
     let playlist='backprop', timeline=createTimeline(LESSONS.backprop.beats), playing=false, captionsOn=true, alternate=false, passed={backprop:false,learningRate:false}, expandedTranscript=false;
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
