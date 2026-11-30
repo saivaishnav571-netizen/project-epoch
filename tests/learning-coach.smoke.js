@@ -1,5 +1,5 @@
 // Browser integration smoke test for the seven teach-before-lab chapter flows.
-// Run on the EPOCH page after all scripts have loaded.
+// Run on the EPOCH page after all scripts have loaded, once at 1440x900 and once at 390x844.
 window.__epochLearningSmoke = (async () => {
   const assert = (ok, message) => { if (!ok) throw new Error('Learning coach smoke test: ' + message); };
   const answers = { neuron: 2, loss: 1, backprop: 0, data: 0, conv: 0, token: 0, forge: 0 };
@@ -33,5 +33,6 @@ window.__epochLearningSmoke = (async () => {
     LessonUI.close();
     results.push(id);
   }
-  return { passed: results.length, chapters: results };
+  assert(document.documentElement.scrollWidth <= window.innerWidth + 1, 'lesson flow has no horizontal overflow at viewport width ' + window.innerWidth);
+  return { passed: results.length, chapters: results, viewport: window.innerWidth + 'x' + window.innerHeight };
 })();
