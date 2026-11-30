@@ -61,7 +61,8 @@ const LessonUI = (() => {
         mk('span', { class: 'step-label', text: s.label })
       );
       b.style.transitionDelay = (i * 60) + 'ms';
-      b.addEventListener('click', () => api.goto(s.id));
+      /* click wiring lives in dom.stepBtns below — binding here too made
+         every click fire api.goto twice (double toasts and sfx). */
       return b;
     });
     const steps = mk('div', { class: 'ls-steps' }, ...stepBtns);
@@ -226,6 +227,7 @@ const LessonUI = (() => {
 
     goto(step) {
       if (!session) return;
+      if (session.step === step) return;
       if ((step === 'lab' || step === 'reflect') && session.coachRequired && !session.coachPassed) {
         toast('Watch the walkthrough and pass the concept check to unlock the workbench.', 'warn', '◎');
         Sound.sfx('err');

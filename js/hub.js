@@ -811,6 +811,33 @@ const Hub = (() => {
   function onKeyUp(e) { held.delete(e.code); }
   function onBlur() { held.clear(); }
 
+  /* Click support for the frontier: the canvas draws its own beacons and
+     return gate (the lab's HTML markers are hidden while exploring). */
+  function onCanvasClick(e) {
+    if (blocked() || scene !== 'world') return;
+    const p = canvasPoint(cv, e, W, H);
+    const wx = p.x + worldCamera.x, wy = p.y + worldCamera.y;
+    if (dist(wx, wy, Frontier.GATE.x, Frontier.GATE.y - 12) < 46) { enterLabWorld(); return; }
+    let best = null, bd = 40;
+    for (const n of worldNodes) {
+      const d = dist(wx, wy, n.x, n.y);
+      if (d < bd) { bd = d; best = n; }
+    }
+    if (best) {
+      const st = STATIONS.find(x => x.id === best.node.id);
+      if (st) openStation(st);
+    }
+  }
+
+  function onCanvasMove(e) {
+    if (scene !== 'world') { cv.style.cursor = 'default'; return; }
+    const p = canvasPoint(cv, e, W, H);
+    const wx = p.x + worldCamera.x, wy = p.y + worldCamera.y;
+    const onGate = dist(wx, wy, Frontier.GATE.x, Frontier.GATE.y - 12) < 46;
+    const onNode = worldNodes.some(n => dist(wx, wy, n.x, n.y) < 40);
+    cv.style.cursor = (onGate || onNode) ? 'pointer' : 'default';
+  }
+
   function movePlayer(dt) {
     let dx = 0, dy = 0;
     if (held.has('KeyA') || held.has('ArrowLeft')) dx -= 1;
@@ -881,7 +908,9 @@ const Hub = (() => {
   function enterWorld(){
     scene='world';P.x=Frontier.SPAWN.x;P.y=Frontier.SPAWN.y;
     if(near)markerEls[near.id]?.classList.remove('near');near=null;catNear=false;
-    markersEl.style.display='';mini.classList.remove('hidden');snapWorldCamera();
+    /* the canvas renderer draws the frontier beacons itself; the lab's HTML
+       station labels would float in the wrong place, so hide them here. */
+    markersEl.style.display='none';mini.classList.remove('hidden');snapWorldCamera();
     walkhintEl.textContent='THE FRONTIER · WASD / ARROWS TO EXPLORE · E AT A QUEST BEACON · FIND THE GATE TO RETURN';
     walkhintEl.classList.remove('fade');Sound.sfx('open');Sound.setMusicState('frontier');
     lastAmbientChirp=performance.now();toast('The frontier is alive. Follow the lantern trail.','ok','✦');
@@ -993,6 +1022,8 @@ const Hub = (() => {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', onBlur);
+    cv.addEventListener('click', onCanvasClick);
+    cv.addEventListener('pointermove', onCanvasMove);
     rafLoop(frame);
   }
 

@@ -50,12 +50,12 @@ canvas{display:block}
   position:fixed;inset:0;z-index:9000;pointer-events:none;
   background:repeating-linear-gradient(to bottom,
     rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px,
-    rgba(0,0,0,.16) 3px, rgba(0,0,0,.16) 4px);
-  mix-blend-mode:multiply;opacity:.55;
+    rgba(0,0,0,.14) 3px, rgba(0,0,0,.14) 4px);
+  mix-blend-mode:multiply;opacity:.38;
 }
 #vignette{
   position:fixed;inset:0;z-index:8999;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,.55) 100%);
+  background:radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(0,0,0,.42) 100%);
 }
 @media (prefers-reduced-motion:no-preference){
   #crt{animation:flicker 7s steps(1) infinite}
@@ -582,7 +582,10 @@ canvas{display:block}
 .concept-body .callout{margin:1rem 0}
 .concept-body .formula{margin:1rem 0}
 .concept-body #concept-canvas,
+.concept-body #xor-canvas,
+.concept-body #loss-canvas-1,
 .concept-body #loss-concept-canvas,
+.concept-body #loss-canvas-3,
 .concept-body #backprop-concept-canvas,
 .concept-body #data-concept-canvas,
 .concept-body #conv-concept-canvas,
@@ -590,6 +593,22 @@ canvas{display:block}
 .concept-body #forge-concept-canvas{
   margin:1rem auto;display:block;border-radius:8px;
   background:#0a0910;border:1px solid var(--line2);
+  height:auto !important;max-width:620px;
+}
+/* Canvases are sized to logicalW*dpr for crisp HiDPI output; pin their CSS
+   box to the card so they never overflow or get clipped at high DPR. */
+.concept-body #concept-canvas > canvas,
+.concept-body #xor-canvas > canvas,
+.concept-body #loss-canvas-1 > canvas,
+.concept-body #loss-concept-canvas > canvas,
+.concept-body #loss-canvas-3 > canvas,
+.concept-body #backprop-concept-canvas > canvas,
+.concept-body #data-concept-canvas > canvas,
+.concept-body #conv-concept-canvas > canvas,
+.concept-body #token-concept-canvas > canvas,
+.concept-body #forge-concept-canvas > canvas{
+  width:100% !important;height:auto !important;display:block;
+  border-radius:8px;
 }
 .concept-nav{display:flex;justify-content:center;gap:0.8rem;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line)}
 .concept-nav .btn:disabled{opacity:0.3;cursor:not-allowed}

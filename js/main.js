@@ -180,6 +180,11 @@
 
   function tickHint() {
     if (!Hub.isStarted) return;
+    if (Hub.scene === 'world') {
+      $('#hintText').textContent = 'The Frontier — walk the lantern trail, press E or click a beacon, or return through the Gate.';
+      $('#hintProg').textContent = Save.doneCount() + ' / 7 beacons';
+      return;
+    }
     const near = Hub.near;
     if (near && Save.unlocked(near.id)) {
       const ch = CHAPTER[near.id];
