@@ -14,7 +14,9 @@ const LessonPlayer = (() => {
     'epoch':'One complete pass through every example in the training dataset.',
     'batch':'A subset of examples processed together to estimate a gradient.',
     'iteration':'One optimizer update, usually after processing one batch.',
-    'autograd':'A framework feature that records tensor operations and calculates gradients automatically.'
+    'autograd':'A framework feature that records tensor operations and calculates gradients automatically.',
+    'overshoot':'When an update jumps past a useful low-loss region instead of settling near it.',
+    'validation':'Evaluation on held-out examples used to monitor generalization and compare training choices.'
   };
 
   const LESSONS = {
@@ -123,7 +125,7 @@ const LessonPlayer = (() => {
         <p class="lc-narration" data-caption aria-live="polite"></p><p class="lc-fallback" data-fallback role="status"></p>
         <div class="lc-question-pause" data-question hidden></div>
       </div><aside class="lc-explainer-side">
-        <span class="lc-side-label">DR. VELA'S ANALOGY</span><p class="lc-analogy" data-analogy></p>
+        <span class="lc-side-label">EXPLANATION / ALTERNATE ANALOGY</span><p class="lc-analogy" data-analogy></p>
         <span class="lc-side-label">KEY IDEA</span><p class="lc-detail" data-detail></p>
         <span class="lc-side-label">FORMULA / CODE</span><code class="lc-formula" data-formula></code>
         <div class="lc-glossary" data-glossary></div>
@@ -181,6 +183,7 @@ const LessonPlayer = (() => {
       $('[data-check-title]').textContent=data.check.prompt;
       $('[data-options]').innerHTML=data.check.options.map((o,i)=>'<button class="lc-option" type="button" data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+esc(o)+'</button>').join('');
       $('[data-feedback]').textContent=passed[playlist]?'Check passed. '+data.check.explanation:'Answer the check to record this lesson as understood. You can retry without penalty.';
+      if(passed[playlist]) $('[data-options]').querySelectorAll('button').forEach(button=>button.disabled=true);
       $('[data-options]').querySelectorAll('[data-answer]').forEach(button=>button.addEventListener('click',()=>grade(Number(button.dataset.answer))));
       const voices=window.speechSynthesis?.getVoices?.()||[];
       const voiceSelect=$('[data-voice]'),current=voiceSelect.value;voiceSelect.innerHTML='<option value="">System default</option>'+voices.map((v,i)=>'<option value="'+i+'">'+esc(v.name+' ('+v.lang+')')+'</option>').join('');
