@@ -129,3 +129,14 @@ EPOCH should feel like a cozy research adventure while helping players retrieve 
 - Correct answers in daily and practice rounds advance an existing review item's interval; incorrect answers return it to the due queue immediately.
 - Existing saved mistakes without scheduling metadata remain due immediately and migrate naturally when reviewed.
 - Automated tests cover due filtering, interval growth, retry resets and persistence-compatible legacy defaults.
+
+
+## 9. Narrated tutor player — pilot in progress
+
+- Added `js/lesson-player.js`, a data-driven lesson player layered over the existing `LearningCoach.mount` contract. Existing chapter players remain the fallback while the pilot is reviewed.
+- The pilot adds ten-beat scripts for backpropagation and learning rate, including intuition, visual focus actions, worked values, formula/code mapping, prediction pauses, glossary terms and alternate analogies.
+- Dr. Vela's player supports play/pause, previous/next, replay, 0.75×/1×/1.25× rate, captions, transcript, voice selection and mute. When Web Speech is unavailable, the player remains usable in captions-only mode.
+- The backpropagation chapter now requires both pilot knowledge checks before the existing practical workbench unlocks. No save schema or XP behavior was changed.
+- Added schema/timeline/speed/narration fallback tests and expanded the browser smoke test for the two-part pilot.
+- This is a deliberately limited pilot. The remaining five chapter scripts, all nine Guild quest conversions, NEXUS calculation expansion, credits screen and final README/plan polish are not yet complete.
+- Review and verify the pilot at 1440×900 and 390×844 before migrating the remaining lessons. Headless browser and human device checks are still required; do not infer that they passed from the Node tests alone.
