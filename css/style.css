@@ -1430,3 +1430,50 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 @media(max-height:700px){
   .lc-stage{height:300px!important;min-height:300px!important;max-height:300px!important}
 }
+
+
+/* ============================================================
+   DR. VELA TUTOR PLAYER — narrated lesson pilot
+   ============================================================ */
+.lc-tabs{display:flex;flex-wrap:wrap;gap:.55rem;margin:.9rem 0}
+.lc-tab{min-height:40px;padding:.65rem .9rem;border:1px solid var(--line2);border-radius:9px;background:#12111d;color:#c9c2d4;font:.55rem var(--f-mono);cursor:pointer}
+.lc-tab.active,.lc-tab[aria-selected="true"]{border-color:var(--teal);background:rgba(95,211,196,.1);color:var(--teal)}
+.lc-tutor .lc-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.lc-tutor .lc-controls label{display:flex;align-items:center;gap:.4rem;padding:.35rem .5rem;border:1px solid var(--line);border-radius:8px;color:#bcb6c8;font:.55rem var(--f-mono)}
+.lc-tutor select{max-width:150px;min-height:32px;border:1px solid var(--line2);border-radius:6px;background:#10101a;color:var(--cream);padding:.25rem}
+.lc-fallback{min-height:1.2em;color:var(--amber);font-size:.72rem;line-height:1.5}
+.lc-analogy{font-size:.84rem;line-height:1.7;color:#d7d0e0}
+.lc-glossary{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}
+.lc-term{position:relative;max-width:100%;border:1px solid rgba(95,211,196,.25);border-radius:7px;background:rgba(95,211,196,.05)}
+.lc-term summary{padding:.45rem .6rem;color:var(--teal);font:.55rem var(--f-mono);cursor:pointer}
+.lc-term p{max-width:35ch;padding:0 .6rem .6rem;color:#c7c0d2;font-size:.72rem;line-height:1.55}
+.lc-transcript{margin:.8rem 0;padding:.8rem 1rem;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.02)}
+.lc-transcript summary{color:var(--teal);font:.58rem var(--f-mono);cursor:pointer}
+.lc-transcript ol{max-height:260px;overflow:auto;padding-left:1.5rem;color:#c5bfd0;font-size:.76rem;line-height:1.65}
+.lc-transcript li{padding:.35rem 0}
+.lc-question-pause{margin-top:1rem;padding:.8rem;border:1px solid rgba(255,179,92,.3);border-radius:9px;background:rgba(255,179,92,.055)}
+.lc-question-pause[hidden]{display:none}
+.lc-question-pause>strong{color:var(--amber);font:.55rem var(--f-mono);letter-spacing:.1em}
+.lc-question-pause>p{margin:.5rem 0;color:var(--cream);font-size:.85rem;line-height:1.6}
+.lc-tutor .lc-stage[data-focus="forward"] .lc-forward,
+.lc-tutor .lc-stage[data-focus="backward"] .lc-backward{stroke:#ffb35c;stroke-width:11;filter:drop-shadow(0 0 12px #ffb35c)}
+.lc-tutor .lc-stage[data-focus="loss"] .lc-output,
+.lc-tutor .lc-stage[data-focus="output"] .lc-output{filter:drop-shadow(0 0 24px #ffb35c);stroke:#fff0d8;stroke-width:6}
+.lc-tutor .lc-stage[data-focus="update"] .lc-backwire{stroke:#b8e986;stroke-width:10;filter:drop-shadow(0 0 12px #b8e986)}
+.lc-tutor .lc-stage[data-focus="tangent"] .lc-tangent{stroke:#ffb35c;stroke-width:10;filter:drop-shadow(0 0 12px #ffb35c)}
+.lc-tutor .lc-stage[data-focus="ball"] .lc-ball{filter:drop-shadow(0 0 24px #ffb35c);stroke-width:7}
+.lc-tutor .lc-stage[data-focus="curve"] .lc-curve{filter:drop-shadow(0 0 18px #9b8cff);stroke-width:12}
+.lc-tutor .lc-stage[data-focus="all"] .lc-node{filter:drop-shadow(0 0 13px #5fd3c4)}
+.lc-tutor .lc-stage[data-motion="overshoot"] .lc-ball{animation:lc-roll .7s ease-in-out 3 alternate}
+.lc-tutor .lc-stage.is-playing .lc-forward{animation:lc-dash 1.2s linear infinite}
+.lc-tutor .lc-stage.is-playing .lc-backward{animation:lc-back 1.2s linear infinite}
+@media(max-width:760px){
+  .lc-tutor .lc-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lc-tutor .lc-controls .btn{width:100%;min-width:0}
+  .lc-tutor .lc-controls label{min-width:0;justify-content:space-between}
+  .lc-tutor .lc-controls select{max-width:58%;min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .lc-tutor .lc-stage.is-playing *{animation:none!important}
+  .lc-tutor .lc-stage *{scroll-behavior:auto!important}
+}
