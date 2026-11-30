@@ -376,14 +376,47 @@ const LessonUI = (() => {
     api.goto('brief');
 
     try { def.brief(dom.panes.brief, api); } catch (e) { console.error(e); dom.panes.brief.innerHTML = '<p class="prose">Something went wrong loading this chapter.</p>'; }
+    const hasTutorAnimation = typeof window.TutorAnimation?.mount === 'function' && TutorAnimation.CHAPTERS[id];
+    const hasLearningCoach = typeof window.LearningCoach?.mount === 'function' && typeof def.concept === 'function';
+    
     try { 
       if (typeof def.concept === 'function') {
         def.concept(dom.conceptHost, api);
-      } else {
+      }
+      // Keep concept pane visible if we have a tutor animation or learning coach
+      if (!hasTutorAnimation && !hasLearningCoach) {
         dom.panes.concept.hidden = true;
       }
     } catch (e) { console.error(e); dom.panes.concept.innerHTML = '<p class="prose">Something went wrong loading the concept.</p>'; }
-    if (typeof window.LearningCoach?.mount === 'function' && typeof def.concept === 'function') {
+    if (hasTutorAnimation) {
+      try {
+        const cleanup = TutorAnimation.mount(dom.coachHost, id, {
+          autoplay: true,
+          showTutor: true,
+          showDrawings: true,
+          speed: 1,
+          onComplete: () => {
+            if (!session || session.def.id !== id) return;
+            session.coachPassed = true;
+            updateNext();
+            Sound.sfx('research');
+            toast('Concept understood. Workbench unlocked.', 'ok', '✓');
+          },
+          onCheck: (passed) => {
+            if (passed && !session.coachPassed) {
+              session.coachPassed = true;
+              updateNext();
+            }
+          }
+        });
+        if (typeof cleanup === 'function') {
+          session.coachRequired = true;
+          session.cleanups.push(cleanup);
+          session.stepHooks.push(step => { if (step !== 'concept') cleanup(); });
+        }
+      } catch (e) { console.error('Tutor animation failed:', e); }
+    } else if (typeof window.LearningCoach?.mount === 'function' && typeof def.concept === 'function') {
+      /* Fallback to LearningCoach if tutor animation unavailable */
       try {
         const cleanup = LearningCoach.mount(dom.coachHost, id, () => {
           if (!session || session.def.id !== id) return;
