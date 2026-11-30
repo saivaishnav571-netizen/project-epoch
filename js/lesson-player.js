@@ -98,7 +98,7 @@ const LessonPlayer = (() => {
   function mount(host, chapterId, onPass, legacyMount) {
     const original = legacyMount || window.LearningCoach?.mount;
     if(chapterId !== 'backprop' || !host) return original ? original(host,chapterId,onPass) : null;
-    let playlist='backprop', timeline=createTimeline(LESSONS.backprop.beats), playing=false, captionsOn=true, alternate=false, passed={backprop:false,learningRate:false}, unlocked=false;
+    let playlist='backprop', timeline=createTimeline(LESSONS.backprop.beats), playing=false, replaying=false, captionsOn=true, alternate=false, passed={backprop:false,learningRate:false}, unlocked=false;
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
     const narrator=createNarrator(window);
     const wrap=document.createElement('section'); wrap.className='lc-wrap lc-tutor';
@@ -151,7 +151,7 @@ const LessonPlayer = (() => {
     const lossSvg='<svg viewBox="0 0 960 360" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path class="lc-axis" d="M100 35 V300 H860"/><path class="lc-curve" d="M130 65 C240 90 300 275 470 250 S690 70 820 60"/><path class="lc-tangent" d="M240 130 L440 255"/><circle class="lc-ball" cx="240" cy="130" r="20"/><path class="lc-arrow" d="M265 145 L360 205"/><text class="lc-label" x="120" y="28">LOSS</text><text class="lc-label" x="760" y="335">PARAMETER →</text><text class="lc-label" x="240" y="95">CURRENT WEIGHT</text><text class="lc-label" x="480" y="280">LOWER LOSS</text></svg>';
     const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function lesson(){return LESSONS[playlist];}
-    function stop(){playing=false;narrator.stop();stage.classList.remove('is-playing');playButton.textContent='▶ Play';}
+    function stop(){playing=false;replaying=false;narrator.stop();stage.classList.remove('is-playing');playButton.textContent='▶ Play';}
     function render(){
       const data=lesson(),beat=data.beats[timeline.index];
       if(stage.dataset.diagram!==playlist){stage.innerHTML=playlist==='learningRate'?lossSvg:backpropSvg;stage.dataset.diagram=playlist;}
@@ -192,15 +192,15 @@ const LessonPlayer = (() => {
     function speakBeat(){
       const beat=lesson().beats[timeline.index]; if(!beat)return;
       const text=(beat.caption+'. '+beat.narration);
-      const spoken=narrator.speak(text,()=>{if(!playing)return;if(beat.pauseForQuestion){stop();return;}if(timeline.atEnd()){stop();return;}timeline.next();render();speakBeat();},()=>{$('[data-fallback]').textContent='Voice narration is unavailable or muted. Captions and the transcript remain available; use Next to continue.';stop();});
+      const spoken=narrator.speak(text,()=>{if(!playing)return;if(replaying){stop();return;}if(beat.pauseForQuestion){stop();return;}if(timeline.atEnd()){stop();return;}timeline.next();render();speakBeat();},()=>{$('[data-fallback]').textContent='Voice narration is unavailable or muted. Captions and the transcript remain available; use Next to continue.';stop();});
       if(spoken){$('[data-fallback]').textContent='';playButton.textContent='Ⅱ Pause';stage.classList.add('is-playing');}
     }
     function grade(choice){const data=lesson();if(choice===data.check.correct){passed[playlist]=true;$('[data-feedback]').textContent='Understood. '+data.check.explanation; $('[data-feedback]').classList.add('is-correct');$('[data-options]').querySelectorAll('button').forEach(b=>b.disabled=true);if(passed.backprop&&passed.learningRate&&!unlocked){unlocked=true;stop();onPass?.();$('[data-feedback]').textContent+=' Both pilot lessons are complete. The workbench is now unlocked.';}}else{$('[data-feedback]').textContent='Not quite. '+data.check.explanation+' Take your time and try again.';}}
     function switchPlaylist(id){stop();playlist=id;timeline=createTimeline(lesson().beats);alternate=false;wrap.querySelectorAll('[data-playlist]').forEach(b=>{const active=b.dataset.playlist===id;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});render();}
-    playButton.addEventListener('click',()=>{if(playing){stop();return;}if(timeline.atEnd())timeline=createTimeline(lesson().beats);playing=true;render();speakBeat();});
+    playButton.addEventListener('click',()=>{if(playing){stop();return;}replaying=false;if(timeline.atEnd())timeline=createTimeline(lesson().beats);playing=true;render();speakBeat();});
     $('[data-prev]').addEventListener('click',()=>{stop();timeline.previous();render();});
     $('[data-next]').addEventListener('click',()=>{stop();timeline.next();render();});
-    $('[data-replay]').addEventListener('click',()=>{stop();render();if(!narrator.available)$('[data-fallback]').textContent='Captions-only mode: use Next to continue at your own pace.';else{playing=true;speakBeat();}});
+    $('[data-replay]').addEventListener('click',()=>{stop();render();if(!narrator.available)$('[data-fallback]').textContent='Captions-only mode: reread this beat, then use Next to continue.';else{playing=true;replaying=true;speakBeat();}});
     $('[data-speed]').addEventListener('change',event=>{narrator.setRate(event.target.value);if(playing){stop();playing=true;speakBeat();}});
     $('[data-voice]').addEventListener('change',event=>{const voices=window.speechSynthesis?.getVoices?.()||[];narrator.setVoice(event.target.value===''?null:voices[Number(event.target.value)]||null);if(playing){stop();playing=true;speakBeat();}});
     $('[data-mute]').addEventListener('click',event=>{const muted=event.currentTarget.getAttribute('aria-pressed')!=='true';narrator.setMuted(muted);event.currentTarget.setAttribute('aria-pressed',String(muted));event.currentTarget.textContent=muted?'Voice muted':'Mute voice';if(muted)stop();});
