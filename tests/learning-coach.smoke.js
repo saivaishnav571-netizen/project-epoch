@@ -2,7 +2,7 @@
 // Run on the EPOCH page after all scripts have loaded.
 window.__epochLearningSmoke = (async () => {
   const assert = (ok, message) => { if (!ok) throw new Error('Learning coach smoke test: ' + message); };
-  const answers = { neuron: 2, loss: 1, backprop: 1, data: 0, conv: 0, token: 0, forge: 0 };
+  const answers = { neuron: 2, loss: 1, backprop: 0, data: 0, conv: 0, token: 0, forge: 0 };
   const results = [];
   for (const [id, correct] of Object.entries(answers)) {
     LessonUI.open(id);
@@ -16,8 +16,18 @@ window.__epochLearningSmoke = (async () => {
     assert(document.querySelector('#lesson .pane[data-pane="lab"]').hidden, id + ' must remain on concept after blocked navigation');
     document.querySelector('#lesson .step-btn[data-step="reflect"]').click();
     assert(document.querySelector('#lesson .pane[data-pane="concept"]').hidden === false, id + ' must block debrief before the check');
-    document.querySelector('#lesson .lc-option[data-answer="' + correct + '"]').click();
-    assert(!next.disabled, id + ' unlocks after a correct answer');
+    if (id === 'backprop') {
+      assert(document.querySelector('#lesson .lc-tutor'), 'backprop uses the narrated tutor player');
+      assert(document.querySelectorAll('#lesson .lc-tutor [data-step]').length === 1, 'pilot timeline is mounted');
+      assert(document.querySelectorAll('#lesson .lc-tutor [data-playlist]').length === 2, 'backprop and learning-rate lessons are available');
+      assert(document.querySelectorAll('#lesson .lc-tutor [data-transcript] li').length === 10, 'backprop transcript contains ten beats');
+      document.querySelector('#lesson .lc-tutor [data-answer="' + correct + '"]').click();
+      document.querySelector('#lesson .lc-tutor [data-playlist="learningRate"]').click();
+      document.querySelector('#lesson .lc-tutor [data-answer="1"]').click();
+    } else {
+      document.querySelector('#lesson .lc-option[data-answer="' + correct + '"]').click();
+    }
+    assert(!next.disabled, id + ' unlocks after the required learning check(s)');
     next.click();
     assert(!document.querySelector('#lesson .pane[data-pane="lab"]').hidden, id + ' opens the workbench after mastery');
     LessonUI.close();
