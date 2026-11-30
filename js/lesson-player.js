@@ -19,6 +19,32 @@ const LessonPlayer = (() => {
     'validation':'Evaluation on held-out examples used to monitor generalization and compare training choices.'
   };
 
+
+  const FILM = {
+    backprop: {
+      scenes: [
+        {from:0,to:0,stage:'HOOK',camera:'wide',focus:'vela',line:'A network gives the wrong answer. How do we find which weights deserve a change?',action:'Dr. Vela steps beside a glowing network. The output node flickers with a wrong prediction.',sound:'soft-pulse'},
+        {from:1,to:2,stage:'THE FORWARD JOURNEY',camera:'push',focus:'forward',line:'Watch the information travel. Each layer performs a small calculation and passes its result onward.',action:'A bright signal travels from input through two hidden layers to the output. The numeric labels appear beside each node.',sound:'signal-flow'},
+        {from:3,to:3,stage:'THE MISMATCH',camera:'close',focus:'loss',line:'Our prediction is twelve, but the target is ten. The squared error is four. That single number is the loss.',action:'Prediction and target cards slide together; the gap becomes a glowing loss value.',sound:'reveal'},
+        {from:4,to:6,stage:'TRACE THE CAUSE',camera:'track-back',focus:'backward',line:'Now follow the chain in reverse. The chain rule combines local sensitivities. If paths meet at one parameter, their contributions add.',action:'The loss glow branches backward along the network. Small derivative tags attach to each connection, then merge at shared weights.',sound:'reverse-flow'},
+        {from:7,to:7,stage:'PREDICT THE STEP',camera:'hold',focus:'update',line:'Pause with me. If we double the learning rate but keep the gradient fixed, what happens to the update size?',action:'The weight marker waits above a two-step scale. The comparison stays visible while the learner predicts.',sound:'near-silence'},
+        {from:8,to:8,stage:'TAKE THE STEP',camera:'pull',focus:'update',line:'The optimizer now uses the gradient. Backpropagation calculated the directions; the optimizer applies the update. Those are two different jobs.',action:'A parameter marker moves by the computed amount. The equation appears only after the movement is understood.',sound:'soft-confirm'},
+        {from:9,to:9,stage:'THE CODE REVEAL',camera:'wide',focus:'all',line:'PyTorch automates the derivative bookkeeping, not the idea. The forward pass, loss, backward call and optimizer step follow the same story.',action:'The code lines appear in sequence beside the same network; each line lights up as Dr. Vela names it.',sound:'resolve'}
+      ]
+    },
+    learningRate: {
+      scenes: [
+        {from:0,to:0,stage:'HOOK',camera:'wide',focus:'vela',line:'You know which direction is downhill. But how large should your next step be?',action:'Dr. Vela stands on a glowing loss landscape. A small marker waits at the current parameter position.',sound:'soft-pulse'},
+        {from:1,to:2,stage:'DIRECTION AND STRIDE',camera:'push',focus:'tangent',line:'The gradient describes the local slope. Gradient descent walks against it. The learning rate chooses the stride length.',action:'A tangent arrow appears, then two stride markers extend from the same starting point.',sound:'signal-flow'},
+        {from:3,to:3,stage:'ONE REAL UPDATE',camera:'close',focus:'update',line:'Start at 2.0. The gradient is positive 0.8. A learning rate of 0.1 gives a step of 0.08, so the new weight is 1.92.',action:'The numeric values populate the update line one by one; the marker moves from 2.00 to 1.92.',sound:'reveal'},
+        {from:4,to:4,stage:'PREDICT BEFORE REVEAL',camera:'hold',focus:'ball',line:'Now predict: if the learning rate doubles to 0.2, what is the new weight?',action:'Two stride lengths glow beside the same starting point. The answer remains hidden until prediction.',sound:'near-silence'},
+        {from:5,to:6,stage:'TOO FAR OR TOO SMALL',camera:'track',focus:'ball',line:'A stride that is too large may overshoot and oscillate. A stride that is tiny can make progress painfully slow.',action:'The marker first leaps across the valley, then resets and takes tiny steps toward the bottom.',sound:'motion-contrast'},
+        {from:7,to:8,stage:'TUNE WITH EVIDENCE',camera:'push',focus:'curve',line:'The right learning rate depends on the model, data and optimizer. Watch the loss and validation behavior; change one setting at a time.',action:'Loss curves compare unstable, slow and stable paths. A PyTorch optimizer setting appears beside the best path.',sound:'steady-pulse'},
+        {from:9,to:9,stage:'THE TAKEAWAY',camera:'wide',focus:'all',line:'Remember the distinction: gradient gives local direction and sensitivity; learning rate scales the step.',action:'Dr. Vela walks the marker down to the valley floor. The diagram resolves into the update rule.',sound:'resolve'}
+      ]
+    }
+  };
+
   const LESSONS = {
     backprop: {
       id:'backprop', title:'Backpropagation, one careful step at a time', subtitle:'Follow the error backward, then update the weights',
@@ -102,7 +128,7 @@ const LessonPlayer = (() => {
   function mount(host, chapterId, onPass, legacyMount) {
     const original = legacyMount || window.LearningCoach?.mount;
     if(chapterId !== 'backprop' || !host) return original ? original(host,chapterId,onPass) : null;
-    let playlist='backprop', timeline=createTimeline(LESSONS.backprop.beats), playing=false, replaying=false, captionsOn=true, alternate=false, passed={backprop:false,learningRate:false}, unlocked=false;
+    let playlist='backprop', timeline=createTimeline(LESSONS.backprop.beats), playing=false, replaying=false, captionsOn=true, alternate=false, passed={backprop:false,learningRate:false}, unlocked=false, sceneIndex=0;
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
     const narrator=createNarrator(window);
     const wrap=document.createElement('section'); wrap.className='lc-wrap lc-tutor';
@@ -114,8 +140,8 @@ const LessonPlayer = (() => {
         <button type="button" class="lc-tab active" role="tab" aria-selected="true" data-playlist="backprop">Backpropagation</button>
         <button type="button" class="lc-tab" role="tab" aria-selected="false" data-playlist="learningRate">Learning rate</button>
       </div>
-      <div class="lc-video-frame"><div class="lc-video-top"><span class="lc-video-live">● TUTOR VISUAL</span><span class="lc-video-step" data-step>BEAT 01 / 10</span></div>
-        <div class="lc-stage" data-stage data-chapter="backprop" data-step="0" role="img" aria-label="Backpropagation diagram">
+      <div class="lc-video-frame lc-film-frame"><div class="lc-video-top"><span class="lc-video-live">● TUTOR VISUAL</span><span class="lc-video-step" data-step>BEAT 01 / 10</span></div>
+        <div class="lc-stage lc-film-stage" data-stage data-chapter="backprop" data-step="0" role="img" aria-label="A continuous tutor-led animated lesson">
           <svg viewBox="0 0 960 360" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path class="lc-wire lc-forward" d="M120 180 H330 H540 H780"/><circle class="lc-node lc-input" cx="120" cy="180" r="42"/><circle class="lc-node lc-hidden" cx="330" cy="180" r="52"/><circle class="lc-node lc-hidden" cx="540" cy="180" r="52"/><circle class="lc-node lc-output" cx="780" cy="180" r="42"/>
             <text x="120" y="188">x</text><text x="330" y="188">h₁</text><text x="540" y="188">h₂</text><text x="780" y="188">ŷ</text>
@@ -129,7 +155,7 @@ const LessonPlayer = (() => {
         <p class="lc-narration" data-caption aria-live="polite"></p><p class="lc-fallback" data-fallback role="status"></p>
         <div class="lc-question-pause" data-question hidden></div>
       </div><aside class="lc-explainer-side">
-        <span class="lc-side-label">EXPLANATION / ALTERNATE ANALOGY</span><p class="lc-analogy" data-analogy></p>
+        <span class="lc-side-label">WHAT DR. VELA IS SHOWING</span><p class="lc-analogy" data-analogy></p>
         <span class="lc-side-label">KEY IDEA</span><p class="lc-detail" data-detail></p>
         <span class="lc-side-label">FORMULA / CODE</span><code class="lc-formula" data-formula></code>
         <div class="lc-glossary" data-glossary></div>
@@ -155,7 +181,7 @@ const LessonPlayer = (() => {
     const lossSvg='<svg viewBox="0 0 960 360" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path class="lc-axis" d="M100 35 V300 H860"/><path class="lc-curve" d="M130 65 C240 90 300 275 470 250 S690 70 820 60"/><path class="lc-tangent" d="M240 130 L440 255"/><circle class="lc-ball" cx="240" cy="130" r="20"/><path class="lc-arrow" d="M265 145 L360 205"/><text class="lc-label" x="120" y="28">LOSS</text><text class="lc-label" x="760" y="335">PARAMETER →</text><text class="lc-label" x="240" y="95">CURRENT WEIGHT</text><text class="lc-label" x="480" y="280">LOWER LOSS</text></svg>';
     const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function lesson(){return LESSONS[playlist];}
-    function stop(){playing=false;replaying=false;narrator.stop();stage.classList.remove('is-playing');playButton.textContent='▶ Play';}
+    function stop(){playing=false;replaying=false;narrator.stop();stage.classList.remove('is-playing');$('[data-tutor]')?.classList.remove('is-speaking');playButton.textContent='▶ Play';}
     function render(){
       const data=lesson(),beat=data.beats[timeline.index];
       if(stage.dataset.diagram!==playlist){stage.innerHTML=playlist==='learningRate'?lossSvg:backpropSvg;stage.dataset.diagram=playlist;}
@@ -198,7 +224,7 @@ const LessonPlayer = (() => {
       const beat=lesson().beats[timeline.index]; if(!beat)return;
       const text=(beat.caption+'. '+beat.narration);
       const spoken=narrator.speak(text,()=>{if(!playing)return;if(replaying){stop();return;}if(beat.pauseForQuestion){stop();return;}if(timeline.atEnd()){stop();return;}timeline.next();render();speakBeat();},()=>{$('[data-fallback]').textContent='Voice narration is unavailable or muted. Captions and the transcript remain available; use Next to continue.';stop();});
-      if(spoken){$('[data-fallback]').textContent='';playButton.textContent='Ⅱ Pause';stage.classList.add('is-playing');}
+      if(spoken){$('[data-fallback]').textContent='';playButton.textContent='Ⅱ Pause';stage.classList.add('is-playing');$('[data-tutor]').classList.add('is-speaking');}
     }
     function grade(choice){const data=lesson();if(choice===data.check.correct){passed[playlist]=true;$('[data-feedback]').textContent='Understood. '+data.check.explanation; $('[data-feedback]').classList.add('is-correct');$('[data-options]').querySelectorAll('button').forEach(b=>b.disabled=true);if(passed.backprop&&passed.learningRate&&!unlocked){unlocked=true;stop();onPass?.();$('[data-feedback]').textContent+=' Both pilot lessons are complete. The workbench is now unlocked.';}}else{$('[data-feedback]').textContent='Not quite. '+data.check.explanation+' Take your time and try again.';}}
     function switchPlaylist(id){stop();playlist=id;timeline=createTimeline(lesson().beats);alternate=false;wrap.querySelectorAll('[data-playlist]').forEach(b=>{const active=b.dataset.playlist===id;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});render();}
