@@ -79,3 +79,16 @@ test('voice adapter applies the selected rate and can be muted', () => {
   assert.ok(canceled > 0);
   assert.equal(narrator.speak('muted', () => {}, () => {}), false);
 });
+
+test('continuous tutor film covers every beat in both pilot lessons', () => {
+  const player = loadPlayer();
+  for (const id of ['backprop','learningRate']) {
+    const lesson = player.LESSONS[id];
+    const scenes = player.FILM[id].scenes;
+    assert.ok(scenes.length >= 6);
+    for (let beat=0; beat<lesson.beats.length; beat++) {
+      assert.ok(scenes.some(scene=>beat>=scene.from && beat<=scene.to), id+' beat '+beat+' is directed');
+    }
+    assert.ok(scenes.every(scene=>scene.camera && scene.focus && scene.line && scene.action), id+' scenes include camera, focus, dialogue and action');
+  }
+});
