@@ -209,6 +209,13 @@ canvas{display:block}
   background:#0b0a11;
 }
 #hub{width:100%;height:100%;image-rendering:pixelated;cursor:default}
+.scene-fade{
+  position:absolute;inset:0;z-index:4;border-radius:12px;
+  background:#08070d;opacity:0;pointer-events:none;
+  transition:opacity .18s ease;
+}
+.scene-fade.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.scene-fade{transition:none}}
 #markers{position:absolute;inset:0;pointer-events:none}
 .marker{
   position:absolute;transform:translate(-50%,-50%);
@@ -240,6 +247,26 @@ canvas{display:block}
   animation:bob 1.6s ease-in-out infinite;
 }
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* the next station breathes so the eye finds it */
+.marker.next .pin::after{
+  content:"";position:absolute;inset:-6px;border-radius:4px;
+  border:1px solid var(--c,var(--amber));
+  animation:pinRing 2.4s cubic-bezier(.2,.7,.3,1) infinite;
+  pointer-events:none;
+}
+.marker .pin{position:relative}
+.marker.next .label{
+  color:#fff;border-color:var(--c,var(--amber));
+  background:rgba(12,10,20,.92);
+}
+@keyframes pinRing{
+  0%{transform:scale(.55) rotate(0deg);opacity:.9}
+  70%{transform:scale(1.9) rotate(0deg);opacity:0}
+  100%{transform:scale(1.9) rotate(0deg);opacity:0}
+}
+.marker:not(.locked):hover{transform:translate(-50%,-50%) translateY(-2px)}
+.marker{transition:opacity .3s,filter .3s,transform .18s cubic-bezier(.2,.8,.3,1)}
 
 .walkhint{
   position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
@@ -1430,3 +1457,269 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 @media(max-height:700px){
   .lc-stage{height:300px!important;min-height:300px!important;max-height:300px!important}
 }
+
+
+/* ============================================================
+   TUTOR FILM — one continuous animated lesson per chapter
+   ============================================================ */
+.concept-coach{width:100%;min-width:0}
+.concept-coach:empty{display:none}
+
+.tutor-film{
+  position:relative;
+  width:100%;
+  /* Keep the 16:9 film fully visible with its controls: cap the width by the
+     viewport height so short windows get a slightly smaller player instead of
+     a letterboxed strip that needs scrolling. */
+  max-width:min(1160px, max(420px, calc((100dvh - 320px) * 16 / 9)));
+  margin:0 auto;
+  display:flex;flex-direction:column;gap:.55rem;
+  animation:tutorFilmIn .45s cubic-bezier(.2,.9,.2,1);
+}
+@keyframes tutorFilmIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* --- header strip ------------------------------------------ */
+.tutor-top{
+  display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
+  padding:.1rem .15rem .05rem;
+}
+.tutor-ch{
+  font-family:var(--f-mono);
+  font-size:.66rem;font-weight:700;letter-spacing:.2em;
+  color:var(--amber);text-transform:uppercase;white-space:nowrap;
+}
+.tutor-scenes{
+  display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+  margin-left:auto;
+}
+.tutor-dot{
+  width:22px;height:7px;border-radius:4px;
+  background:#2b2740;border:1px solid transparent;
+  transition:background .18s ease,width .18s ease,box-shadow .18s ease;
+  cursor:pointer;
+}
+.tutor-dot:hover{background:#3d3958}
+.tutor-dot.done{background:rgba(255,179,92,.38)}
+.tutor-dot.active{
+  width:34px;background:var(--amber);
+  box-shadow:0 0 10px rgba(255,179,92,.6);
+}
+.tutor-dot:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+
+/* --- the stage --------------------------------------------- */
+.tutor-frame{
+  position:relative;width:100%;
+  aspect-ratio:16 / 9;
+  max-height:min(62vh,600px);
+  margin:0 auto;overflow:hidden;
+  border-radius:16px;
+  border:1px solid var(--line2);
+  background:#08070d;
+  box-shadow:0 26px 60px -26px #000, 0 0 0 1px rgba(255,255,255,.03) inset;
+  isolation:isolate;
+}
+.tutor-canvas{display:block;width:100%;height:100%}
+
+.tutor-frame::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  border-radius:15px;
+  box-shadow:0 0 70px -30px rgba(255,179,92,.35) inset;
+}
+
+/* centre play affordance */
+.tutor-bigplay{
+  position:absolute;inset:0;z-index:5;margin:auto;
+  width:76px;height:76px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#ffd7a0,#ffb35c 60%,#e08a2e);
+  color:#2a1c08;font-size:24px;line-height:1;padding-left:5px;
+  box-shadow:0 10px 30px -8px rgba(255,179,92,.7),0 0 0 8px rgba(255,179,92,.12);
+  transition:opacity .25s ease,transform .25s ease;
+  animation:tutorPlayPulse 2.6s ease-in-out infinite;
+}
+.tutor-bigplay:hover{transform:scale(1.06)}
+.tutor-bigplay.hide{opacity:0;pointer-events:none;transform:scale(.85)}
+@keyframes tutorPlayPulse{
+  0%,100%{box-shadow:0 10px 30px -8px rgba(255,179,92,.62),0 0 0 8px rgba(255,179,92,.10)}
+  50%{box-shadow:0 10px 34px -6px rgba(255,179,92,.85),0 0 0 14px rgba(255,179,92,.05)}
+}
+
+/* --- narration bar ----------------------------------------- */
+.tutor-caption{
+  display:flex;align-items:flex-start;gap:.8rem;
+  min-height:70px;
+  padding:.68rem .95rem .72rem;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:linear-gradient(180deg,rgba(28,26,41,.85),rgba(16,14,23,.95));
+  box-shadow:0 10px 26px -18px #000;
+}
+.tutor-caption-in{min-width:0;flex:1 1 auto}
+.tutor-scene-title{
+  display:block;
+  font-family:var(--f-mono);
+  font-size:.62rem;font-weight:700;letter-spacing:.19em;
+  text-transform:uppercase;color:var(--amber);
+  margin-bottom:.26rem;
+}
+.tutor-narration{
+  font-size:clamp(.9rem,1.15vw,1.02rem);
+  line-height:1.58;color:#ded6c6;max-width:92ch;
+}
+.tutor-narration.reveal{animation:tutorNarr .5s cubic-bezier(.2,.9,.2,1) both}
+@keyframes tutorNarr{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* --- transport bar ----------------------------------------- */
+.tutor-bar{
+  display:flex;align-items:center;gap:.45rem;
+  padding:.25rem .15rem 0;
+}
+.tutor-btn{
+  flex:0 0 auto;
+  min-width:36px;height:34px;padding:0 .55rem;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:9px;
+  background:var(--panel);color:var(--dim);
+  font-family:var(--f-mono);font-size:.78rem;
+  transition:color .15s ease,border-color .15s ease,background .15s ease,transform .15s ease;
+}
+.tutor-btn:hover{color:var(--cream);border-color:var(--line2);background:var(--panel2)}
+.tutor-btn:active{transform:translateY(1px)}
+.tutor-btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tutor-btn.on{color:var(--amber);border-color:rgba(255,179,92,.5);background:rgba(255,179,92,.08)}
+
+.tutor-progress{
+  position:relative;flex:1 1 auto;height:6px;margin:0 .45rem;
+  border-radius:4px;background:#241f36;cursor:pointer;
+  box-shadow:0 0 0 1px rgba(255,255,255,.03) inset;
+}
+.tutor-progress i{
+  position:absolute;left:0;top:0;bottom:0;width:0;
+  border-radius:4px;
+  background:linear-gradient(90deg,var(--amber-d),var(--amber));
+  box-shadow:0 0 12px rgba(255,179,92,.4);
+}
+.tutor-progress b{
+  position:absolute;top:50%;left:0;width:12px;height:12px;
+  margin-left:-6px;transform:translateY(-50%);
+  border-radius:50%;background:var(--cream);
+  box-shadow:0 0 0 3px rgba(255,179,92,.25),0 2px 6px #000;
+  transition:box-shadow .2s ease;
+}
+.tutor-progress:hover b{box-shadow:0 0 0 5px rgba(255,179,92,.3),0 2px 6px #000}
+.tutor-time{
+  flex:0 0 auto;font-family:var(--f-mono);font-size:.72rem;
+  color:var(--dim);min-width:38px;text-align:center;
+}
+
+/* --- knowledge check --------------------------------------- */
+.tutor-check-overlay{
+  position:absolute;inset:0;z-index:20;
+  display:flex;align-items:center;justify-content:center;
+  padding:1rem;overflow-y:auto;
+  background:rgba(8,7,13,.85);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+  border-radius:16px;
+}
+.tutor-check-overlay.show{opacity:1;pointer-events:auto}
+.tutor-check-card{
+  width:100%;max-width:560px;max-height:100%;
+  padding:1.05rem 1.15rem 1.1rem;
+  border-radius:16px;border:1px solid rgba(255,179,92,.32);
+  background:linear-gradient(180deg,#1d1a2b,#131120);
+  box-shadow:0 30px 70px -24px #000,0 0 40px -18px rgba(255,179,92,.35);
+  transform:scale(.96);opacity:0;
+}
+.tutor-check-overlay.show .tutor-check-card{animation:tutorCardIn .35s cubic-bezier(.2,.9,.2,1) forwards}
+@keyframes tutorCardIn{to{transform:scale(1);opacity:1}}
+.tutor-check-card.shake{animation:tutorShake .38s ease}
+@keyframes tutorShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-7px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(3px)}
+}
+.tutor-check-kicker{
+  font-family:var(--f-mono);font-size:.6rem;font-weight:700;
+  letter-spacing:.22em;color:var(--amber);margin-bottom:.4rem;
+}
+.tutor-check-card h4{
+  font-size:1.02rem;line-height:1.45;font-weight:600;color:var(--cream);
+  margin:0 0 .85rem;
+}
+.tutor-opts{display:grid;gap:.4rem;margin-bottom:.7rem}
+.tutor-opt{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.55rem .7rem;text-align:left;
+  border:1px solid var(--line);border-radius:10px;
+  background:rgba(255,255,255,.02);color:#ded6c6;font-size:.9rem;
+  transition:border-color .15s ease,background .15s ease,color .15s ease;
+}
+.tutor-opt:hover{border-color:var(--line2);background:rgba(255,255,255,.05)}
+.tutor-opt span{
+  flex:0 0 auto;width:22px;height:22px;border-radius:6px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--f-mono);font-size:.68rem;
+  background:#241f36;color:var(--dim);
+}
+.tutor-opt.ok{border-color:rgba(184,233,134,.6);background:rgba(184,233,134,.1);color:var(--lime)}
+.tutor-opt.ok span{background:var(--lime);color:#12200a}
+.tutor-opt.bad{border-color:rgba(255,107,138,.55);background:rgba(255,107,138,.09);color:var(--rose)}
+.tutor-opt.bad span{background:var(--rose);color:#2a0710}
+.tutor-why{font-size:.84rem;line-height:1.5;color:var(--dim);margin:0 0 .8rem;min-height:1.2em}
+.tutor-why.ok{color:var(--lime)}
+.tutor-why.bad{color:var(--rose)}
+.tutor-finish{width:100%;justify-content:center}
+.tutor-finish:disabled{opacity:.45;cursor:not-allowed}
+
+/* --- responsive -------------------------------------------- */
+@media(max-width:820px){
+  .tutor-top{gap:.55rem}
+  .tutor-ch{font-size:.6rem;letter-spacing:.16em}
+  .tutor-dot{width:16px}
+  .tutor-dot.active{width:26px}
+  .tutor-caption{padding:.6rem .75rem;min-height:62px}
+  .tutor-narration{font-size:.88rem}
+  .tutor-btn{min-width:32px;height:32px;padding:0 .45rem}
+  .tutor-time{font-size:.66rem;min-width:32px}
+  .tutor-progress{margin:0 .2rem}
+}
+@media(max-height:800px){
+  .tutor-caption{padding:.55rem .8rem;min-height:0}
+  .tutor-narration{
+    font-size:.88rem;line-height:1.5;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .tutor-check-card{padding:.8rem .95rem .85rem}
+  .tutor-check-card h4{font-size:.92rem;line-height:1.35;margin-bottom:.55rem}
+  .tutor-check-kicker{margin-bottom:.25rem}
+  .tutor-opts{gap:.3rem;margin-bottom:.5rem}
+  .tutor-opt{padding:.4rem .55rem;font-size:.82rem}
+  .tutor-opt span{width:19px;height:19px;font-size:.62rem}
+  .tutor-why{font-size:.78rem;margin-bottom:.5rem}
+  .tutor-finish{height:34px}
+}
+@media(max-height:620px){
+  .tutor-caption{padding:.45rem .7rem}
+  .tutor-narration{font-size:.82rem;line-height:1.42;-webkit-line-clamp:2}
+}
+@media(max-width:520px){
+  .tutor-scenes{display:none}
+  .tutor-caption-in{flex:1 1 auto}
+  .tutor-bar{gap:.3rem}
+  .tutor-btn{padding:0 .38rem}
+  .tutor-check-card{padding:.95rem}
+  .tutor-check-card h4{font-size:.94rem}
+}
+
+/* --- reduced motion ---------------------------------------- */
+@media(prefers-reduced-motion:reduce){
+  .tutor-film,.tutor-bigplay,.tutor-narration.reveal,
+  .tutor-check-overlay.show .tutor-check-card,.tutor-check-card.shake{
+    animation:none!important;
+  }
+  .tutor-bigplay,.tutor-dot,.tutor-btn,.tutor-progress b{transition:none}
+}
+

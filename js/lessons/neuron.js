@@ -177,7 +177,9 @@
         anim: null,
         hintLevel: 0,
         wallShown: false,
-        t: 0
+        t: 0,
+        lastScore: null,
+        bump: 0
       };
       state.lines[0] = { cx: 0.2, cy: 0.2, ang: 0.6 };
       state.lines[1] = { cx: 0.2, cy: 0.2, ang: -0.6 };
@@ -285,6 +287,13 @@
         const s = score();
         accEl.textContent = s + ' / 4';
         accEl.style.color = s === 4 ? 'var(--lime)' : s === 3 ? 'var(--amber)' : 'var(--rose)';
+        if (state.lastScore != null && s !== state.lastScore) {
+          state.bump = 1;
+          if (s === 4) { Sound.sfx('ok'); GameFeel?.pulse?.(accEl, 'success'); }
+          else if (s < state.lastScore) { GameFeel?.pulse?.(accEl, 'error'); }
+          else { GameFeel?.pulse?.(accEl, 'pop'); }
+        }
+        state.lastScore = s;
         noteEl.innerHTML = noteFor(s);
         checkObjectives(s);
       }
@@ -472,6 +481,16 @@
         ctx.save();
         ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU);
         ctx.fillStyle = hexA(color, .16); ctx.fill();
+        if (!on) {
+          /* misclassified dot: pulsing warning ring */
+          const pulse = .55 + .45 * Math.sin(state.t * 4.2);
+          ctx.beginPath(); ctx.arc(x, y, 12 + pulse * 2.5, 0, TAU);
+          ctx.strokeStyle = hexA('#ff6b8a', .35 + pulse * .35);
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
         ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU);
         ctx.fillStyle = color; ctx.fill();
         ctx.strokeStyle = '#0b0a11'; ctx.lineWidth = 2; ctx.stroke();
@@ -611,10 +630,17 @@
         // score badge
         const s = score();
         ctx.save();
+        const bump = state.bump || 0;
+        ctx.translate(W - 18, 26);
+        ctx.scale(1 + bump * 0.3, 1 + bump * 0.3);
         ctx.font = '700 12px "Space Mono", monospace';
         ctx.textAlign = 'right';
+        if (s === 4) {
+          ctx.shadowColor = 'rgba(184,233,134,.8)';
+          ctx.shadowBlur = 10 + bump * 14;
+        }
         ctx.fillStyle = s === 4 ? '#b8e986' : '#a49db8';
-        ctx.fillText(s + '/4', W - 18, 26);
+        ctx.fillText(s + '/4', 0, 0);
         ctx.restore();
       }
 
@@ -659,6 +685,7 @@
       const stop = rafLoop((t) => {
         if (api.step !== 'lab') return;
         state.t = t;
+        if (state.bump > 0) state.bump = Math.max(0, state.bump - 1 / 60 * 2.4);
         if (state.anim) {
           state.anim.t += 1 / 60;
           const k = clamp(state.anim.t / state.anim.dur, 0, 1);

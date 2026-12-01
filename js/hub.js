@@ -28,6 +28,23 @@ const Hub = (() => {
   const mini = document.createElement('div'); mini.className='world-minimap hidden'; mini.innerHTML='<div class="world-minimap-title">FIELD ATLAS <span>LIVE POSITION</span></div><canvas width="220" height="140" aria-label="Frontier map showing quest beacons, mentor guides, return gate and player position"></canvas><div class="world-minimap-legend"><i class="quest-dot"></i> QUEST <i class="guide-dot"></i> GUIDE <b>●</b> YOU <i class="gate-dot"></i> GATE</div>'; $('#stage-inner').appendChild(mini);
   const miniCtx = mini.querySelector('canvas').getContext('2d');
 
+  /* short fade used when crossing between the lab and the frontier */
+  const fadeEl = document.createElement('div');
+  fadeEl.className = 'scene-fade';
+  fadeEl.setAttribute('aria-hidden', 'true');
+  $('#stage-inner').appendChild(fadeEl);
+  let fadeTimer = null;
+  function sceneFade(swap) {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { swap(); return; }
+    fadeEl.classList.add('on');
+    clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(() => {
+      swap();
+      requestAnimationFrame(() => fadeEl.classList.remove('on'));
+    }, 170);
+  }
+
   const STATIONS = [
     { id: 'neuron', kind: 'desk', cx: 96, base: 172, use: { x: 96, y: 188 }, pin: { x: 96, y: 104, above: true } },
     { id: 'loss', kind: 'desk', cx: 240, base: 172, use: { x: 240, y: 188 }, pin: { x: 240, y: 104, above: true } },
@@ -63,12 +80,47 @@ const Hub = (() => {
   const MAX_FOOTPRINTS = 30;
   for (let i = 0; i < MAX_FOOTPRINTS; i++) footprints.push({ life: 0 });
 
+  /* small dust puffs kicked up on each step */
+  const puffs = [];
+  for (let i = 0; i < 26; i++) puffs.push({ life: 0 });
+
+  /* coloured motes orbiting each station */
+  const motes = [];
+  for (const st of STATIONS) {
+    if (st.kind === 'forge') continue;
+    for (let k = 0; k < 2; k++) {
+      motes.push({
+        st,
+        a: rand(0, TAU),
+        r: rand(10, 26),
+        sp: rand(.14, .32) * (k % 2 ? 1 : -1),
+        y0: st.kind === 'desk' ? 150 : 208,
+        phase: rand(0, TAU),
+        drift: rand(7, 18)
+      });
+    }
+  }
+
   function spawnFootprint(x, y, dir) {
     for (const fp of footprints) {
       if (fp.life <= 0) {
         fp.x = x; fp.y = y; fp.dir = dir; fp.life = 1.2; fp.alpha = 0.4;
         return;
       }
+    }
+  }
+
+  function spawnPuff(x, y, dir) {
+    let n = 0;
+    for (const p of puffs) {
+      if (p.life > 0) continue;
+      p.x = x + rand(-2, 2);
+      p.y = y + rand(-1, 1);
+      p.vx = -dir * rand(6, 14) + rand(-4, 4);
+      p.vy = rand(-9, -3);
+      p.life = p.max = rand(0.4, 0.7);
+      p.r = rand(1, 2.2);
+      if (++n >= 3) break;
     }
   }
 
@@ -452,11 +504,75 @@ const Hub = (() => {
       if (st.kind !== 'desk') continue;
       const col = CHAPTER[st.id].color;
       const x = st.cx, y = 178;
+      const breathe = .85 + .15 * Math.sin(t * 1.3 + st.cx * .03);
       const g = ctx.createRadialGradient(x, y, 2, x, y, 56);
-      g.addColorStop(0, hexA(col, .10));
+      g.addColorStop(0, hexA(col, .10 * breathe));
       g.addColorStop(1, hexA(col, 0));
       ctx.fillStyle = g;
       ctx.fillRect(x - 56, y - 40, 112, 80);
+    }
+    ctx.restore();
+  }
+
+  /* soft light cones falling from the ceiling bulbs */
+  function drawLightShafts(t) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i <= 4; i++) {
+      const x = (i / 4) * W;
+      const flick = .66 + .18 * Math.sin(t * 2.1 + i * 1.9);
+      const g = ctx.createRadialGradient(x, 40, 4, x, 120, 190);
+      g.addColorStop(0, `rgba(255,198,124,${.042 * flick})`);
+      g.addColorStop(.35, `rgba(255,186,116,${.016 * flick})`);
+      g.addColorStop(1, 'rgba(255,186,116,0)');
+      ctx.fillStyle = g;
+      ctx.save();
+      ctx.translate(x, 40);
+      ctx.scale(0.55, 1);
+      ctx.translate(-x, -40);
+      ctx.fillRect(x - 120, 40, 240, 210);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* rotating holo rings on the floor under each station */
+  function drawHoloRings(t) {
+    const next = Save.nextUp();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const st of STATIONS) {
+      if (st.kind === 'forge') continue;
+      const unlocked = Save.unlocked(st.id);
+      const done = Save.isDone(st.id);
+      const isNext = next === st.id && unlocked && !done;
+      const nearIt = near === st.id;
+      const col = CHAPTER[st.id].color;
+      const rad = st.kind === 'desk' ? 30 : 24;
+      const x = st.use.x, y = st.use.y + 10;
+      let a = unlocked ? (done ? .18 : .3) : .1;
+      if (isNext) a = .42 + .18 * Math.sin(t * 3.1);
+      if (nearIt) a = .68;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, .34);
+      ctx.rotate(t * (isNext ? .55 : .2) * (st.cx % 2 ? 1 : -1));
+      ctx.strokeStyle = hexA(col, a);
+      ctx.lineWidth = nearIt ? 2.4 : (isNext ? 2 : 1.3);
+      ctx.setLineDash([9, 13]);
+      ctx.beginPath(); ctx.arc(0, 0, rad, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.rotate(-t * (isNext ? 1.3 : .55));
+      ctx.strokeStyle = hexA(col, a * .55);
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 6]);
+      ctx.beginPath(); ctx.arc(0, 0, rad - 7, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      /* soft pool of light under the ring */
+      ctx.fillStyle = hexA(col, a * .1);
+      ctx.beginPath(); ctx.ellipse(x, y, rad * 1.3, rad * .5, 0, 0, TAU); ctx.fill();
     }
     ctx.restore();
   }
@@ -512,8 +628,19 @@ const Hub = (() => {
   /* ---------------- player with squash/stretch ---------------- */
   function drawPlayer(t) {
     const x = Math.round(P.x), y = Math.round(P.y);
+    const idle = P.moving ? 0 : Math.sin(t * 2.1) * 0.5;
     const bob = P.moving ? (Math.sin(P.walk * 11) > 0 ? 0 : 1) : 0;
     const step = P.moving ? Math.sin(P.walk * 11) : 0;
+
+    /* soft rim light so the player reads against the floor */
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const halo = ctx.createRadialGradient(x, y - 13, 2, x, y - 13, 24);
+    halo.addColorStop(0, 'rgba(255,214,158,.10)');
+    halo.addColorStop(1, 'rgba(255,214,158,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(x - 24, y - 37, 48, 48);
+    ctx.restore();
 
     /* squash/stretch interpolation */
     P.squash += (1 - P.squash) * 0.15;
@@ -521,7 +648,7 @@ const Hub = (() => {
 
     ctx.save();
     ctx.translate(x, y);
-    ctx.scale(P.squash, P.stretch);
+    ctx.scale(P.squash * (1 - idle * 0.006), P.stretch * (1 + idle * 0.01));
     ctx.translate(-x, -y);
 
     ctx.fillStyle = 'rgba(0,0,0,.35)';
@@ -640,6 +767,41 @@ const Hub = (() => {
       ctx.fillStyle = `rgba(255,225,180,${d.a * .55})`;
       ctx.fillRect(d.x, d.y, d.r, d.r);
     }
+    /* footstep dust puffs */
+    for (const p of puffs) {
+      if (p.life <= 0) continue;
+      p.life -= dt;
+      if (p.life <= 0) continue;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 16 * dt;
+      p.vx *= 0.94;
+      const u = p.life / p.max;
+      ctx.globalAlpha = u * 0.5;
+      ctx.fillStyle = '#cbbfe4';
+      const s = p.r * (1.6 - u * 0.7);
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, s, s * 0.75, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  /* slow coloured motes drifting around the stations */
+  function drawMotes(t) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const m of motes) {
+      const ang = m.a + t * m.sp;
+      const x = m.st.cx + Math.cos(ang) * m.r * 1.7;
+      const y = m.y0 + Math.sin(ang * 2 + m.phase) * m.drift + Math.sin(t * 1.1 + m.phase) * 3;
+      const col = CHAPTER[m.st.id].color;
+      const on = Save.unlocked(m.st.id) ? 1 : .3;
+      const a = (0.2 + 0.12 * Math.sin(t * 1.9 + m.phase)) * on;
+      ctx.fillStyle = hexA(col, a * .5);
+      ctx.beginPath(); ctx.arc(x, y, 4.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = hexA(col, Math.min(.9, a * 3));
+      ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    }
     ctx.restore();
   }
 
@@ -711,13 +873,26 @@ const Hub = (() => {
     ctx.restore();
   }
 
-  function drawLight() {
+  function drawLight(t) {
+    const tt = t || 0;
+    const breathe = .96 + .04 * Math.sin(tt * .6);
     const g = ctx.createRadialGradient(320, 150, 40, 320, 200, 430);
-    g.addColorStop(0, 'rgba(255,200,140,.05)');
+    g.addColorStop(0, `rgba(255,200,140,${.055 * breathe})`);
     g.addColorStop(.45, 'rgba(0,0,0,0)');
     g.addColorStop(1, 'rgba(6,4,12,.55)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+
+    /* cool rim from the window side, breathing slightly out of phase */
+    const breathe2 = .9 + .1 * Math.sin(tt * .6 + 2.1);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const r = ctx.createRadialGradient(52, 54, 8, 52, 54, 190);
+    r.addColorStop(0, `rgba(120,150,255,${.05 * breathe2})`);
+    r.addColorStop(1, 'rgba(120,150,255,0)');
+    ctx.fillStyle = r;
+    ctx.fillRect(0, 0, 260, 240);
+    ctx.restore();
   }
 
   function drawPrompt(t) {
@@ -768,6 +943,7 @@ const Hub = (() => {
       const unlocked = Save.unlocked(st.id);
       m.classList.toggle('locked', !unlocked);
       m.classList.toggle('done', Save.isDone(st.id));
+      m.classList.toggle('next', next === st.id && unlocked && !Save.isDone(st.id));
       const pip = m.querySelector('.pip');
       if (next === st.id && unlocked && !Save.isDone(st.id)) {
         if (!pip) m.appendChild(mk('span', { class: 'pip', text: '!' }));
@@ -874,6 +1050,7 @@ const Hub = (() => {
       P.stepT = 0;
       Sound.sfx('step');
       spawnFootprint(P.x + (P.dir > 0 ? -6 : 6), P.y + 2, P.dir);
+      spawnPuff(P.x + (P.dir > 0 ? -5 : 5), P.y + 1, P.dir);
       /* squash on step */
       P.squash = 0.85;
       P.stretch = 1.15;
@@ -906,6 +1083,7 @@ const Hub = (() => {
     worldCamera.x+=(tx-worldCamera.x)*f;worldCamera.y+=(ty-worldCamera.y)*f;
   }
   function enterWorld(){
+    sceneFade(() => {
     scene='world';P.x=Frontier.SPAWN.x;P.y=Frontier.SPAWN.y;
     if(near)markerEls[near.id]?.classList.remove('near');near=null;catNear=false;
     /* the canvas renderer draws the frontier beacons itself; the lab's HTML
@@ -914,11 +1092,14 @@ const Hub = (() => {
     walkhintEl.textContent='THE FRONTIER · WASD / ARROWS TO EXPLORE · E AT A QUEST BEACON · FIND THE GATE TO RETURN';
     walkhintEl.classList.remove('fade');Sound.sfx('open');Sound.setMusicState('frontier');
     lastAmbientChirp=performance.now();toast('The frontier is alive. Follow the lantern trail.','ok','✦');
+    });
   }
   function enterLabWorld(){
+    sceneFade(() => {
     scene='lab';P.x=320;P.y=242;markersEl.style.display='';mini.classList.add('hidden');
     walkhintEl.textContent='WASD / ARROWS to walk · E to use a station or pet Pixel · Exit through the glowing gate on the right';
     walkhintEl.classList.remove('fade');Sound.sfx('open');Sound.setMusicState('hub');
+    });
   }
   function toggleWorld(){if(scene==='lab')enterWorld();else enterLabWorld();}
   function drawWorld(t){FrontierRenderer.draw(ctx,t,P,worldCamera,worldLayout,Save,drawPlayer);}
@@ -995,10 +1176,10 @@ const Hub = (() => {
     }
 
     ctx.clearRect(0, 0, W, H);
-    if(scene==='world') drawWorld(t); else { ctx.drawImage(bg,0,0); drawScreens(t); drawClock(t); drawBulbs(t); drawGlowPools(t); }
+    if(scene==='world') drawWorld(t); else { ctx.drawImage(bg,0,0); drawLightShafts(t); drawScreens(t); drawClock(t); drawBulbs(t); drawGlowPools(t); drawHoloRings(t); drawMotes(t); }
 
     /* depth-sorted actors */
-    if(scene==='lab') { const actors=[{y:330,fn:()=>drawBench(t)},{y:cat.y,fn:()=>drawCat(t)},{y:P.y,fn:()=>drawPlayer(t)}].sort((a,b)=>a.y-b.y);for(const a of actors)a.fn();drawDust(dt);drawPrompt(t);drawLight();drawExitGate(t);if(dist(P.x,P.y,578,300)<52){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · EXPLORE FRONTIER',578,220);} }
+    if(scene==='lab') { const actors=[{y:330,fn:()=>drawBench(t)},{y:cat.y,fn:()=>drawCat(t)},{y:P.y,fn:()=>drawPlayer(t)}].sort((a,b)=>a.y-b.y);for(const a of actors)a.fn();drawDust(dt);drawPrompt(t);drawLight(t);drawExitGate(t);if(dist(P.x,P.y,578,300)<52){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · EXPLORE FRONTIER',578,220);} }
     else {
       drawMinimap();
       const nearNode=worldNodes.find(n=>dist(P.x,P.y,n.x,n.y)<54);

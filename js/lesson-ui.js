@@ -379,8 +379,10 @@ const LessonUI = (() => {
     const hasTutorAnimation = typeof window.TutorAnimation?.mount === 'function' && TutorAnimation.CHAPTERS[id];
     const hasLearningCoach = typeof window.LearningCoach?.mount === 'function' && typeof def.concept === 'function';
     
-    try { 
-      if (typeof def.concept === 'function') {
+    try {
+      /* The animated tutor replaces the legacy slide deck entirely.
+         Only build the old concept host when there is no film for this chapter. */
+      if (!hasTutorAnimation && typeof def.concept === 'function') {
         def.concept(dom.conceptHost, api);
       }
       // Keep concept pane visible if we have a tutor animation or learning coach
@@ -412,7 +414,12 @@ const LessonUI = (() => {
         if (typeof cleanup === 'function') {
           session.coachRequired = true;
           session.cleanups.push(cleanup);
-          session.stepHooks.push(step => { if (step !== 'concept') cleanup(); });
+          /* Do not destroy the film when leaving the concept tab — the render
+             loop parks itself while the pane is hidden, so coming back keeps
+             the learner's place in the lesson. */
+          session.stepHooks.push(step => {
+            if (step !== 'concept' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+          });
         }
       } catch (e) { console.error('Tutor animation failed:', e); }
     } else if (typeof window.LearningCoach?.mount === 'function' && typeof def.concept === 'function') {
