@@ -65,6 +65,14 @@
       c.fillStyle='rgba(9,17,25,.34)';c.fillRect(r.x-62,r.y-r.radius*.58-15,124,19);
       c.fillStyle='#e3d6b7';c.font='bold 9px "Space Mono"';c.textAlign='center';c.fillText(r.name,r.x,r.y-r.radius*.58-2);
     }
+    // large, soft light and shade pools so the ground never reads as flat colour
+    for(let i=0;i<46;i++){
+      const x=(i*1367+211)%WW,y=(i*911+97)%WH,r=110+(i%5)*72;
+      const g2=c.createRadialGradient(x,y,0,x,y,r);
+      g2.addColorStop(0,i%2===0?'rgba(13,33,29,.12)':'rgba(168,192,124,.075)');
+      g2.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=g2;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+    }
     const edge=c.createLinearGradient(0,0,WW,WH);edge.addColorStop(0,'rgba(9,17,26,.23)');
     edge.addColorStop(.18,'rgba(9,17,26,0)');edge.addColorStop(.82,'rgba(9,17,26,0)');
     edge.addColorStop(1,'rgba(9,17,26,.35)');c.fillStyle=edge;c.fillRect(0,0,WW,WH);
@@ -153,16 +161,30 @@
     c.fillStyle='#f1d7a9';c.font='bold 9px "Space Mono"';c.textAlign='center';c.fillText('FRONTIER GATE',x,y-107);
     c.fillStyle='#ffcf83';c.font='7px "Space Mono"';c.fillText('RETURN TO GRADIENT LAB',x,y+17);c.restore();
   }
-  function effects(c,t){
+  function effects(c,t,camera){
     c.save();c.strokeStyle='rgba(185,235,220,.2)';c.lineWidth=2;
     for(let i=0;i<7;i++){const x=1295+i*67+Math.sin(t*.0008+i)*7,y=296+i*28;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+22,y+7,x+44,y-1);c.stroke();}
     for(let i=0;i<4;i++){const rise=(t*.018+i*29)%72;c.globalAlpha=.15*(1-rise/72);c.fillStyle='#d8c5a9';c.beginPath();c.arc(748+i*6+Math.sin(t*.001+i)*4,159-rise,3+i*.7,0,Math.PI*2);c.fill();}
     for(let i=0;i<20;i++){const x=1030+(i*83)%390+Math.sin(t*.0007+i*2)*11,y=210+(i*57)%450+Math.cos(t*.0009+i)*8;
       c.fillStyle='rgba(177,246,194,'+(.15+.35*(.5+.5*Math.sin(t*.002+i*1.7)))+')';c.fillRect(x,y,2,2);}
+    /* drifting motes across the whole visible window, hashed per world cell so
+       they stay put as the camera moves instead of sliding with the view */
+    if(camera){
+      const cell=132,x0=Math.floor(camera.x/cell)-1,x1=Math.floor((camera.x+W)/cell)+1;
+      const y0=Math.floor(camera.y/cell)-1,y1=Math.floor((camera.y+H)/cell)+1;
+      for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){
+        const k=gx*73.13+gy*191.77,h=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);};
+        if(h(k)>.46)continue;
+        const bx=gx*cell+h(k+1.7)*cell,by=gy*cell+h(k+3.3)*cell,ph=h(k+5.1)*6.283;
+        const x=bx+Math.sin(t*.00042+ph)*15,y=by+Math.cos(t*.00031+ph*1.7)*11-Math.sin(t*.0006+ph)*5;
+        const a=.10+.26*(.5+.5*Math.sin(t*.0016+ph*2.3));
+        c.fillStyle='rgba(214,240,205,'+a.toFixed(3)+')';c.fillRect(x,y,2,2);
+      }
+    }
     c.restore();
   }
   function draw(c,t,player,camera,layout,save,drawPlayer){
-    c.save();c.imageSmoothingEnabled=false;c.translate(-camera.x,-camera.y);c.drawImage(base,0,0);effects(c,t);
+    c.save();c.imageSmoothingEnabled=false;c.translate(-camera.x,-camera.y);c.drawImage(base,0,0);effects(c,t,camera);
     const left=camera.x-130,right=camera.x+W+130,top=camera.y-130,bottom=camera.y+H+130,items=[];
     for(const d of layout.decor)if(d.x>=left&&d.x<=right&&d.y>=top&&d.y<=bottom)items.push({y:d.y,fn:()=>decor(c,d,t)});
     for(const a of layout.wildlife)if(a.x>=left&&a.x<=right&&a.y>=top&&a.y<=bottom)items.push({y:a.y,fn:()=>animal(c,a)});

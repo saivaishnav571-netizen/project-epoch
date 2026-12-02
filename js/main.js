@@ -396,6 +396,27 @@
     }
   });
 
+  /* ============================================================
+     RETURNING PLAYER — title reflects saved progress
+     ============================================================ */
+  (function bootState() {
+    const done = Save.doneCount();
+    if (!done || !$btnStart) return;
+    $btnStart.textContent = '▶ CONTINUE';
+    const next = Save.nextUp();
+    const ch = next ? CHAPTER[next] : null;
+    const nextLabel = ch
+      ? 'CH ' + String(ch.num).padStart(2, '0') + ' · ' + ch.short
+      : 'internship complete';
+    const el = document.createElement('p');
+    el.className = 'boot-progress';
+    el.innerHTML =
+      '<span class="bp-rank">' + (RANKS[Save.level() - 1] || 'Intern') + '</span>' +
+      '<span class="bp-sep">·</span><span>' + done + ' / 7 chapters</span>' +
+      '<span class="bp-sep">·</span><span class="bp-next">' + nextLabel + '</span>';
+    $btnStart.parentNode.insertBefore(el, $btnStart);
+  })();
+
   /* first paint of the HUD even before start, so numbers are right */
   refreshHUD();
   refreshHint();

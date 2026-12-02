@@ -1,0 +1,14 @@
+# Local VibeVoice tooling workspace (repo clone + venv + generated WAVs).
+# Only the finished MP3s in assets/voice/ are part of the project.
+vibevoice-clone/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.log

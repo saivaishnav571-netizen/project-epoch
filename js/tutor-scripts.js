@@ -434,8 +434,8 @@ window.TutorScripts = {
           B.wire(800, 210, 800, 520, { color: '#ffb35c', width: 2, dash: [7, 6] });
           B.text(800, 190, 'best checkpoint', { size: 14, color: '#ffb35c', align: 'center' });
           B.cross(560, 250, { color: '#ff6b8a' });
-          B.text(540, 556, 'underfit', { size: 15, color: '#ff6b8a', align: 'center', mono: false });
-          B.text(1060, 556, 'overfit', { size: 15, color: '#ff6b8a', align: 'center', mono: false });
+          B.text(468, 486, 'underfit', { size: 15, color: '#ff6b8a', mono: false });
+          B.text(1088, 500, 'overfit', { size: 15, color: '#ff6b8a', align: 'right', mono: false });
           B.check(800, 470, { color: '#b8e986' });
           B.text(820, 470, 'fit', { size: 15, color: '#b8e986', mono: false });
         }
@@ -736,13 +736,12 @@ window.TutorScripts = {
               }
             }
           }
-          B.text(430, 246, 'in', { size: 14, color: '#5fd3c4', align: 'center' });
-          B.text(660, 246, 'hidden · 8', { size: 14, color: '#9b8cff', align: 'center' });
-          B.text(890, 246, 'hidden · 8', { size: 14, color: '#9b8cff', align: 'center' });
-          B.text(1120, 246, 'out', { size: 14, color: '#ffb35c', align: 'center' });
-          B.eq(430, 560, '≈ 100 weights — enough to bend, small enough to train', { size: 19, color: '#f2e9d8' });
-          B.note(430, 548, 400, 60, 'Capacity should match the problem, not your ego.', { color: '#ffb35c', size: 15 });
-          B.stamp(980, 570, '2 → 8 → 8 → 2', { size: 20, color: '#9b8cff' });
+          B.text(430, 224, 'in', { size: 14, color: '#5fd3c4', align: 'center' });
+          B.text(660, 224, 'hidden · 8', { size: 14, color: '#9b8cff', align: 'center' });
+          B.text(890, 224, 'hidden · 8', { size: 14, color: '#9b8cff', align: 'center' });
+          B.text(1120, 224, 'out', { size: 14, color: '#ffb35c', align: 'center' });
+          B.eq(760, 546, '≈ 100 weights — enough to bend, small enough to train', { size: 18, color: '#f2e9d8', align: 'center' });
+          B.stamp(760, 590, '2 → 8 → 8 → 2', { size: 20, color: '#9b8cff' });
         }
       },
       {

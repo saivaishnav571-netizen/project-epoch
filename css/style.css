@@ -11,7 +11,7 @@
   --line2:#3d3958;
   --cream:#f2e9d8;
   --dim:#a49db8;
-  --dimmer:#6f6885;
+  --dimmer:#837c99;   /* kept muted, but ≥4.5:1 on the darkest surfaces */
   --amber:#ffb35c;
   --amber-d:#e08a2e;
   --teal:#5fd3c4;
@@ -147,13 +147,24 @@ canvas{display:block}
   background:linear-gradient(90deg,transparent,var(--line2),transparent);
 }
 .boot-blurb{color:var(--dim);font-size:1rem;line-height:1.65;margin-bottom:2rem}
+.boot-progress{
+  display:flex;width:fit-content;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem;
+  margin:0 auto 1.15rem;padding:.4rem .85rem;
+  border:1px solid var(--line);border-radius:999px;
+  background:rgba(255,255,255,.02);
+  font-family:var(--f-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--dim);
+}
+.boot-progress .bp-rank{color:var(--amber)}
+.boot-progress .bp-next{color:var(--teal)}
+.boot-progress .bp-sep{color:var(--dimmer)}
 #btnStart{margin-bottom:1.2rem}
 .boot-foot{font-family:var(--f-mono);font-size:.68rem;color:var(--dimmer);letter-spacing:.08em}
 .boot-credit{
   position:fixed;bottom:1.1rem;left:0;right:0;text-align:center;
-  font-size:.66rem;color:#4b4560;letter-spacing:.04em;z-index:3;
+  font-size:.66rem;color:#7d7694;letter-spacing:.04em;z-index:3;
 }
-.boot-credit b{color:#6f6885;font-weight:600}
+.boot-credit b{color:#9a93ad;font-weight:600}
 .boot-scan{
   position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(to bottom,transparent 0%,rgba(255,179,92,.045) 50%,transparent 100%);
@@ -806,6 +817,15 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   display:flex;flex-direction:column;gap:.4rem;align-items:center;pointer-events:none;
   width:min(92vw,440px);
 }
+/* A lesson sheet owns the top of the screen; park transient toasts just below
+   its header (JS publishes --lesson-head) so nothing readable is covered. */
+body.lesson-open #toasts{
+  top:var(--lesson-head,104px);left:auto;right:14px;transform:none;
+  align-items:flex-end;width:min(56vw,320px);
+}
+/* The knowledge check is a modal inside the film; its own card already says
+   what was unlocked, so transient toasts step aside instead of covering it. */
+body:has(.tutor-check-overlay.show) #toasts{display:none}
 .toast{
   font-family:var(--f-mono);font-size:.7rem;letter-spacing:.05em;
   background:rgba(20,17,30,.96);border:1px solid var(--line2);color:var(--cream);
@@ -1539,6 +1559,16 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 }
 .tutor-bigplay:hover{transform:scale(1.06)}
 .tutor-bigplay.hide{opacity:0;pointer-events:none;transform:scale(.85)}
+/* paused mid-lesson: a quiet resume affordance instead of a hero button */
+.tutor-bigplay.soft{
+  width:54px;height:54px;font-size:16px;
+  background:rgba(18,15,26,.72);
+  color:#ffd7a0;border:1px solid rgba(255,179,92,.45);
+  box-shadow:0 8px 24px -10px #000,0 0 0 1px rgba(255,255,255,.04) inset;
+  animation:none;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.tutor-bigplay.soft:hover{transform:scale(1.05);background:rgba(28,22,38,.9)}
 @keyframes tutorPlayPulse{
   0%,100%{box-shadow:0 10px 30px -8px rgba(255,179,92,.62),0 0 0 8px rgba(255,179,92,.10)}
   50%{box-shadow:0 10px 34px -6px rgba(255,179,92,.85),0 0 0 14px rgba(255,179,92,.05)}
@@ -1615,8 +1645,8 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 /* --- knowledge check --------------------------------------- */
 .tutor-check-overlay{
   position:absolute;inset:0;z-index:20;
-  display:flex;align-items:center;justify-content:center;
-  padding:1rem;overflow-y:auto;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:1rem;overflow-y:auto;overscroll-behavior:contain;
   background:rgba(8,7,13,.85);
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   opacity:0;pointer-events:none;transition:opacity .3s ease;
@@ -1624,7 +1654,7 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 }
 .tutor-check-overlay.show{opacity:1;pointer-events:auto}
 .tutor-check-card{
-  width:100%;max-width:560px;max-height:100%;
+  width:100%;max-width:560px;margin:auto;   /* safe centring: never clips the top */
   padding:1.05rem 1.15rem 1.1rem;
   border-radius:16px;border:1px solid rgba(255,179,92,.32);
   background:linear-gradient(180deg,#1d1a2b,#131120);
@@ -1687,24 +1717,40 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
   .tutor-progress{margin:0 .2rem}
 }
 @media(max-height:800px){
-  .tutor-caption{padding:.55rem .8rem;min-height:0}
-  .tutor-narration{
-    font-size:.88rem;line-height:1.5;
-    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
-  }
-  .tutor-check-card{padding:.8rem .95rem .85rem}
-  .tutor-check-card h4{font-size:.92rem;line-height:1.35;margin-bottom:.55rem}
-  .tutor-check-kicker{margin-bottom:.25rem}
-  .tutor-opts{gap:.3rem;margin-bottom:.5rem}
-  .tutor-opt{padding:.4rem .55rem;font-size:.82rem}
-  .tutor-opt span{width:19px;height:19px;font-size:.62rem}
-  .tutor-why{font-size:.78rem;margin-bottom:.5rem}
-  .tutor-finish{height:34px}
+  .tutor-film{gap:.4rem}
+  .tutor-caption{padding:.5rem .8rem;min-height:0}
+  .tutor-narration{font-size:.88rem;line-height:1.5}
+  .tutor-check-overlay{padding:.45rem}
+  .tutor-check-card{padding:.7rem .85rem .75rem}
+  .tutor-check-card h4{font-size:.9rem;line-height:1.35;margin-bottom:.45rem}
+  .tutor-check-kicker{margin-bottom:.22rem}
+  .tutor-opts{gap:.26rem;margin-bottom:.42rem}
+  .tutor-opt{padding:.32rem .5rem;font-size:.8rem}
+  .tutor-opt span{width:18px;height:18px;font-size:.6rem}
+  .tutor-why{font-size:.76rem;margin-bottom:.42rem}
+  .tutor-finish{height:32px}
 }
 @media(max-height:620px){
   .tutor-caption{padding:.45rem .7rem}
-  .tutor-narration{font-size:.82rem;line-height:1.42;-webkit-line-clamp:2}
+  .tutor-narration{font-size:.82rem;line-height:1.42}
 }
+/* Wide, short windows (laptops): put the narration beside the film instead of
+   stacking three blocks that cannot fit, so nothing falls below the fold. */
+@media(max-height:800px) and (min-width:700px){
+  .tutor-film{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(300px,.62fr);
+    grid-template-areas:"top top" "frame caption" "bar bar";
+    align-items:start;
+    gap:.5rem .9rem;
+    max-width:1060px;
+  }
+  .tutor-top{grid-area:top}
+  .tutor-frame{grid-area:frame;width:100%;max-height:none}
+  .tutor-caption{grid-area:caption;margin:0;align-self:stretch}
+  .tutor-bar{grid-area:bar}
+}
+
 @media(max-width:520px){
   .tutor-scenes{display:none}
   .tutor-caption-in{flex:1 1 auto}
@@ -1712,6 +1758,12 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
   .tutor-btn{padding:0 .38rem}
   .tutor-check-card{padding:.95rem}
   .tutor-check-card h4{font-size:.94rem}
+  /* four stage tabs must fit one phone row without a sideways scrollbar */
+  .ls-steps{gap:.22rem;padding:.4rem .5rem;overflow-x:visible}
+  .step-btn{padding:.45em .5em;font-size:.58rem;letter-spacing:.06em;gap:.3em}
+  .step-btn .dot{display:none}
+  .ls-head{gap:.55rem;padding:.65rem .75rem}
+  .ls-xp{font-size:.58rem;padding:.3em .45em}
 }
 
 /* --- reduced motion ---------------------------------------- */

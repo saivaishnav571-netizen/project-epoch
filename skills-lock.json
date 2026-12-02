@@ -560,6 +560,12 @@
       "sourceType": "github",
       "skillPath": "skills/genres/visual-novel/SKILL.md",
       "computedHash": "dc8232f6048f8b69b207bd9f97714290c57c549112a12524cd94067991ea0807"
+    },
+    "vibevoice": {
+      "source": "https://github.com/microsoft/VibeVoice",
+      "sourceType": "github",
+      "skillPath": "skills/vibevoice/SKILL.md",
+      "computedHash": "local-clone-vibevoice-2026-12-02"
     }
   }
 }

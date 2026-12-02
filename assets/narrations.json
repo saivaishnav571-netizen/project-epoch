@@ -1,0 +1,176 @@
+[
+  {
+    "chapter": "neuron",
+    "idx": 0,
+    "title": "One cell, one decision",
+    "narration": "Every neuron does the same small job. It gathers inputs, weights each one, adds a bias, then squashes the total through an activation. That output is the decision — and this one tiny machine is what all of deep learning is built from."
+  },
+  {
+    "chapter": "neuron",
+    "idx": 1,
+    "title": "Weights are learned importance",
+    "narration": "Weights decide how much each input matters. A large positive weight amplifies an input, a negative weight votes against it, and a weight near zero means the neuron mostly ignores it. Learning is nothing more than finding good weights."
+  },
+  {
+    "chapter": "neuron",
+    "idx": 2,
+    "title": "Bias shifts the threshold",
+    "narration": "The bias is a trainable offset. It moves the decision boundary without touching any input. Without it, every boundary would be forced through the origin — the neuron could only make decisions that start at zero."
+  },
+  {
+    "chapter": "neuron",
+    "idx": 3,
+    "title": "Activation bends the line",
+    "narration": "The activation function adds the bend. Sigmoid squashes any number into zero to one — useful for probabilities. ReLU keeps positives and clips negatives. Without a nonlinearity, stacking layers would collapse into one straight line."
+  },
+  {
+    "chapter": "neuron",
+    "idx": 4,
+    "title": "Why one line fails",
+    "narration": "Here is the wall that stopped early AI. XOR needs a boundary that a single line cannot draw. Stack neurons into a hidden layer and the space bends: two lines in, a curve out. Depth is what turns lines into shapes."
+  },
+  {
+    "chapter": "loss",
+    "idx": 0,
+    "title": "Predict, compare, measure",
+    "narration": "Learning starts with a guess. The model turns inputs into a prediction, we compare that with the true target, and the gap becomes the loss. A loss is just a number that says how wrong we are — smaller is better."
+  },
+  {
+    "chapter": "loss",
+    "idx": 1,
+    "title": "The loss landscape",
+    "narration": "Plot loss against a weight and you get a valley. At any point the slope tells you which way is uphill. That slope is the gradient — the single most important number in training."
+  },
+  {
+    "chapter": "loss",
+    "idx": 2,
+    "title": "Take a step downhill",
+    "narration": "Gradient descent subtracts a small multiple of the gradient. The learning rate controls the step size: too small and training crawls, too large and it overshoots the valley. The update rule is one line — repeat it and the model improves."
+  },
+  {
+    "chapter": "loss",
+    "idx": 3,
+    "title": "The training loop",
+    "narration": "Training is a loop: predict, measure the loss, compute gradients, update the weights — then do it again on the next batch. Each pass nudges the parameters downhill. Thousands of tiny corrections become a model that works."
+  },
+  {
+    "chapter": "backprop",
+    "idx": 0,
+    "title": "The forward pass",
+    "narration": "Data flows forward. Each layer multiplies by its weights, adds a bias, and applies an activation. By the last layer we have a prediction — but no idea which weights deserve credit, or blame."
+  },
+  {
+    "chapter": "backprop",
+    "idx": 1,
+    "title": "Who's to blame?",
+    "narration": "The loss tells us how wrong the output is. Backpropagation asks a sharper question: how much did each weight contribute to that error? It answers by walking backward, applying the chain rule at every step."
+  },
+  {
+    "chapter": "backprop",
+    "idx": 2,
+    "title": "Local gradients multiply",
+    "narration": "Each layer knows only its local derivative. The chain rule multiplies them together, layer by layer, until the error reaches the weight that caused it. That product is the gradient used for the update."
+  },
+  {
+    "chapter": "backprop",
+    "idx": 3,
+    "title": "Update, then repeat",
+    "narration": "Once every weight has a gradient, the optimiser takes a small step. Then the next forward pass begins with slightly better weights. Forward, backward, update — the heartbeat of deep learning."
+  },
+  {
+    "chapter": "data",
+    "idx": 0,
+    "title": "Split before you peek",
+    "narration": "A model must be judged on data it has never seen. So we split the dataset first: most for training, a slice for validation during development, and a locked-away test set for the final honest score."
+  },
+  {
+    "chapter": "data",
+    "idx": 1,
+    "title": "Normalize the inputs",
+    "narration": "Features live on different scales — age in years, income in thousands. Normalizing centers and scales them so no feature dominates just because its numbers are bigger. Training gets faster and more stable."
+  },
+  {
+    "chapter": "data",
+    "idx": 2,
+    "title": "Overfit, underfit, fit",
+    "narration": "Watch training and validation loss together. Underfitting: both are high. Overfitting: training keeps falling while validation turns upward. The sweet spot is where validation is lowest — stop there."
+  },
+  {
+    "chapter": "data",
+    "idx": 3,
+    "title": "Leakage is a lie",
+    "narration": "The most common way to fool yourself is leakage: letting information from the test set sneak into training. Fit every scaler, selector and imputer on the training data only. Otherwise your score is fiction."
+  },
+  {
+    "chapter": "conv",
+    "idx": 0,
+    "title": "Images are grids of numbers",
+    "narration": "To a computer, an image is a grid of numbers — brightness values, or colour channels. A convolution slides a tiny filter across that grid, looking for local patterns instead of treating every pixel as unrelated."
+  },
+  {
+    "chapter": "conv",
+    "idx": 1,
+    "title": "A kernel is a tiny detector",
+    "narration": "The kernel is a small matrix of learned weights. At each position it multiplies the patch under it, sums the results, and writes one number into a feature map. The same kernel slides everywhere — that is weight sharing."
+  },
+  {
+    "chapter": "conv",
+    "idx": 2,
+    "title": "Many filters, many features",
+    "narration": "One kernel finds vertical edges; another finds horizontals; a third finds colour blobs. Stack their feature maps and the network sees many different descriptions of the same image at once."
+  },
+  {
+    "chapter": "conv",
+    "idx": 3,
+    "title": "The hierarchy of features",
+    "narration": "Stack convolution layers and the features grow abstract. Early layers see edges, middle layers see textures and parts, deep layers see objects. This hierarchy is why convolutional networks dominated vision."
+  },
+  {
+    "chapter": "token",
+    "idx": 0,
+    "title": "Text becomes tokens",
+    "narration": "Language models do not read words — they read tokens. Text is chopped into chunks, each chunk becomes an integer id, and those ids are what the network actually processes."
+  },
+  {
+    "chapter": "token",
+    "idx": 1,
+    "title": "Embeddings place meaning",
+    "narration": "Each token id becomes a vector — a point in a high-dimensional space. Training arranges these points so that words used in similar ways end up close together. Meaning becomes geometry."
+  },
+  {
+    "chapter": "token",
+    "idx": 2,
+    "title": "Attention weighs context",
+    "narration": "Attention lets every token look at every other token and decide who matters. It compares a query with each key, turns the scores into weights, and mixes the values accordingly. Context changes the meaning of a word."
+  },
+  {
+    "chapter": "token",
+    "idx": 3,
+    "title": "Transformers stack attention",
+    "narration": "A transformer stacks attention with feed-forward layers and residual connections. Dozens of blocks later, each token carries a context-rich representation. That is the engine behind modern language models."
+  },
+  {
+    "chapter": "forge",
+    "idx": 0,
+    "title": "Define the problem",
+    "narration": "Before choosing layers, define the task: inputs, targets, and the metric that matters. Our spiral challenge has two tangled classes — no straight line can separate them, so the architecture must bend."
+  },
+  {
+    "chapter": "forge",
+    "idx": 1,
+    "title": "Choose architecture",
+    "narration": "Pick the smallest network that can express the boundary. Two inputs, two hidden layers of eight, two outputs. Big enough to bend, small enough to train with the data you have."
+  },
+  {
+    "chapter": "forge",
+    "idx": 2,
+    "title": "Train with discipline",
+    "narration": "Train with a fixed split, a sane learning rate, and early stopping. Watch loss fall and accuracy rise. Save the checkpoint with the best validation score — not the last one."
+  },
+  {
+    "chapter": "forge",
+    "idx": 3,
+    "title": "Evaluate honestly, then ship",
+    "narration": "Finally, open the test set once. Compare against a baseline, inspect the confusion matrix, and write down the failure cases. If the numbers hold, ship it — and keep monitoring in the real world."
+  }
+]

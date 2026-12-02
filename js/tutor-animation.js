@@ -1060,6 +1060,8 @@ const TutorAnimation = (() => {
         autoplay: true,
         speed: 1,
         voice: false,
+        voiceAudio: true,                 // prefer pre-generated VibeVoice clips
+        audioBase: 'assets/voice/',       // <audioBase><chapter>-<idx>.mp3
         onComplete: null,
         onCheck: null
       }, options);
@@ -1089,6 +1091,16 @@ const TutorAnimation = (() => {
       this._bind();
       this._resize();
       this._setScene(0);
+      // Fit the film to the space the lesson sheet actually gives it, so the
+      // narration and transport never end up below the fold on short windows.
+      this._fitScroller = this._findScroller();
+      if (this._fitScroller && 'ResizeObserver' in window) {
+        this._fitRO = new ResizeObserver(() => this._fit());
+        this._fitRO.observe(this._fitScroller);
+      }
+      this._onWinResize = () => this._fit();
+      window.addEventListener('resize', this._onWinResize);
+      this._fit();
       if (this.options.autoplay) this.play();
       this._loopId = requestAnimationFrame(ts => this._loop(ts));
     }
@@ -1162,7 +1174,7 @@ const TutorAnimation = (() => {
       this.speedBtn = bar.querySelector('[data-act="speed"]');
       this.voiceBtn = bar.querySelector('[data-act="voice"]');
 
-      if (!('speechSynthesis' in window)) this.voiceBtn.style.display = 'none';
+      if (!('speechSynthesis' in window) && this.options.voiceAudio === false) this.voiceBtn.style.display = 'none';
 
       this.host.appendChild(this.root);
     }
@@ -1231,6 +1243,52 @@ const TutorAnimation = (() => {
       this._draw();
     }
 
+    /* ---------- fit to the lesson sheet ---------------------------
+       The tutor lives inside a scrollable pane whose height depends on the
+       lesson header, the objective footer and the browser window. Rather than
+       guessing with a fixed vh offset, measure the real room and cap the film
+       width (which keeps the 16:9 frame) so caption + controls stay visible. */
+    _findScroller() {
+      let el = this.host.parentElement;
+      while (el && el !== document.body) {
+        const oy = getComputedStyle(el).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && el.clientHeight > 0) return el;
+        el = el.parentElement;
+      }
+      return null;
+    }
+
+    _fit() {
+      const sc = this._fitScroller;
+      if (!sc || !this.root || !this.frame) return;
+      if (!sc.clientHeight || !this.root.offsetWidth) return;
+      this.root.style.maxWidth = '';
+      // Wide-but-short windows (laptops) switch to a side-by-side film +
+      // narration grid in CSS; that layout manages its own height.
+      if (window.matchMedia('(max-height:800px) and (min-width:700px)').matches) return;
+      const cs = getComputedStyle(sc);
+      const padT = parseFloat(cs.paddingTop) || 0;
+      const padB = parseFloat(cs.paddingBottom) || 0;
+      const avail = sc.clientHeight - padT - padB;
+      const sRect = sc.getBoundingClientRect();
+      const contentTop = sRect.top + sc.clientTop + padT;
+      // Two passes: shrinking the frame can reflow the caption onto more lines,
+      // which changes the chrome height we subtract.
+      for (let pass = 0; pass < 2; pass++) {
+        const frameH = this.frame.offsetHeight;
+        if (!frameH) return;
+        const offset = Math.max(0, this.root.getBoundingClientRect().top - contentTop);
+        const chrome = this.root.offsetHeight - frameH;
+        const room = avail - offset - chrome - 2;
+        if (room >= frameH || room < 160) break;
+        const w = Math.floor(room * 16 / 9);
+        if (w >= this.root.offsetWidth) break;
+        // Never shrink the film past the point where it stops being readable;
+        // below that the lesson pane simply scrolls a little instead.
+        this.root.style.maxWidth = Math.max(440, w) + 'px';
+      }
+    }
+
     /* ---------- transport ---------- */
     play() {
       if (this.playing) return;
@@ -1239,13 +1297,16 @@ const TutorAnimation = (() => {
       this.last = performance.now();
       this.playBtn.textContent = '❚❚';
       this.bigPlay.classList.add('hide');
-      if (this.options.voice) this._speakCurrent();
+      this.bigPlay.classList.remove('soft');
+      if (this.options.voice) this._resumeOrSpeak();
       this._speakTimer = 0;
     }
     pause() {
       this.playing = false;
       this.playBtn.textContent = '▶';
+      this.bigPlay.classList.toggle('soft', this.time > 0.3 && !this.completed);
       this.bigPlay.classList.remove('hide');
+      this._pauseAudio();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
     toggle() { this.playing ? this.pause() : this.play(); }
@@ -1298,21 +1359,82 @@ const TutorAnimation = (() => {
       const i = speeds.indexOf(this.speed);
       this.speed = speeds[(i + 1) % speeds.length];
       this.speedBtn.textContent = this.speed + '×';
+      if (this._audio) { try { this._audio.playbackRate = clamp(this.speed, 0.5, 2); } catch (e) {} }
     }
     toggleVoice() {
       this.options.voice = !this.options.voice;
       this.voiceBtn.classList.toggle('on', this.options.voice);
-      if (!this.options.voice && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-      else this._speakCurrent();
+      if (!this.options.voice) {
+        this._stopAudio();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } else {
+        this._speakCurrent();
+      }
     }
-    _speakCurrent() {
-      if (!this.options.voice || !('speechSynthesis' in window)) return;
+    _voiceKey(idx) { return this.chapterId + '-' + idx; }
+    _stopAudio() {
+      if (!this._audio) return;
+      try { this._audio.pause(); this._audio.currentTime = 0; } catch (e) {}
+      this._audio.onended = null;
+      this._audio.onerror = null;
+      this._audio = null;
+    }
+    _pauseAudio() {
+      if (this._audio && !this._audio.paused) {
+        try { this._audio.pause(); } catch (e) {}
+      }
+    }
+    _resumeOrSpeak() {
+      if (this._audio) {
+        if (!this._audio.paused) return;               // already narrating
+        if (!this._audio.ended) {                      // paused mid-scene -> resume
+          const p = this._audio.play();
+          if (p && p.catch) p.catch(() => this._speakCurrent());
+          return;
+        }
+      }
+      this._speakCurrent();
+    }
+    _playSceneAudio() {
+      if (!this.options.voice || this.options.voiceAudio === false) return false;
       const sc = this.scenes[this.sceneIdx];
-      if (!sc) return;
+      if (!sc) return false;
+      const base = this.options.audioBase || 'assets/voice/';
+      const src = base + this._voiceKey(this.sceneIdx) + '.mp3';
+      this._stopAudio();
+      let a;
+      try { a = new Audio(src); } catch (e) { return false; }
+      a.preload = 'auto';
+      try { a.playbackRate = clamp(this.speed || 1, 0.5, 2); } catch (e) {}
+      a.addEventListener('error', () => {
+        if (this._audio === a) {
+          this._audio = null;
+          if (this.options.voice) this._speakFallback(sc.narration);
+        }
+      }, { once: true });
+      this._audio = a;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {
+        if (this._audio === a) {
+          this._audio = null;
+          if (this.options.voice) this._speakFallback(sc.narration);
+        }
+      });
+      return true;
+    }
+    _speakFallback(text) {
+      if (!('speechSynthesis' in window) || !text) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(sc.narration);
+      const u = new SpeechSynthesisUtterance(text);
       u.rate = 0.96; u.pitch = 0.92;
       window.speechSynthesis.speak(u);
+    }
+    _speakCurrent() {
+      if (!this.options.voice) return;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (this._playSceneAudio()) return;
+      const sc = this.scenes[this.sceneIdx];
+      if (sc) this._speakFallback(sc.narration);
     }
 
     /* ---------- timeline ---------- */
@@ -1372,7 +1494,8 @@ const TutorAnimation = (() => {
       const dtRaw = (ts - (this.last || ts)) / 1000;
       const dt = clamp(dtRaw, 0, 0.05);
       this.last = ts;
-      const visible = this.root.offsetParent !== null && !document.hidden;
+      const fr = this.frame.getBoundingClientRect();
+      const visible = fr.width > 2 && fr.height > 2 && !document.hidden;
       this.visible = visible;
       if (visible && this.playing) {
         this.time += dt * this.speed;
@@ -1610,7 +1733,10 @@ const TutorAnimation = (() => {
       cancelAnimationFrame(this._loopId);
       cancelAnimationFrame(this.raf);
       document.removeEventListener('keydown', this._onKey);
+      window.removeEventListener('resize', this._onWinResize);
       if (this._ro) this._ro.disconnect();
+      if (this._fitRO) this._fitRO.disconnect();
+      this._stopAudio();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       this.host.innerHTML = '';
     }

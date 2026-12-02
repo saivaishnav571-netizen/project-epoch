@@ -86,6 +86,26 @@
       place(region,region.plants,27,false,[.62,1.04]);
       place(region,['mossy_boulder','mushroom_cluster'],7,false,[.72,1.12]);
     }
+    /* Edge planting along the route: the walk between chapters should never
+       feel like an empty field, so every segment gets a little undergrowth. */
+    const edgePlants=['fern_cluster','wildflower_patch','berry_bush','golden_reeds','mossy_boulder','mushroom_cluster'];
+    for(let i=1;i<TRAIL.length;i++){
+      const a=TRAIL[i-1],b=TRAIL[i];
+      const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;
+      const nx=-dy/len,ny=dx/len,count=Math.max(2,Math.round(len/120));
+      for(let k=0;k<count;k++)for(const side of [-1,1]){
+        if(rng()>.58)continue;
+        const t=(k+.5)/count+(rng()-.5)*.3;
+        const off=(56+rng()*54)*side;
+        const x=a[0]+dx*t+nx*off,y=a[1]+dy*t+ny*off;
+        if(x<52||x>WIDTH-52||y<52||y>HEIGHT-52)continue;
+        if(distanceToTrail(x,y)<44)continue;
+        if(QUESTS.some(q=>dist(x,y,q.x,q.y)<58))continue;
+        if(dist(x,y,SPAWN.x,SPAWN.y)<96||dist(x,y,GATE.x,GATE.y)<96)continue;
+        decor.push({id:nextId++,sprite:edgePlants[Math.floor(rng()*edgePlants.length)],x,y,
+          scale:.6+rng()*.42,solid:false,radius:0,phase:rng()*Math.PI*2,region:'trail'});
+      }
+    }
     const wildlife = [
       {id:'fawn-01',species:'deer',x:185,y:735,wander:48,speed:54,fear:122},
       {id:'hare-01',species:'rabbit',x:520,y:670,wander:34,speed:66,fear:84},

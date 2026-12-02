@@ -371,6 +371,38 @@ const LessonUI = (() => {
     };
     root.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('lesson-open');
+
+    /* Toasts are viewport-fixed; while a sheet is open, park them just under
+       its header so they never cover the chapter title, tabs or close button. */
+    const syncToastOffset = () => {
+      const head = dom.sheet.querySelector('.ls-head');
+      const steps = dom.sheet.querySelector('.ls-steps');
+      const bottom = Math.max(
+        head ? head.getBoundingClientRect().bottom : 0,
+        steps ? steps.getBoundingClientRect().bottom : 0
+      );
+      document.documentElement.style.setProperty('--lesson-head', Math.round(bottom + 8) + 'px');
+    };
+    syncToastOffset();
+    requestAnimationFrame(syncToastOffset);
+    /* the sheet scales/fades in, and its height changes as panes swap, which
+       moves the header; re-measure whenever the sheet or header reflows */
+    const settleTimer = setTimeout(syncToastOffset, 480);
+    let toastRO = null;
+    if (typeof ResizeObserver === 'function') {
+      toastRO = new ResizeObserver(syncToastOffset);
+      toastRO.observe(dom.sheet);
+      const headEl = dom.sheet.querySelector('.ls-head');
+      if (headEl) toastRO.observe(headEl);
+    }
+    window.addEventListener('resize', syncToastOffset);
+    session.cleanups.push(() => {
+      clearTimeout(settleTimer);
+      toastRO?.disconnect();
+      window.removeEventListener('resize', syncToastOffset);
+      document.documentElement.style.removeProperty('--lesson-head');
+    });
 
     renderObjectives();
     api.goto('brief');
@@ -470,6 +502,7 @@ const LessonUI = (() => {
     root.classList.add('hidden');
     root.innerHTML = '';
     document.body.style.overflow = '';
+    document.body.classList.remove('lesson-open');
     if (!silent) { Sound.sfx('close'); window.dispatchEvent(new CustomEvent('lesson-closed', { detail: { id: s.def.id } })); }
   }
 
