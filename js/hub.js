@@ -25,7 +25,7 @@ const Hub = (() => {
   const worldLayout = Frontier.generate(0x45504f43);
   const worldCamera = { x:0, y:0 };
   let lastAmbientChirp = 0;
-  const mini = document.createElement('div'); mini.className='world-minimap hidden'; mini.innerHTML='<div class="world-minimap-title">FIELD ATLAS <span>LIVE POSITION</span></div><canvas width="220" height="140" aria-label="Frontier map showing quest beacons, mentor guides, return gate and player position"></canvas><div class="world-minimap-legend"><i class="quest-dot"></i> QUEST <i class="guide-dot"></i> GUIDE <b>●</b> YOU <i class="gate-dot"></i> GATE</div>'; $('#stage-inner').appendChild(mini);
+  const mini = document.createElement('div'); mini.className='world-minimap hidden'; mini.innerHTML='<div class="world-minimap-title">FIELD ATLAS <span>LIVE POSITION</span></div><canvas width="220" height="140" aria-label="Frontier map showing quest beacons, the return gate and player position"></canvas><div class="world-minimap-legend"><i class="quest-dot"></i> QUEST <b>●</b> YOU <i class="gate-dot"></i> GATE</div>'; $('#stage-inner').appendChild(mini);
   const miniCtx = mini.querySelector('canvas').getContext('2d');
 
   /* short fade used when crossing between the lab and the frontier */
@@ -919,16 +919,23 @@ const Hub = (() => {
     markersEl.innerHTML = '';
     for (const st of STATIONS) {
       const ch = CHAPTER[st.id];
+      const tag = String(ch.num).padStart(2, '0') + ' ' + ch.short;
       const m = mk('div', {
         class: 'marker' + (st.pin.above ? ' above' : ''),
         dataset: { id: st.id },
+        tabindex: '0',
+        role: 'button',
+        'aria-label': tag + ' — Chapter ' + ch.num + ': ' + ch.title + (Save.isDone(st.id) ? ', complete' : ''),
         style: { left: (st.pin.x / W * 100) + '%', top: (st.pin.y / H * 100) + '%' }
       },
         mk('span', { class: 'pin' }),
-        mk('span', { class: 'label', text: String(ch.num).padStart(2, '0') + ' ' + ch.short })
+        mk('span', { class: 'label', text: tag })
       );
       m.style.setProperty('--c', ch.color);
       m.addEventListener('click', () => openStation(st));
+      m.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStation(st); }
+      });
       m.addEventListener('pointerenter', () => Sound.sfx('hover'));
       markerEls[st.id] = m;
       markersEl.appendChild(m);
@@ -944,6 +951,9 @@ const Hub = (() => {
       m.classList.toggle('locked', !unlocked);
       m.classList.toggle('done', Save.isDone(st.id));
       m.classList.toggle('next', next === st.id && unlocked && !Save.isDone(st.id));
+      const ch = CHAPTER[st.id];
+      const status = Save.isDone(st.id) ? 'complete' : !unlocked ? 'locked' : next === st.id ? 'next up' : 'available';
+      m.setAttribute('aria-label', String(ch.num).padStart(2, '0') + ' ' + ch.short + ' — Chapter ' + ch.num + ': ' + ch.title + ', ' + status);
       const pip = m.querySelector('.pip');
       if (next === st.id && unlocked && !Save.isDone(st.id)) {
         if (!pip) m.appendChild(mk('span', { class: 'pip', text: '!' }));
@@ -970,6 +980,10 @@ const Hub = (() => {
   function onKeyDown(e) {
     if (blocked()) return;
     const code = e.code;
+    if (code === 'Escape') {
+      if (scene === 'world') { e.preventDefault(); enterLabWorld(); }
+      return;
+    }
     if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight' || code === 'Space') {
       e.preventDefault();
     }
@@ -1162,6 +1176,9 @@ const Hub = (() => {
      ============================================================ */
   function frame(t, dt) {
     if (cv.offsetParent === null) return;
+    /* Skip work while a full-screen panel is up or the tab is hidden; the
+       scene is not visible, and dt is capped so nothing jumps on return. */
+    if (document.hidden || LessonUI.isOpen || Notebook.isOpen || Trials.isOpen) return;
 
     /* VFX update with game time scale */
     const vfxDt = dt * (VFX?.getTimeScale?.() ?? 1);
@@ -1210,6 +1227,7 @@ const Hub = (() => {
 
   return {
     start, refresh, enterWorld, enterLabWorld, toggleWorld,
+    openStationById(id) { const st = STATIONS.find(s => s.id === id); if (st) openStation(st); },
     get scene(){return scene;},
     get near() { return near; },
     get catNear() { return catNear; },

@@ -9,6 +9,7 @@
   const $boot = $('#boot');
   const $game = $('#game');
   const $btnStart = $('#btnStart');
+  const $btnNext = $('#btnNext');
 
   Save.load();
   Sound.setEnabled(Save.setting('sfx'));
@@ -172,10 +173,31 @@
     $('#hintProg').textContent = done + ' / 7 chapters';
     if (!next) {
       $('#hintText').textContent = 'Internship complete. Revisit any station, or open the Library (L).';
+      if ($btnNext) $btnNext.classList.add('hidden');
       return;
     }
     const ch = CHAPTER[next];
     $('#hintText').textContent = 'Next: CH ' + String(ch.num).padStart(2, '0') + ' ' + ch.short + ' — ' + ch.blurb;
+    if ($btnNext) {
+      $btnNext.classList.remove('hidden');
+      $btnNext.title = 'Open CH ' + String(ch.num).padStart(2, '0') + ' · ' + ch.title + ' (C)';
+      $btnNext.setAttribute('aria-label', 'Open next chapter: ' + ch.title);
+    }
+  }
+
+  /* Jump straight to the next chapter without walking the lab. */
+  function goNext() {
+    const id = Save.nextUp();
+    if (!id) {
+      toast('Internship complete — revisit any station, or open the Library (L).', '', '★');
+      return;
+    }
+    if (Hub.scene === 'world') {
+      Hub.enterLabWorld();
+      setTimeout(() => Hub.openStationById(id), 240);
+    } else {
+      Hub.openStationById(id);
+    }
   }
 
   function tickHint() {
@@ -223,6 +245,7 @@
      OVERLAYS
      ============================================================ */
   $('#btnWorld').addEventListener('click', () => { Sound.sfx('open'); Hub.toggleWorld(); });
+  $btnNext?.addEventListener('click', () => { Sound.sfx('click'); goNext(); });
   window.addEventListener('enter-gradient-lab', () => enterLab());
   $('#btnNotes').addEventListener('click', () => { Sound.sfx('click'); Notebook.open('chapters'); });
   $('#btnLib').addEventListener('click', () => { Sound.sfx('click'); Notebook.open('library'); });
@@ -261,6 +284,7 @@
     else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); Notebook.open('library'); }
     else if (e.key === 't' || e.key === 'T') { e.preventDefault(); Trials.open(); }
     else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); Hub.toggleWorld(); }
+    else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); goNext(); }
   });
 
   /* ============================================================

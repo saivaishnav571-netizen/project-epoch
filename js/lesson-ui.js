@@ -55,7 +55,7 @@ const LessonUI = (() => {
     );
 
     const stepBtns = STEPS.map((s, i) => {
-      const b = mk('button', { class: 'step-btn', dataset: { step: s.id } },
+      const b = mk('button', { class: 'step-btn', dataset: { step: s.id }, role: 'tab', 'aria-selected': 'false' },
         mk('span', { class: 'dot' }),
         mk('span', { class: 'step-icon', text: s.icon }),
         mk('span', { class: 'step-label', text: s.label })
@@ -65,7 +65,10 @@ const LessonUI = (() => {
          every click fire api.goto twice (double toasts and sfx). */
       return b;
     });
-    const steps = mk('div', { class: 'ls-steps' }, ...stepBtns);
+    const steps = mk('div', { class: 'ls-steps', role: 'tablist', 'aria-label': 'Chapter stages' },
+      ...stepBtns,
+      mk('span', { class: 'ls-keyhint', 'aria-hidden': 'true', text: '1–4' })
+    );
 
     const paneBrief = mk('section', { class: 'pane', dataset: { pane: 'brief' }, role: 'tabpanel' });
     const paneConcept = mk('section', { class: 'pane', dataset: { pane: 'concept' }, hidden: true, role: 'tabpanel' });
@@ -266,6 +269,7 @@ const LessonUI = (() => {
       session.dom.stepBtns.forEach(b => {
         const on = b.dataset.step === step;
         b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
         const idx = STEPS.findIndex(s => s.id === b.dataset.step);
         const cur = STEPS.findIndex(s => s.id === step);
         b.classList.toggle('done', idx < cur);
@@ -508,7 +512,13 @@ const LessonUI = (() => {
 
   function onKey(e) {
     if (!session) return;
-    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
+    if (/^[1-4]$/.test(e.key)) {
+      const step = STEPS[+e.key - 1];
+      if (step) { e.preventDefault(); api.goto(step.id); }
+    }
   }
 
   return { open, close, get isOpen() { return !!session; } };
