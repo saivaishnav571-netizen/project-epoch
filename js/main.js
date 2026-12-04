@@ -203,7 +203,7 @@
   function tickHint() {
     if (!Hub.isStarted) return;
     if (Hub.scene === 'world') {
-      $('#hintText').textContent = 'The Frontier — walk the lantern trail, press E or click a beacon, or return through the Gate.';
+      $('#hintText').textContent = 'The Frontier — walk the lantern trail, press E at a beacon or talk to a frontier local, or return through the Gate.';
       $('#hintProg').textContent = Save.doneCount() + ' / 7 beacons';
       return;
     }

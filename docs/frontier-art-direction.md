@@ -24,9 +24,25 @@ The authored lantern trail passes near every quest beacon and the return gate. P
 
 ## Interaction and readability
 - Quest beacons show the existing Save state: available, locked or cleared. They remain attached to the existing lesson IDs and unlock logic.
-- The minimap shows the whole trail, all quest markers, the return gate, the player's position and the camera viewport.
+- The minimap shows the whole trail, all quest markers, frontier folk, the return gate, the player's position and the camera viewport.
 - Locked quests remain interactable only to display the existing locked explanation; they never bypass Save checks.
 - The return gate and first quest route are kept clear. Decorative objects must not create false collision edges.
+
+## Frontier folk
+Three inhabitants keep the route from feeling empty:
+
+- **Pip** — a courier drone by the arrival gate. First meeting explains the lantern trail, the gate and the internship framing.
+- **Mira** — a field botanist in the Origin Village meadow. Her conversation is a plain-language gradient and learning-rate lesson.
+- **Lumen** — an archivist at the Token Archives. Her conversation explains embeddings and attention through the library metaphor.
+
+Each has a 24×24 portrait in the existing portrait palette and a speaker entry in
+`js/dialogue.js`. Conversations are remembered through `Save.hasSeen('npc:<id>')`;
+repeat visits are shorter and close with the next unfinished chapter from
+`Save.nextUp()`. Positions are authored in `js/npcs.js` and tested clear of the
+gate, spawn, quest beacons and solid tree colliders. The world renderer draws
+them in the same y-sorted pass as wildlife and the player, with a name, an unread
+marker, a soft personal light pool and a nearby ring. The minimap distinguishes
+FOLK (teal) from QUEST (amber) and GATE (orange).
 
 ## Technical budgets
 - One atlas texture for all 16 sprite types.

@@ -291,6 +291,7 @@ canvas{display:block}
 }
 .walkhint.fade{opacity:0}
 @media (max-width:720px){.walkhint{font-size:.52rem;bottom:6px}}
+@media (max-width:600px){.walkhint{display:none}}
 
 #hintbar{
   flex:0 0 auto;display:flex;justify-content:space-between;gap:1rem;align-items:center;
@@ -1309,9 +1310,10 @@ button:focus-visible,.btn:focus-visible,.hud-btn:focus-visible,.marker:focus-vis
 .world-minimap-legend{align-items:center;gap:7px;font-size:7px;letter-spacing:.08em}
 .world-minimap-legend i{display:inline-block;width:6px;height:6px;border-radius:50%}
 .world-minimap-legend .quest-dot{background:#ffbd70;box-shadow:0 0 5px #ffbd70}
+.world-minimap-legend .npc-dot{background:#84d7bf;box-shadow:0 0 5px #84d7bf}
 .world-minimap-legend .gate-dot{background:#ffb35c;box-shadow:0 0 5px #ffb35c}
 .world-minimap-legend b{color:#fff;font-size:10px}
-@media(max-width:600px){.world-minimap{width:154px;padding:6px}.world-minimap-title{font-size:6px}.world-minimap-legend{font-size:6px}}
+@media(max-width:600px){.world-minimap{width:96px;right:6px;top:6px;padding:4px;border-radius:6px}.world-minimap-title{font-size:5.5px;margin-bottom:3px}.world-minimap-title span{display:none}.world-minimap-legend{display:none}}
 
 
 /* ============================================================

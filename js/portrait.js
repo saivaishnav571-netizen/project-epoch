@@ -135,6 +135,105 @@ const Portrait = (() => {
       ctx.fillRect(2, 14, 3, 1); ctx.fillRect(2, 17, 3, 1);
       ctx.fillRect(19, 14, 3, 1); ctx.fillRect(19, 17, 3, 1);
     },
+    mira(ctx, t, blink) {
+      bg(ctx, '#1d2a22', 'rgba(255,255,255,.02)');
+      // coat and satchel
+      r(ctx, 2, 19, 20, 5, '#3f6f4f');
+      r(ctx, 2, 19, 20, 1, '#5d8f69');
+      r(ctx, 9, 18, 6, 3, '#335c40');
+      r(ctx, 5, 19, 2, 5, '#8a6c4c');
+      r(ctx, 4, 21, 5, 3, '#a3805a');
+      // neck
+      r(ctx, 10, 16, 4, 3, '#b87a52');
+      // head
+      r(ctx, 7, 6, 10, 10, '#c98d63');
+      r(ctx, 7, 6, 10, 1, '#d99c72');
+      r(ctx, 16, 7, 1, 9, '#b47a52');
+      // hair and bun
+      r(ctx, 6, 4, 12, 5, '#4a3326');
+      r(ctx, 5, 7, 2, 8, '#4a3326');
+      r(ctx, 17, 7, 2, 8, '#4a3326');
+      r(ctx, 6, 4, 12, 1, '#5f4433');
+      r(ctx, 16, 2, 4, 4, '#4a3326');
+      r(ctx, 16, 2, 4, 1, '#5f4433');
+      // leaf pin
+      r(ctx, 18, 9, 2, 1, '#8fd46a');
+      r(ctx, 19, 10, 1, 2, '#6faf50');
+      // freckles
+      ctx.fillStyle = '#a8654a';
+      ctx.fillRect(8, 13, 1, 1); ctx.fillRect(10, 14, 1, 1); ctx.fillRect(15, 13, 1, 1);
+      // eyes
+      if (blink) { r(ctx, 9, 11, 2, 1, '#2a1d12'); r(ctx, 14, 11, 2, 1, '#2a1d12'); }
+      else {
+        r(ctx, 9, 10, 2, 2, '#2a1d12'); r(ctx, 14, 10, 2, 2, '#2a1d12');
+        r(ctx, 9, 10, 1, 1, '#d8ecc0'); r(ctx, 14, 10, 1, 1, '#d8ecc0');
+      }
+      // smile
+      r(ctx, 10, 14, 1, 1, '#8a4a3a'); r(ctx, 11, 15, 2, 1, '#8a4a3a'); r(ctx, 13, 14, 1, 1, '#8a4a3a');
+    },
+    lumen(ctx, t, blink) {
+      bg(ctx, '#1e1a30', 'rgba(255,255,255,.02)');
+      // robe, trim and a closed book
+      r(ctx, 2, 18, 20, 6, '#4a4370');
+      r(ctx, 2, 18, 20, 1, '#655c92');
+      r(ctx, 9, 18, 6, 3, '#3c3760');
+      r(ctx, 10, 18, 1, 6, '#cdc6e8');
+      r(ctx, 3, 20, 6, 4, '#8a6d55');
+      r(ctx, 4, 20, 4, 3, '#e6dfc9');
+      // neck
+      r(ctx, 10, 16, 4, 3, '#d8b08a');
+      // head
+      r(ctx, 7, 6, 10, 10, '#d8b08a');
+      r(ctx, 7, 6, 10, 1, '#e7c3a1');
+      r(ctx, 16, 7, 1, 9, '#c09a78');
+      // hood
+      r(ctx, 5, 4, 14, 4, '#5a5182');
+      r(ctx, 4, 7, 3, 10, '#5a5182');
+      r(ctx, 17, 7, 3, 10, '#5a5182');
+      r(ctx, 5, 4, 14, 1, '#7268a3');
+      r(ctx, 12, 2, 6, 3, '#5a5182');
+      // monocle
+      ctx.fillStyle = '#7fd3e8';
+      ctx.fillRect(13, 9, 5, 1); ctx.fillRect(13, 9, 1, 4); ctx.fillRect(17, 9, 1, 4); ctx.fillRect(13, 12, 5, 1);
+      // eyes
+      if (blink) { r(ctx, 8, 11, 2, 1, '#2a1d12'); r(ctx, 14, 11, 2, 1, '#2a1d12'); }
+      else {
+        r(ctx, 8, 10, 2, 2, '#2a1d12'); r(ctx, 14, 10, 2, 2, '#2a1d12');
+        r(ctx, 8, 10, 1, 1, '#fff'); r(ctx, 14, 10, 1, 1, '#bff0fb');
+      }
+      // mouth
+      r(ctx, 10, 14, 3, 1, '#8a4a3a');
+    },
+    pip(ctx, t, blink) {
+      bg(ctx, '#13232a', 'rgba(255,255,255,.02)');
+      // body and arms
+      r(ctx, 5, 16, 14, 6, '#2f6f74');
+      r(ctx, 5, 16, 14, 1, '#4f9aa0');
+      r(ctx, 7, 20, 10, 2, '#27595d');
+      r(ctx, 3, 17, 2, 5, '#2f6f74'); r(ctx, 19, 17, 2, 5, '#2f6f74');
+      // parcel under one arm
+      r(ctx, 17, 20, 5, 4, '#c9a06a'); r(ctx, 17, 21, 5, 1, '#e0c08a'); r(ctx, 19, 20, 1, 4, '#8a6c4c');
+      // feet
+      r(ctx, 6, 22, 4, 2, '#122a2e'); r(ctx, 14, 22, 4, 2, '#122a2e');
+      // neck
+      r(ctx, 10, 14, 4, 2, '#245a5f');
+      // head
+      r(ctx, 5, 5, 14, 10, '#3c7f84');
+      r(ctx, 5, 5, 14, 1, '#5aa4a9');
+      r(ctx, 5, 6, 1, 8, '#5aa4a9');
+      r(ctx, 18, 6, 1, 8, '#245a5f');
+      // visor and scanline
+      r(ctx, 7, 7, 10, 6, '#0b1018');
+      ctx.fillStyle = '#ffcf83';
+      if ((t * 1.5 | 0) % 2 === 0) { ctx.fillRect(9, 9, 2, 2); ctx.fillRect(13, 9, 2, 2); }
+      else { ctx.fillRect(8, 10, 6, 1); }
+      ctx.fillStyle = 'rgba(255,207,131,.16)';
+      ctx.fillRect(7, 7, 10, 1);
+      // antenna
+      r(ctx, 11, 3, 2, 3, '#245a5f');
+      r(ctx, 10, 1, 4, 2, '#ffcf83');
+      r(ctx, 11, 1, 2, 1, '#ffe8b0');
+    },
     sys(ctx, t) {
       bg(ctx, '#101018', 'rgba(255,255,255,.015)');
       // monitor

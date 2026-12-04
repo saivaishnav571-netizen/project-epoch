@@ -25,7 +25,7 @@ const Hub = (() => {
   const worldLayout = Frontier.generate(0x45504f43);
   const worldCamera = { x:0, y:0 };
   let lastAmbientChirp = 0;
-  const mini = document.createElement('div'); mini.className='world-minimap hidden'; mini.innerHTML='<div class="world-minimap-title">FIELD ATLAS <span>LIVE POSITION</span></div><canvas width="220" height="140" aria-label="Frontier map showing quest beacons, the return gate and player position"></canvas><div class="world-minimap-legend"><i class="quest-dot"></i> QUEST <b>●</b> YOU <i class="gate-dot"></i> GATE</div>'; $('#stage-inner').appendChild(mini);
+  const mini = document.createElement('div'); mini.className='world-minimap hidden'; mini.innerHTML='<div class="world-minimap-title">FIELD ATLAS <span>LIVE POSITION</span></div><canvas width="220" height="140" aria-label="Frontier map showing quest beacons, frontier folk, the return gate and player position"></canvas><div class="world-minimap-legend"><i class="quest-dot"></i> QUEST <i class="npc-dot"></i> FOLK <b>●</b> YOU <i class="gate-dot"></i> GATE</div>'; $('#stage-inner').appendChild(mini);
   const miniCtx = mini.querySelector('canvas').getContext('2d');
 
   /* short fade used when crossing between the lab and the frontier */
@@ -128,6 +128,7 @@ const Hub = (() => {
   const markerEls = {};
   let near = null;
   let catNear = false;
+  let nearNpc = null;
   let lastPetAt = 0;
   let blocked = () => false;
   let started = false;
@@ -975,6 +976,19 @@ const Hub = (() => {
   }
 
   /* ============================================================
+     FRONTIER FOLK
+     ============================================================ */
+  function talkTo(npc) {
+    if (!npc || Dialogue.active) return;
+    held.clear();
+    Sound.sfx('talk');
+    nearNpc = null;
+    Dialogue.play(NPCs.lines(npc.id), () => {
+      if (scene === 'world') Sound.sfx('click');
+    });
+  }
+
+  /* ============================================================
      INPUT
      ============================================================ */
   function onKeyDown(e) {
@@ -991,7 +1005,11 @@ const Hub = (() => {
       e.preventDefault();
       if (scene === 'lab' && dist(P.x,P.y,578,300)<42) { enterWorld(); return; }
       if (scene === 'world' && dist(P.x,P.y,Frontier.GATE.x,Frontier.GATE.y-12)<50) { enterLabWorld(); return; }
-      if (scene === 'world') { const node=worldNodes.reduce((best,n)=>dist(P.x,P.y,n.x,n.y)<(best?best.d:42)?{node:n,d:dist(P.x,P.y,n.x,n.y)}:best,null); if(node){const st=STATIONS.find(x=>x.id===node.node.id);openStation(st);} return; }
+      if (scene === 'world') {
+        const talk = NPCs.nearest(P.x, P.y, 42);
+        if (talk) { talkTo(talk); return; }
+        const node=worldNodes.reduce((best,n)=>dist(P.x,P.y,n.x,n.y)<(best?best.d:42)?{node:n,d:dist(P.x,P.y,n.x,n.y)}:best,null); if(node){const st=STATIONS.find(x=>x.id===node.node.id);openStation(st);} return;
+      }
       if (catNear) { petPixel(); return; }
       if (near) { openStation(near); }
       return;
@@ -1008,6 +1026,8 @@ const Hub = (() => {
     const p = canvasPoint(cv, e, W, H);
     const wx = p.x + worldCamera.x, wy = p.y + worldCamera.y;
     if (dist(wx, wy, Frontier.GATE.x, Frontier.GATE.y - 12) < 46) { enterLabWorld(); return; }
+    const talk = NPCs.nearest(wx, wy, 42);
+    if (talk) { talkTo(talk); return; }
     let best = null, bd = 40;
     for (const n of worldNodes) {
       const d = dist(wx, wy, n.x, n.y);
@@ -1025,7 +1045,8 @@ const Hub = (() => {
     const wx = p.x + worldCamera.x, wy = p.y + worldCamera.y;
     const onGate = dist(wx, wy, Frontier.GATE.x, Frontier.GATE.y - 12) < 46;
     const onNode = worldNodes.some(n => dist(wx, wy, n.x, n.y) < 40);
-    cv.style.cursor = (onGate || onNode) ? 'pointer' : 'default';
+    const onNpc = !!NPCs.nearest(wx, wy, 42);
+    cv.style.cursor = (onGate || onNode || onNpc) ? 'pointer' : 'default';
   }
 
   function movePlayer(dt) {
@@ -1103,8 +1124,8 @@ const Hub = (() => {
     /* the canvas renderer draws the frontier beacons itself; the lab's HTML
        station labels would float in the wrong place, so hide them here. */
     markersEl.style.display='none';mini.classList.remove('hidden');snapWorldCamera();
-    walkhintEl.textContent='THE FRONTIER · WASD / ARROWS TO EXPLORE · E AT A QUEST BEACON · FIND THE GATE TO RETURN';
-    walkhintEl.classList.remove('fade');Sound.sfx('open');Sound.setMusicState('frontier');
+    walkhintEl.textContent='THE FRONTIER · WASD / ARROWS TO EXPLORE · E AT BEACONS OR FOLK · FIND THE GATE TO RETURN';
+    walkhintEl.classList.remove('fade');Sound.sfx('gate');Sound.setMusicState('frontier');
     lastAmbientChirp=performance.now();toast('The frontier is alive. Follow the lantern trail.','ok','✦');
     });
   }
@@ -1112,7 +1133,7 @@ const Hub = (() => {
     sceneFade(() => {
     scene='lab';P.x=320;P.y=242;markersEl.style.display='';mini.classList.add('hidden');
     walkhintEl.textContent='WASD / ARROWS to walk · E to use a station or pet Pixel · Exit through the glowing gate on the right';
-    walkhintEl.classList.remove('fade');Sound.sfx('open');Sound.setMusicState('hub');
+    walkhintEl.classList.remove('fade');Sound.sfx('gate');Sound.setMusicState('hub');
     });
   }
   function toggleWorld(){if(scene==='lab')enterWorld();else enterLabWorld();}
@@ -1186,6 +1207,7 @@ const Hub = (() => {
 
     movePlayer(dt);
     if(scene==='lab') updateNear(); else { near=null; catNear=false; }
+    nearNpc = scene==='world' ? NPCs.nearest(P.x,P.y,42) : null;
     if(scene==='lab') updateCat(dt,t);
     else {
       updateWorldCamera(dt);Frontier.updateWildlife(worldLayout,P,Math.min(dt,.05));
@@ -1200,8 +1222,9 @@ const Hub = (() => {
     else {
       drawMinimap();
       const nearNode=worldNodes.find(n=>dist(P.x,P.y,n.x,n.y)<54);
-      if(nearNode){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · '+CHAPTER[nearNode.id].title.toUpperCase(),320,326);}
-      if(dist(P.x,P.y,Frontier.GATE.x,Frontier.GATE.y-12)<58){ctx.fillStyle='#ffdb9b';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · RETURN TO GRADIENT LAB',320,326);}
+      if(nearNpc&&!nearNode){ctx.fillStyle='#ffd9a0';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · TALK TO '+nearNpc.name,320,326);}
+      else if(nearNode){ctx.fillStyle='#f2e9d8';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · '+CHAPTER[nearNode.id].title.toUpperCase(),320,326);}
+      if(dist(P.x,P.y,Frontier.GATE.x,Frontier.GATE.y-12)<58&&!nearNpc){ctx.fillStyle='#ffdb9b';ctx.font='8px "Space Mono"';ctx.textAlign='center';ctx.fillText('PRESS E · RETURN TO GRADIENT LAB',320,326);}
     }
 
     /* draw VFX on top */

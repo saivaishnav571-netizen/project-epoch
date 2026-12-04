@@ -14,6 +14,9 @@ const Dialogue = (() => {
     vela: { name: 'DR. VELA', color: 'var(--amber)' },
     you: { name: 'YOU', color: 'var(--teal)' },
     pixel: { name: 'PIXEL', color: 'var(--lime)' },
+    pip: { name: 'PIP', color: 'var(--teal)' },
+    mira: { name: 'MIRA', color: 'var(--lime)' },
+    lumen: { name: 'LUMEN', color: 'var(--violet)' },
     sys: { name: 'GRADIENT LAB', color: 'var(--violet)' }
   };
 

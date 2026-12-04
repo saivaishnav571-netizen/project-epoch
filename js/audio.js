@@ -11,6 +11,69 @@ const Sound = (() => {
   let musicState = 'hub'; // 'hub' | 'lesson' | 'tense' | 'celebrate'
   let currentChords = null;
 
+  /* Generated one-shots live in assets/sfx (see tools/generate-sfx.py).
+     They are decoded once and preferred over the synth voices; if a file is
+     missing or cannot be decoded the synth below still plays, so sound never
+     breaks on an old checkout. */
+  const SAMPLE_FILES = {
+    click: 'assets/sfx/ui-click.wav',
+    hover: 'assets/sfx/ui-hover.wav',
+    open: 'assets/sfx/ui-open.wav',
+    close: 'assets/sfx/ui-close.wav',
+    ok: 'assets/sfx/success.wav',
+    err: 'assets/sfx/error.wav',
+    fail: 'assets/sfx/error.wav',
+    locked: 'assets/sfx/locked.wav',
+    level: 'assets/sfx/level-up.wav',
+    levelUp: 'assets/sfx/level-up.wav',
+    badge: 'assets/sfx/badge.wav',
+    objective: 'assets/sfx/objective.wav',
+    chapterComplete: 'assets/sfx/chapter-complete.wav',
+    research: 'assets/sfx/research.wav',
+    step: 'assets/sfx/step-grass.wav',
+    type: 'assets/sfx/type.wav',
+    whoosh: 'assets/sfx/whoosh.wav',
+    gate: 'assets/sfx/gate.wav',
+    talk: 'assets/sfx/talk.wav'
+  };
+  const sampleBuffers = Object.create(null);
+  const sampleGain = { hover: 0.75, type: 0.85, step: 1, click: 0.9 };
+  let samplesLoading = false;
+
+  function loadSamples() {
+    if (samplesLoading || !ctx || typeof fetch !== 'function') return;
+    samplesLoading = true;
+    /* several names share one file (level/levelUp, err/fail); fetch once and
+       hand the decoded buffer to every alias. */
+    for (const url of new Set(Object.values(SAMPLE_FILES))) {
+      const names = Object.keys(SAMPLE_FILES).filter(n => SAMPLE_FILES[n] === url);
+      if (names.every(n => sampleBuffers[n])) continue;
+      fetch(url)
+        .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('sfx ' + r.status))))
+        .then(buf => ctx.decodeAudioData(buf))
+        .then(decoded => { for (const name of names) sampleBuffers[name] = decoded; })
+        .catch(() => { /* synth fallback stays available */ });
+    }
+  }
+
+  function playSample(name) {
+    const buf = sampleBuffers[name];
+    if (!buf) return false;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    /* tiny pitch scatter keeps repeated clicks and footsteps from turning
+       into a machine-gun; long musical cues stay at their authored pitch */
+    if (name === 'click' || name === 'type' || name === 'step') {
+      src.playbackRate.value = 0.94 + Math.random() * 0.12;
+    }
+    const g = ctx.createGain();
+    g.gain.value = sampleGain[name] ?? 1;
+    src.connect(g);
+    g.connect(sfxBus);
+    src.start();
+    return true;
+  }
+
   function init() {
     if (ctx) return ctx;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -48,6 +111,8 @@ const Sound = (() => {
     init();
     if (ctx && ctx.state === 'suspended') ctx.resume();
     setMusicState('hub');
+    /* let boot settle before pulling ~1 MB of one-shots */
+    setTimeout(loadSamples, 320);
   }
 
   function now() { return ctx ? ctx.currentTime : 0; }
@@ -163,6 +228,16 @@ const Sound = (() => {
     tick: () => { tone({ freq: 2200, type: 'square', dur: 0.02, gain: 0.02 }); },
 
     /* Character / world */
+    talk: () => {
+      const t = now();
+      tone({ freq: 440, type: 'triangle', dur: 0.16, gain: 0.05, when: t });
+      tone({ freq: 587, type: 'triangle', dur: 0.2, gain: 0.045, when: t + 0.1 });
+    },
+    gate: () => {
+      const t = now();
+      tone({ freq: 220, type: 'sine', dur: 0.7, gain: 0.055, slide: 300, when: t });
+      noise(0.5, 0.02, 1600);
+    },
     meow: () => {
       const t = now();
       tone({ freq: 620, type: 'sawtooth', dur: 0.32, gain: 0.05, slide: 240, when: t, filter: 1400 });
@@ -196,7 +271,8 @@ const Sound = (() => {
 
   function sfx(name) {
     if (!on || !ctx) return;
-    (SFX[name] || SFX.click)();
+    if (playSample(name)) return;
+    (SFX[name] || (name === 'level' ? SFX.levelUp : SFX.click))();
   }
 
   /* ======================== MUSIC STATES ======================== */
@@ -332,6 +408,7 @@ const Sound = (() => {
   return {
     boot,
     sfx,
+    preloadSamples: loadSamples,
     setMusicState,
     get on() { return on; },
     get musicOn() { return musicOn; },
