@@ -30,14 +30,25 @@ const Sound = (() => {
     objective: 'assets/sfx/objective.wav',
     chapterComplete: 'assets/sfx/chapter-complete.wav',
     research: 'assets/sfx/research.wav',
-    step: 'assets/sfx/step-grass.wav',
+    step1: 'assets/sfx/step-grass-1.wav',
+    step2: 'assets/sfx/step-grass-2.wav',
+    step3: 'assets/sfx/step-grass-3.wav',
+    stepLab: 'assets/sfx/step-lab.wav',
     type: 'assets/sfx/type.wav',
     whoosh: 'assets/sfx/whoosh.wav',
     gate: 'assets/sfx/gate.wav',
     talk: 'assets/sfx/talk.wav'
   };
   const sampleBuffers = Object.create(null);
-  const sampleGain = { hover: 0.75, type: 0.85, step: 1, click: 0.9 };
+  const sampleGain = {
+    hover: 0.75, type: 0.85, click: 0.9,
+    /* footsteps sit well under unity: the old synth step peaked near -26 dBFS
+       at the bus, and a repeated sample at full gain stomps over the music */
+    step1: 0.42, step2: 0.42, step3: 0.42,
+    stepLab: 0.5
+  };
+  const STEP_VARIANTS = ['step1', 'step2', 'step3'];
+  let stepVariant = 0;
   let samplesLoading = false;
 
   function loadSamples() {
@@ -57,17 +68,24 @@ const Sound = (() => {
   }
 
   function playSample(name) {
-    const buf = sampleBuffers[name];
+    /* footsteps rotate through three takes so a long walk never repeats one
+       tick; the files already differ, so only a whisper of jitter is needed */
+    let key = name;
+    if (name === 'step') {
+      stepVariant = (stepVariant + 1) % STEP_VARIANTS.length;
+      key = STEP_VARIANTS[stepVariant];
+    }
+    const buf = sampleBuffers[key];
     if (!buf) return false;
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    /* tiny pitch scatter keeps repeated clicks and footsteps from turning
-       into a machine-gun; long musical cues stay at their authored pitch */
-    if (name === 'click' || name === 'type' || name === 'step') {
+    /* tiny pitch scatter keeps repeated clicks and typing from turning into a
+       machine-gun; musical cues stay at their authored pitch */
+    if (key === 'click' || key === 'type') {
       src.playbackRate.value = 0.94 + Math.random() * 0.12;
     }
     const g = ctx.createGain();
-    g.gain.value = sampleGain[name] ?? 1;
+    g.gain.value = sampleGain[key] ?? 1;
     src.connect(g);
     g.connect(sfxBus);
     src.start();

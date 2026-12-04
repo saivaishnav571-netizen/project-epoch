@@ -1083,7 +1083,7 @@ const Hub = (() => {
     P.stepT += dt;
     if (P.stepT > .27) {
       P.stepT = 0;
-      Sound.sfx('step');
+      Sound.sfx(scene === 'world' ? 'step' : 'stepLab');
       spawnFootprint(P.x + (P.dir > 0 ? -6 : 6), P.y + 2, P.dir);
       spawnPuff(P.x + (P.dir > 0 ? -5 : 5), P.y + 1, P.dir);
       /* squash on step */

@@ -257,11 +257,32 @@ def research() -> np.ndarray:
     return fade(reverb(out, 0.28, 0.22), 0.004, 0.09)
 
 
-def step_grass() -> np.ndarray:
-    t = timeline(0.13)
-    body = lowpass(noise(0.13, 110), 900) * np.exp(-t / 0.035)
-    crunch = bandpass(noise(0.13, 111), 1600, 5200) * np.exp(-t / 0.018) * 0.22
-    return fade(body * 0.7 + crunch, 0.001, 0.04)
+def step_grass(seed: int = 200, cutoff: float = 2000.0,
+               decay: float = 0.038, grass_amt: float = 0.22) -> np.ndarray:
+    """A short, soft footstep on grass: filtered noise, no tonal thump.
+
+    A pure sine under a step reads as a drum; a long tail overlaps the next
+    step and turns into a hiss. This is one 0.12 s noise gesture: a rounded
+    contact that rolls off around 1.5-2.6 kHz plus a whisper of grass detail.
+    """
+    dur = 0.12
+    t = timeline(dur)
+    contact = lowpass(noise(dur, seed), cutoff, order=2)
+    contact *= (1.0 - np.exp(-t / 0.003)) * np.exp(-t / decay)
+    grass = bandpass(noise(dur, seed + 1), 1800, 5200, order=2)
+    grass *= (1.0 - np.exp(-t / 0.006)) * np.exp(-t / 0.02)
+    return fade(contact + grass * grass_amt, 0.003, 0.03)
+
+
+def step_lab(seed: int = 300) -> np.ndarray:
+    """A quiet shoe tap on a hard lab floor: short mid knock, no grass."""
+    dur = 0.09
+    t = timeline(dur)
+    body = bandpass(noise(dur, seed), 180, 1400, order=2)
+    body *= (1.0 - np.exp(-t / 0.002)) * np.exp(-t / 0.022)
+    tick = highpass(noise(dur, seed + 1), 2500, order=2)
+    tick *= (1.0 - np.exp(-t / 0.002)) * np.exp(-t / 0.006)
+    return fade(reverb(body + tick * 0.12, 0.08, 0.07, seed=seed + 2), 0.002, 0.03)
 
 
 def type_tick() -> np.ndarray:
@@ -319,7 +340,10 @@ def main() -> None:
         "objective": (objective(), -9.0),
         "chapter-complete": (chapter_complete(), -7.0),
         "research": (research(), -10.0),
-        "step-grass": (step_grass(), -13.0),
+        "step-grass-1": (step_grass(200, 2000.0, 0.038, 0.22), -19.0),
+    "step-grass-2": (step_grass(210, 1500.0, 0.048, 0.16), -19.0),
+    "step-grass-3": (step_grass(220, 2600.0, 0.030, 0.30), -19.0),
+    "step-lab": (step_lab(), -20.0),
         "type": (type_tick(), -18.0),
         "whoosh": (whoosh(), -10.0),
         "gate": (gate_open(), -8.0),

@@ -36,14 +36,20 @@ produces the same palette.
 | `objective.wav` | `objective` | objective revealed | two-note E5/B5 call |
 | `chapter-complete.wav` | `chapterComplete` | chapter cleared | six-note bell cadence over a low pad |
 | `research.wav` | `research` | notebook research | three quick glass pings |
-| `step-grass.wav` | `step` | walking the frontier | low-passed noise body and grass crunch |
+| `step-grass-1.wav` | `step` | walking the frontier | short 0.12 s noise step, rounded contact around 2 kHz, no tonal thump |
+| `step-grass-2.wav` | `step` | walking the frontier | darker contact around 1.5 kHz with a softer grass tail |
+| `step-grass-3.wav` | `step` | walking the frontier | brighter contact around 2.6 kHz with more grass detail |
+| `step-lab.wav` | `stepLab` | walking the lab | short dry shoe tap, 180–1400 Hz knock with a faint tick |
 | `type.wav` | `type` | dialogue typewriter | 4.2 kHz noise tick with a tiny ping |
 | `whoosh.wav` | `whoosh` | scene transitions | 380 Hz → 2.4 kHz noise sweep |
 | `gate.wav` | `gate` | the Frontier Gate | rising air, bell and low sweep |
 | `talk.wav` | `talk` | starting a frontier conversation | two soft triangle notes |
 
-Repeated `click`, `type` and `step` playback adds ±6 % pitch scatter so long
-sequences do not turn into a machine-gun. Musical cues keep their authored pitch.
+Frontier footsteps rotate through the three grass takes at 0.42 gain; the lab
+uses a separate dry floor tap at 0.5 gain. Both land near -26 dBFS at the bus,
+matching the old synth step rather than stomping over the music. Repeated
+`click` and `type` playback adds ±6 % pitch scatter. Musical cues keep their
+authored pitch.
 
 ## Measured levels
 
@@ -64,7 +70,10 @@ the energy-weighted spectral centre.
 | `objective.wav` | 0.55s | -9.0 | -19.8 | 978 Hz |
 | `chapter-complete.wav` | 1.90s | -7.0 | -19.1 | 1448 Hz |
 | `research.wav` | 0.62s | -10.0 | -21.8 | 1298 Hz |
-| `step-grass.wav` | 0.13s | -13.0 | -29.1 | 2102 Hz |
+| `step-grass-1.wav` | 0.12s | -19.0 | -34.2 | 2719 Hz |
+| `step-grass-2.wav` | 0.12s | -19.0 | -34.2 | 2155 Hz |
+| `step-grass-3.wav` | 0.12s | -19.0 | -35.2 | 3144 Hz |
+| `step-lab.wav` | 0.09s | -20.0 | -32.5 | 2110 Hz |
 | `type.wav` | 0.05s | -18.0 | -37.7 | 12327 Hz |
 | `whoosh.wav` | 0.42s | -10.0 | -23.3 | 1361 Hz |
 | `gate.wav` | 1.15s | -8.0 | -20.7 | 1496 Hz |
@@ -72,7 +81,7 @@ the energy-weighted spectral centre.
 | `locked.wav` | 0.30s | -10.0 | -23.3 | 571 Hz |
 
 No file clips: the loudest peak is -7 dBFS. The palette stays inside roughly
--18 dBFS to -7 dBFS peak so UI sounds sit under the generative music.
+-20 dBFS to -7 dBFS peak so UI sounds sit under the generative music.
 
 These are measurements, not a claim that every cue was auditioned on every
 speaker. The in-game mix can still be tuned through `js/audio.js`.
