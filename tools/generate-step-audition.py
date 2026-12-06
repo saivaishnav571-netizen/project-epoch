@@ -4,7 +4,7 @@
 The shipped steps in assets/sfx/ are the baseline. This script writes extra
 candidates into qa/steps/ (git-ignored) so the walk can be compared by ear
 without committing a palette nobody chose yet. All output is 48 kHz, 16-bit
-mono PCM at -19 dBFS peak, matching the shipped grass steps.
+mono PCM at -19 dBFS peak, matching the shipped earth steps.
 
 Run from the repository root:
 
@@ -82,15 +82,6 @@ def soft_earth(seed: int = 600) -> np.ndarray:
     return gen.fade(body + muff + air, 0.004, 0.05)
 
 
-def lab_soft(seed: int = 700) -> np.ndarray:
-    """A softer lab sole: low rubber body, no bright tick."""
-    dur = 0.10
-    t = gen.timeline(dur)
-    body = gen.bandpass(gen.noise(dur, seed), 120, 620, order=2) * env(len(t), 0.002, 0.03)
-    sole = gen.bandpass(gen.noise(dur, seed + 1), 500, 1800, order=2) * env(len(t), 0.002, 0.014) * 0.2
-    return gen.fade(gen.reverb(body + sole, 0.06, 0.06, seed=seed + 2), 0.002, 0.03)
-
-
 def lab_heel(seed: int = 800) -> np.ndarray:
     """A harder lab heel: a short knock with a small bright edge."""
     dur = 0.09
@@ -114,15 +105,14 @@ def write(name: str, x: np.ndarray, peak_db: float = -19.0) -> None:
 
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
-    # Take 1 of grass-soft is the shipped baseline, with the same parameters
-    # as assets/sfx/step-grass-1/2/3 so the A/B compares like with like.
-    grass = [
-        gen.step_grass(200, 2000.0, 0.038, 0.22),
-        gen.step_grass(210, 1500.0, 0.048, 0.16),
-        gen.step_grass(220, 2600.0, 0.030, 0.30),
+    # The baseline is exactly what ships, so the A/B compares like with like.
+    shipped = [
+        gen.step_earth(600, 900.0, 0.058, 0.05),
+        gen.step_earth(610, 780.0, 0.066, 0.03),
+        gen.step_earth(620, 1050.0, 0.050, 0.08),
     ]
-    for take, data in enumerate(grass, start=1):
-        write(f"grass-soft-{take}", data)
+    for take, data in enumerate(shipped, start=1):
+        write(f"shipped-{take}", data)
 
     styles = {
         "trail-boot": trail_boot,
@@ -133,7 +123,6 @@ def main() -> None:
         for take, seed in enumerate((400, 410, 420), start=1):
             write(f"{name}-{take}", fn(seed + take * 10))
     write("lab-current", gen.step_lab())
-    write("lab-soft", lab_soft())
     write("lab-heel", lab_heel())
 
 

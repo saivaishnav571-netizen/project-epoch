@@ -119,9 +119,10 @@ test('generated sound effects exist and the synth remains the fallback', () => {
   assert.match(audio, /STEP_VARIANTS = \['step1', 'step2', 'step3'\]/, 'footsteps rotate through three takes');
   assert.match(audio, /name === 'step'/, 'the step name resolves to a rotating take');
   assert.match(audio, /stepLab: 'assets\/sfx\/step-lab\.wav'/, 'the lab has its own floor step');
-  assert.match(audio, /step1: 0\.42, step2: 0\.42, step3: 0\.42/, 'grass steps are mixed under unity');
+  assert.match(audio, /step1: 'assets\/sfx\/step-earth-1\.wav'/, 'the frontier uses the chosen earth steps');
+  assert.match(audio, /step1: 0\.42, step2: 0\.42, step3: 0\.42/, 'frontier steps are mixed under unity');
   assert.match(audio, /stepLab: 0\.5/, 'the lab tap is mixed under unity');
-  assert.match(hub, /scene === 'world' \? 'step' : 'stepLab'/, 'walking picks grass in the frontier and a tap in the lab');
+  assert.match(hub, /scene === 'world' \? 'step' : 'stepLab'/, 'walking picks earth in the frontier and a sole in the lab');
   assert.match(audio, /function playSample/);
   assert.match(audio, /preloadSamples/);
   assert.match(audio, /name === 'level' \? SFX\.levelUp : SFX\.click/);

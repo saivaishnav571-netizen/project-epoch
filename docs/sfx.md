@@ -36,17 +36,17 @@ produces the same palette.
 | `objective.wav` | `objective` | objective revealed | two-note E5/B5 call |
 | `chapter-complete.wav` | `chapterComplete` | chapter cleared | six-note bell cadence over a low pad |
 | `research.wav` | `research` | notebook research | three quick glass pings |
-| `step-grass-1.wav` | `step` | walking the frontier | short 0.12 s noise step, rounded contact around 2 kHz, no tonal thump |
-| `step-grass-2.wav` | `step` | walking the frontier | darker contact around 1.5 kHz with a softer grass tail |
-| `step-grass-3.wav` | `step` | walking the frontier | brighter contact around 2.6 kHz with more grass detail |
-| `step-lab.wav` | `stepLab` | walking the lab | short dry shoe tap, 180–1400 Hz knock with a faint tick |
+| `step-earth-1.wav` | `step` | walking the frontier | 0.17 s muffled earth: low-passed body around 900 Hz, soft settle |
+| `step-earth-2.wav` | `step` | walking the frontier | darker body around 780 Hz with a longer settle and less air |
+| `step-earth-3.wav` | `step` | walking the frontier | slightly brighter body around 1 kHz with a little more air |
+| `step-lab.wav` | `stepLab` | walking the lab | soft rubber sole: 120–620 Hz body, no bright tick |
 | `type.wav` | `type` | dialogue typewriter | 4.2 kHz noise tick with a tiny ping |
 | `whoosh.wav` | `whoosh` | scene transitions | 380 Hz → 2.4 kHz noise sweep |
 | `gate.wav` | `gate` | the Frontier Gate | rising air, bell and low sweep |
 | `talk.wav` | `talk` | starting a frontier conversation | two soft triangle notes |
 
-Frontier footsteps rotate through the three grass takes at 0.42 gain; the lab
-uses a separate dry floor tap at 0.5 gain. Both land near -26 dBFS at the bus,
+Frontier footsteps rotate through the three earth takes at 0.42 gain; the lab
+uses a softer rubber sole at 0.5 gain. Both land near -26 dBFS at the bus,
 matching the old synth step rather than stomping over the music. Repeated
 `click` and `type` playback adds ±6 % pitch scatter. Musical cues keep their
 authored pitch.
@@ -88,11 +88,11 @@ both resume on `visibilitychange`.
 `tools/generate-step-audition.py` writes extra candidates to the git-ignored
 `qa/steps/` at the same −19 dBFS peak as the shipped steps:
 
-- `grass-soft` — the shipped baseline, with the same three takes.
+- `shipped` — the shipped soft-earth baseline, with the same three takes.
 - `trail-boot` — more low body and a gritty scuff.
 - `dry-leaves` — granular high crackle.
-- `soft-earth` — muffled, almost no top end.
-- `lab-soft` and `lab-heel` — alternatives to the lab tap.
+- `soft-earth` — a second pass at the muffled earth character.
+- `lab-current` and `lab-heel` — the shipped soft sole against a harder heel.
 
 Run it, then open `qa/audition.html` on the local server and press Space. The
 page loops the selected style at the game's 0.38 s cadence with the same
@@ -118,10 +118,10 @@ the energy-weighted spectral centre.
 | `objective.wav` | 0.55s | -9.0 | -19.8 | 978 Hz |
 | `chapter-complete.wav` | 1.90s | -7.0 | -19.1 | 1448 Hz |
 | `research.wav` | 0.62s | -10.0 | -21.8 | 1298 Hz |
-| `step-grass-1.wav` | 0.12s | -19.0 | -34.2 | 2719 Hz |
-| `step-grass-2.wav` | 0.12s | -19.0 | -34.2 | 2155 Hz |
-| `step-grass-3.wav` | 0.12s | -19.0 | -35.2 | 3144 Hz |
-| `step-lab.wav` | 0.09s | -20.0 | -32.5 | 2110 Hz |
+| `step-earth-1.wav` | 0.17s | -19.0 | -33.1 | 537 Hz |
+| `step-earth-2.wav` | 0.17s | -19.0 | -33.2 | 571 Hz |
+| `step-earth-3.wav` | 0.17s | -19.0 | -33.1 | 606 Hz |
+| `step-lab.wav` | 0.10s | -20.0 | -30.1 | 530 Hz |
 | `type.wav` | 0.05s | -18.0 | -37.7 | 12327 Hz |
 | `whoosh.wav` | 0.42s | -10.0 | -23.3 | 1361 Hz |
 | `gate.wav` | 1.15s | -8.0 | -20.7 | 1496 Hz |

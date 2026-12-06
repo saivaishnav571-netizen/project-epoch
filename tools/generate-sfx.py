@@ -34,6 +34,11 @@ def rng(seed: int) -> np.random.Generator:
     return np.random.default_rng(seed)
 
 
+def env(t: np.ndarray, attack: float, decay: float) -> np.ndarray:
+    """Soft attack into an exponential settle, for short contact gestures."""
+    return (1.0 - np.exp(-t / max(1e-4, attack))) * np.exp(-t / max(1e-4, decay))
+
+
 def fade(x: np.ndarray, attack: float = 0.002, release: float = 0.015) -> np.ndarray:
     """Short click-free in/out ramps (seconds)."""
     n = len(x)
@@ -257,32 +262,30 @@ def research() -> np.ndarray:
     return fade(reverb(out, 0.28, 0.22), 0.004, 0.09)
 
 
-def step_grass(seed: int = 200, cutoff: float = 2000.0,
-               decay: float = 0.038, grass_amt: float = 0.22) -> np.ndarray:
-    """A short, soft footstep on grass: filtered noise, no tonal thump.
+def step_earth(seed: int = 600, cutoff: float = 900.0,
+               decay: float = 0.058, air_amt: float = 0.05) -> np.ndarray:
+    """A soft footstep on earth: muffled body, almost no top end.
 
-    A pure sine under a step reads as a drum; a long tail overlaps the next
-    step and turns into a hiss. This is one 0.12 s noise gesture: a rounded
-    contact that rolls off around 1.5-2.6 kHz plus a whisper of grass detail.
+    A pure sine under a step reads as a drum; a long bright tail overlaps the
+    next step and turns into a hiss. This is one 0.17 s noise gesture: a
+    low-passed body with a gentle settle, a little mid weight, and only a
+    whisper of air above 1.2 kHz.
     """
-    dur = 0.12
+    dur = 0.17
     t = timeline(dur)
-    contact = lowpass(noise(dur, seed), cutoff, order=2)
-    contact *= (1.0 - np.exp(-t / 0.003)) * np.exp(-t / decay)
-    grass = bandpass(noise(dur, seed + 1), 1800, 5200, order=2)
-    grass *= (1.0 - np.exp(-t / 0.006)) * np.exp(-t / 0.02)
-    return fade(contact + grass * grass_amt, 0.003, 0.03)
+    body = lowpass(noise(dur, seed), cutoff, order=3) * env(t, 0.006, decay)
+    muff = bandpass(noise(dur, seed + 1), 220, 950, order=2) * env(t, 0.005, 0.04) * 0.5
+    air = bandpass(noise(dur, seed + 2), 1200, 3200, order=2) * env(t, 0.006, 0.02) * air_amt
+    return fade(body + muff + air, 0.004, 0.05)
 
 
-def step_lab(seed: int = 300) -> np.ndarray:
-    """A quiet shoe tap on a hard lab floor: short mid knock, no grass."""
-    dur = 0.09
+def step_lab(seed: int = 700) -> np.ndarray:
+    """A soft rubber sole on a hard lab floor: low body, no bright tick."""
+    dur = 0.10
     t = timeline(dur)
-    body = bandpass(noise(dur, seed), 180, 1400, order=2)
-    body *= (1.0 - np.exp(-t / 0.002)) * np.exp(-t / 0.022)
-    tick = highpass(noise(dur, seed + 1), 2500, order=2)
-    tick *= (1.0 - np.exp(-t / 0.002)) * np.exp(-t / 0.006)
-    return fade(reverb(body + tick * 0.12, 0.08, 0.07, seed=seed + 2), 0.002, 0.03)
+    body = bandpass(noise(dur, seed), 120, 620, order=2) * env(t, 0.002, 0.03)
+    sole = bandpass(noise(dur, seed + 1), 500, 1800, order=2) * env(t, 0.002, 0.014) * 0.2
+    return fade(reverb(body + sole, 0.06, 0.06, seed=seed + 2), 0.002, 0.03)
 
 
 def type_tick() -> np.ndarray:
@@ -340,10 +343,10 @@ def main() -> None:
         "objective": (objective(), -9.0),
         "chapter-complete": (chapter_complete(), -7.0),
         "research": (research(), -10.0),
-        "step-grass-1": (step_grass(200, 2000.0, 0.038, 0.22), -19.0),
-    "step-grass-2": (step_grass(210, 1500.0, 0.048, 0.16), -19.0),
-    "step-grass-3": (step_grass(220, 2600.0, 0.030, 0.30), -19.0),
-    "step-lab": (step_lab(), -20.0),
+        "step-earth-1": (step_earth(600, 900.0, 0.058, 0.05), -19.0),
+        "step-earth-2": (step_earth(610, 780.0, 0.066, 0.03), -19.0),
+        "step-earth-3": (step_earth(620, 1050.0, 0.050, 0.08), -19.0),
+        "step-lab": (step_lab(), -20.0),
         "type": (type_tick(), -18.0),
         "whoosh": (whoosh(), -10.0),
         "gate": (gate_open(), -8.0),
