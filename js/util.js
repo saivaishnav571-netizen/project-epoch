@@ -112,7 +112,9 @@ function rafLoop(fn) {
     if (!alive) return;
     const dt = Math.min((t - last) / 1000, 0.05);
     last = t;
-    fn(t / 1000, dt);
+    /* A hidden tab still gets the callback; skip the draw/update work but
+       keep the loop alive so it resumes the moment the tab returns. */
+    if (!document.hidden) fn(t / 1000, dt);
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

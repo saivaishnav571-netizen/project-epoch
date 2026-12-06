@@ -993,6 +993,9 @@ const Hub = (() => {
      ============================================================ */
   function onKeyDown(e) {
     if (blocked()) return;
+    /* Sliders and other form controls own their arrow keys. */
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
     const code = e.code;
     if (code === 'Escape') {
       if (scene === 'world') { e.preventDefault(); enterLabWorld(); }

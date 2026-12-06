@@ -51,6 +51,33 @@ matching the old synth step rather than stomping over the music. Repeated
 `click` and `type` playback adds ±6 % pitch scatter. Musical cues keep their
 authored pitch.
 
+Every step also gets a small performance: alternate feet pan about 0.14 left
+and right, the pitch drifts ±3 %, and the gain moves ±12 %. That is what keeps
+a long walk from turning into a metronome.
+
+## Mixer and ducking
+
+`js/audio.js` keeps a tiny mixing graph:
+
+```
+master ──┬── sfx (one-shots + UI)
+         └── music ── musicDuck ──┬── dry
+                                  └── delay ── low-pass ── master
+```
+
+The HUD gear opens **Audio & display**, with Master, Music, Effects and Shake
+sliders. Slider values are 0–100 in `Save.settings` (`volMaster`, `volMusic`,
+`volSfx`, `shake`) and are squared into gain inside `Sound.setVolumes()`, so
+the middle of the travel sounds like the middle of the range. Preferences
+apply immediately and save on release.
+
+Spoken dialogue and tutor narration call `Sound.duckMusic(true)`, which drops
+the music bed to 30 % until the voice ends; the fallback `speechSynthesis`
+path ducks on `onstart` and restores on `onend`. The music scheduler starts on
+boot (not on the first sound toggle) and suspends with the tab: when the page
+is hidden the interval is cleared and the `AudioContext` is suspended, then
+both resume on `visibilitychange`.
+
 ## Measured levels
 
 Measured from the committed files with numpy (48 kHz, full file). Peak is the

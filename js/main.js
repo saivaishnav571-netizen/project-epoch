@@ -156,6 +156,7 @@
       prevLevel = lv;
       Sound.sfx('level');
       VFX?.levelUp?.(320, 180);
+      GameFeel?.pulse?.($('#lvlNum'), 'success');
       toast('LEVEL ' + lv + ' — ' + (RANKS[lv - 1] || 'Intern'), 'ok', '▲');
     } else {
       prevLevel = lv;
@@ -242,6 +243,80 @@
   });
 
   /* ============================================================
+     AUDIO & DISPLAY SETTINGS
+     ============================================================ */
+  const $settingsBtn = $('#btnSettings');
+  const $settingsPanel = $('#settingsPanel');
+  const SETTINGS_DEFAULTS = { volMaster: 75, volMusic: 70, volSfx: 90, shake: 100, volShake: 100 };
+
+  function readSetting(k) {
+    const v = Save.setting(k);
+    return (v === undefined || v === null) ? SETTINGS_DEFAULTS[k] : v;
+  }
+
+  /* Apply saved mix levels before the first frame so boot is not loud. */
+  Sound.setVolumes({
+    master: readSetting('volMaster') / 100,
+    music: readSetting('volMusic') / 100,
+    sfx: readSetting('volSfx') / 100
+  });
+  VFX.setShakeStrength(readSetting('shake') / 100);
+
+  function paintSettings() {
+    for (const id of ['volMaster', 'volMusic', 'volSfx', 'volShake']) {
+      const v = readSetting(id);
+      const input = $('#' + id);
+      const out = $('#' + id + 'Val');
+      if (input) input.value = v;
+      if (out) out.textContent = v;
+    }
+  }
+
+  function setSettingsOpen(open) {
+    if (!open && $settingsPanel.classList.contains('hidden')) return;
+    if (open) {
+      paintSettings();
+      $settingsPanel.classList.remove('hidden');
+      $settingsBtn.setAttribute('aria-expanded', 'true');
+      setTimeout(() => $('#volMaster')?.focus(), 0);
+    } else {
+      $settingsPanel.classList.add('hidden');
+      $settingsBtn.setAttribute('aria-expanded', 'false');
+      $settingsBtn.focus?.();
+    }
+  }
+
+  function bindRange(id, key, apply) {
+    const input = $('#' + id);
+    if (!input) return;
+    const out = $('#' + id + 'Val');
+    input.addEventListener('input', () => {
+      const v = Number(input.value);
+      if (out) out.textContent = v;
+      apply(v);
+    });
+    input.addEventListener('change', () => Save.setSetting(key, Number(input.value)));
+  }
+
+  bindRange('volMaster', 'volMaster', v => Sound.setVolume('master', v / 100));
+  bindRange('volMusic', 'volMusic', v => Sound.setVolume('music', v / 100));
+  bindRange('volSfx', 'volSfx', v => Sound.setVolume('sfx', v / 100));
+  bindRange('volShake', 'shake', v => VFX.setShakeStrength(v / 100));
+
+  $settingsBtn?.addEventListener('click', () => {
+    const open = $settingsPanel.classList.contains('hidden');
+    setSettingsOpen(open);
+    Sound.sfx(open ? 'open' : 'close');
+  });
+  $('#btnSettingsClose')?.addEventListener('click', () => setSettingsOpen(false));
+  document.addEventListener('pointerdown', e => {
+    if ($settingsPanel.classList.contains('hidden')) return;
+    if ($settingsPanel.contains(e.target) || $settingsBtn.contains(e.target)) return;
+    setSettingsOpen(false);
+  });
+  paintSettings();
+
+  /* ============================================================
      OVERLAYS
      ============================================================ */
   $('#btnWorld').addEventListener('click', () => { Sound.sfx('open'); Hub.toggleWorld(); });
@@ -268,11 +343,12 @@
   });
 
   function blocked() {
-    return LessonUI.isOpen || Notebook.isOpen || Trials.isOpen || Dialogue.active || World.isOpen || !$boot.classList.contains('hidden');
+    return LessonUI.isOpen || Notebook.isOpen || Trials.isOpen || Dialogue.active || World.isOpen || !$boot.classList.contains('hidden') || !$settingsPanel.classList.contains('hidden');
   }
 
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (!$settingsPanel.classList.contains('hidden')) { setSettingsOpen(false); return; }
       if (Notebook.isOpen) { Notebook.close(); return; }
       if (Trials.isOpen) { Trials.close(); return; }
       return;

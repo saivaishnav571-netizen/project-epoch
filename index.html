@@ -53,9 +53,38 @@
         <button class="hud-btn" id="btnNotes">NOTEBOOK <span class="kbd">N</span></button>
         <button class="hud-btn" id="btnLib">LIBRARY <span class="kbd">L</span></button>
         <button class="hud-btn tr-hud-btn" id="btnTrials">NEXUS <span class="kbd">T</span></button>
+        <button class="hud-btn icon" id="btnSettings" title="Audio &amp; display settings" aria-label="Open audio and display settings" aria-expanded="false" aria-controls="settingsPanel">⚙</button>
         <button class="hud-btn icon" id="btnSound" title="Sound on/off" aria-label="Toggle sound">♪</button>
       </div>
     </header>
+
+    <div id="settingsPanel" class="settings-panel hidden" role="dialog" aria-label="Audio and display settings">
+      <div class="settings-head">
+        <span>AUDIO &amp; DISPLAY</span>
+        <button id="btnSettingsClose" class="settings-x" type="button" aria-label="Close settings">✕</button>
+      </div>
+      <div class="settings-row">
+        <label for="volMaster">Master</label>
+        <input id="volMaster" type="range" min="0" max="100" step="5" aria-describedby="volMasterVal">
+        <b id="volMasterVal">75</b>
+      </div>
+      <div class="settings-row">
+        <label for="volMusic">Music</label>
+        <input id="volMusic" type="range" min="0" max="100" step="5" aria-describedby="volMusicVal">
+        <b id="volMusicVal">70</b>
+      </div>
+      <div class="settings-row">
+        <label for="volSfx">Effects</label>
+        <input id="volSfx" type="range" min="0" max="100" step="5" aria-describedby="volSfxVal">
+        <b id="volSfxVal">90</b>
+      </div>
+      <div class="settings-row">
+        <label for="volShake">Shake</label>
+        <input id="volShake" type="range" min="0" max="100" step="10" aria-describedby="volShakeVal">
+        <b id="volShakeVal">100</b>
+      </div>
+      <p class="settings-note">Voices duck the music automatically. Preferences save on this device.</p>
+    </div>
 
     <div id="stage">
       <div id="stage-inner">

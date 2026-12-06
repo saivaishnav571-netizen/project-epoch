@@ -1378,10 +1378,12 @@ const TutorAnimation = (() => {
       this._audio.onended = null;
       this._audio.onerror = null;
       this._audio = null;
+      window.Sound?.duckMusic?.(false);
     }
     _pauseAudio() {
       if (this._audio && !this._audio.paused) {
         try { this._audio.pause(); } catch (e) {}
+        window.Sound?.duckMusic?.(false);
       }
     }
     _resumeOrSpeak() {
@@ -1406,17 +1408,25 @@ const TutorAnimation = (() => {
       try { a = new Audio(src); } catch (e) { return false; }
       a.preload = 'auto';
       try { a.playbackRate = clamp(this.speed || 1, 0.5, 2); } catch (e) {}
+      /* Narrated scenes follow the master slider and duck the music bed. */
+      try { a.volume = Math.max(0, Math.min(1, window.Sound?.voiceVolume ?? 0.8)); } catch (e) {}
+      a.addEventListener('ended', () => {
+        if (this._audio === a) window.Sound?.duckMusic?.(false);
+      }, { once: true });
       a.addEventListener('error', () => {
         if (this._audio === a) {
           this._audio = null;
+          window.Sound?.duckMusic?.(false);
           if (this.options.voice) this._speakFallback(sc.narration);
         }
       }, { once: true });
       this._audio = a;
+      window.Sound?.duckMusic?.(true);
       const p = a.play();
       if (p && p.catch) p.catch(() => {
         if (this._audio === a) {
           this._audio = null;
+          window.Sound?.duckMusic?.(false);
           if (this.options.voice) this._speakFallback(sc.narration);
         }
       });
@@ -1427,6 +1437,9 @@ const TutorAnimation = (() => {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.rate = 0.96; u.pitch = 0.92;
+      u.onstart = () => window.Sound?.duckMusic?.(true);
+      u.onend = () => window.Sound?.duckMusic?.(false);
+      u.onerror = () => window.Sound?.duckMusic?.(false);
       window.speechSynthesis.speak(u);
     }
     _speakCurrent() {
@@ -1482,6 +1495,7 @@ const TutorAnimation = (() => {
       this.completed = true;
       this.playBtn.textContent = '▶';
       this.bigPlay.classList.add('hide');
+      this._stopAudio();
       this._showCheck();
       if (!this._completeFired) {
         this._completeFired = true;

@@ -5,11 +5,18 @@
 
 const Sound = (() => {
   let ctx = null;
-  let master, sfxBus, musicBus, delay, fb;
+  let master, sfxBus, musicBus, musicDuck, delay, fb;
   let on = true, musicOn = true, booted = false;
   let schedTimer = null, nextTime = 0, chordIdx = 0, step16 = 0;
   let musicState = 'hub'; // 'hub' | 'lesson' | 'tense' | 'celebrate'
   let currentChords = null;
+
+  /* Mixer state. Sliders are 0..1 and are squared into gain, so the middle
+     of the travel sounds like the middle of the loudness range. */
+  const volumes = { master: 0.75, music: 0.7, sfx: 0.9 };
+  const level = v => Math.pow(Math.max(0, Math.min(1, Number(v) || 0)), 2);
+  let ducked = false;
+  let stepSide = 0;
 
   /* Generated one-shots live in assets/sfx (see tools/generate-sfx.py).
      They are decoded once and preferred over the synth voices; if a file is
@@ -67,7 +74,7 @@ const Sound = (() => {
     }
   }
 
-  function playSample(name) {
+  function playSample(name, opts = {}) {
     /* footsteps rotate through three takes so a long walk never repeats one
        tick; the files already differ, so only a whisper of jitter is needed */
     let key = name;
@@ -80,14 +87,26 @@ const Sound = (() => {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     /* tiny pitch scatter keeps repeated clicks and typing from turning into a
-       machine-gun; musical cues stay at their authored pitch */
-    if (key === 'click' || key === 'type') {
+       machine-gun; musical cues stay at their authored pitch. Steps pass
+       their own micro-variation so a long walk never sounds metronomic. */
+    if (opts.rate) {
+      src.playbackRate.value = opts.rate;
+    } else if (key === 'click' || key === 'type') {
       src.playbackRate.value = 0.94 + Math.random() * 0.12;
     }
     const g = ctx.createGain();
-    g.gain.value = sampleGain[key] ?? 1;
+    g.gain.value = opts.gain ?? sampleGain[key] ?? 1;
     src.connect(g);
-    g.connect(sfxBus);
+    let out = g;
+    /* Alternate feet sit slightly left and right of centre. It is a small
+       effect, but it is what stops a walk reading as one repeated click. */
+    if (opts.pan && ctx.createStereoPanner) {
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = Math.max(-1, Math.min(1, opts.pan));
+      g.connect(pan);
+      out = pan;
+    }
+    out.connect(sfxBus);
     src.start();
     return true;
   }
@@ -97,16 +116,23 @@ const Sound = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
+    /* Master -> destination. Everything else is a child bus so the settings
+       sliders can move one stem without touching the others. */
     master = ctx.createGain();
-    master.gain.value = 0.55;
+    master.gain.value = on ? level(volumes.master) : 0;
     master.connect(ctx.destination);
 
     sfxBus = ctx.createGain();
-    sfxBus.gain.value = 0.9;
+    sfxBus.gain.value = level(volumes.sfx);
     sfxBus.connect(master);
 
     musicBus = ctx.createGain();
-    musicBus.gain.value = 0.0;
+    musicBus.gain.value = musicOn ? level(volumes.music) : 0;
+    /* A dedicated duck gain sits between the music and both its dry and
+       delay paths, so dialogue can lower the whole bed in one move. */
+    musicDuck = ctx.createGain();
+    musicDuck.gain.value = ducked ? 0.3 : 1;
+    musicBus.connect(musicDuck);
     delay = ctx.createDelay(1.0);
     delay.delayTime.value = 0.42;
     fb = ctx.createGain();
@@ -114,12 +140,12 @@ const Sound = (() => {
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
     lp.frequency.value = 1600;
-    musicBus.connect(delay);
+    musicDuck.connect(delay);
     delay.connect(fb);
     fb.connect(delay);
     delay.connect(lp);
     lp.connect(master);
-    musicBus.connect(master);
+    musicDuck.connect(master);
     return ctx;
   }
 
@@ -129,6 +155,9 @@ const Sound = (() => {
     init();
     if (ctx && ctx.state === 'suspended') ctx.resume();
     setMusicState('hub');
+    /* The bed used to wait for the first sound toggle. Start it here, after
+       the user gesture that boots the game, so the lab is never silent. */
+    if (musicOn) startMusic();
     /* let boot settle before pulling ~1 MB of one-shots */
     setTimeout(loadSamples, 320);
   }
@@ -289,7 +318,23 @@ const Sound = (() => {
 
   function sfx(name) {
     if (!on || !ctx) return;
-    if (playSample(name)) return;
+    /* Steps get a small performance every time: alternating stereo side, a
+       few percent of pitch scatter and a touch of loudness variation. */
+    if (name === 'step') {
+      stepSide = -stepSide || 1;
+      if (playSample('step', {
+        pan: stepSide * 0.14,
+        rate: 0.97 + Math.random() * 0.06,
+        gain: 0.42 * (0.88 + Math.random() * 0.24)
+      })) return;
+    } else if (name === 'stepLab') {
+      if (playSample('stepLab', {
+        rate: 0.985 + Math.random() * 0.03,
+        gain: 0.5 * (0.9 + Math.random() * 0.2)
+      })) return;
+    } else if (playSample(name)) {
+      return;
+    }
     (SFX[name] || (name === 'level' ? SFX.levelUp : SFX.click))();
   }
 
@@ -384,7 +429,7 @@ const Sound = (() => {
   }
 
   function schedule() {
-    if (!ctx || !musicOn) return;
+    if (!ctx || !musicOn || document.hidden) return;
     const state = MUSIC_STATES[musicState] || MUSIC_STATES.hub;
     const ahead = ctx.currentTime + 2.0;
     while (nextTime < ahead) {
@@ -411,7 +456,7 @@ const Sound = (() => {
 
   function startMusic() {
     if (!ctx) return;
-    if (musicOn) musicBus.gain.setTargetAtTime(0.5, ctx.currentTime, 1.5);
+    if (musicOn) musicBus.gain.setTargetAtTime(level(volumes.music), ctx.currentTime, 1.5);
     if (schedTimer) return;
     nextTime = ctx.currentTime + 0.3;
     schedTimer = setInterval(schedule, 600);
@@ -423,6 +468,45 @@ const Sound = (() => {
     musicBus.gain.setTargetAtTime(0.0, ctx.currentTime, 0.4);
   }
 
+  /* ======================== MIXER API ======================== */
+  function setVolumes(next = {}) {
+    for (const k of ['master', 'music', 'sfx']) {
+      if (next[k] !== undefined) volumes[k] = Math.max(0, Math.min(1, Number(next[k]) || 0));
+    }
+    if (!ctx) return;
+    master.gain.setTargetAtTime(on ? level(volumes.master) : 0, ctx.currentTime, 0.05);
+    sfxBus.gain.setTargetAtTime(level(volumes.sfx), ctx.currentTime, 0.05);
+    musicBus.gain.setTargetAtTime(musicOn ? level(volumes.music) : 0, ctx.currentTime, 0.08);
+  }
+
+  function setVolume(kind, value) {
+    if (kind !== 'master' && kind !== 'music' && kind !== 'sfx') return;
+    setVolumes({ [kind]: value });
+  }
+
+  /* Duck the music bed under spoken dialogue or narration. */
+  function duckMusic(v) {
+    ducked = !!v;
+    if (!ctx) return;
+    musicDuck.gain.setTargetAtTime(ducked ? 0.3 : 1, ctx.currentTime, 0.18);
+  }
+
+  function onVisibility() {
+    if (!ctx) return;
+    if (document.hidden) {
+      if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+      /* Freeze oscillators and delay tails instead of scheduling into a
+         tab nobody can hear. */
+      if (ctx.state === 'running') ctx.suspend?.();
+    } else {
+      if (ctx.state === 'suspended') ctx.resume?.();
+      if (musicOn) startMusic();
+    }
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisibility);
+  }
+
   return {
     boot,
     sfx,
@@ -432,13 +516,21 @@ const Sound = (() => {
     get musicOn() { return musicOn; },
     setEnabled(v) {
       on = !!v;
-      if (master) master.gain.setTargetAtTime(on ? 0.55 : 0.0, ctx.currentTime, 0.1);
+      if (master) master.gain.setTargetAtTime(on ? level(volumes.master) : 0.0, ctx.currentTime, 0.1);
     },
     setMusic(v) {
       musicOn = !!v;
       if (!ctx) return;
       if (musicOn) { startMusic(); } else { stopMusic(); }
     },
+    setVolumes,
+    setVolume,
+    duckMusic,
+    get volumes() { return { ...volumes }; },
+    get voiceVolume() { return volumes.master; },
+    get ducked() { return ducked; },
+    get musicRunning() { return !!schedTimer; },
+    get audioState() { return ctx ? ctx.state : 'none'; },
     toggle() { this.setEnabled(!on); return on; }
   };
 })();

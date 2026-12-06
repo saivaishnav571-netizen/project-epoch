@@ -101,7 +101,7 @@ const Save = (() => {
     obj: {},         // "lessonId:objId" -> true
     badges: [],
     seen: {},
-    settings: { sfx: true, music: true, shake: 100, flash: 100 },
+    settings: { sfx: true, music: true, shake: 100, flash: 100, volMaster: 75, volMusic: 70, volSfx: 90 },
     forgeBest: 0,
     started: Date.now(),
     /* --- progression --- */
@@ -132,7 +132,7 @@ const Save = (() => {
       if (raw) {
         const p = JSON.parse(raw);
         data = Object.assign(fresh(), p);
-        data.settings = Object.assign({ sfx: true, music: true, shake: 100, flash: 100 }, p.settings || {});
+        data.settings = Object.assign({ sfx: true, music: true, shake: 100, flash: 100, volMaster: 75, volMusic: 70, volSfx: 90 }, p.settings || {});
         if (!data.xpHistory) data.xpHistory = [];
         if (!data.hintsUsed) data.hintsUsed = 0;
         data.trials = Object.assign({ daily: {}, bestScore: 0, attempts: 0, review: {} }, p.trials || {});

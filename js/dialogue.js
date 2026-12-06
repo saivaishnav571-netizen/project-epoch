@@ -68,7 +68,7 @@ const Dialogue = (() => {
     clearInterval(typeTimer);
     let acc = 0;
     typeTimer = setInterval(() => {
-      if (!typing) return;
+      if (!typing || document.hidden) return;
       visibleChars += line.fast ? 3 : 1;
       acc++;
       if (acc % 3 === 0) Sound.sfx('type');
@@ -103,6 +103,7 @@ const Dialogue = (() => {
     root.classList.add('hidden');
     window.removeEventListener('keydown', onKey);
     root.removeEventListener('pointerdown', onPointer);
+    Sound.duckMusic?.(false);
     const cb = doneCb; doneCb = null;
     if (cb) setTimeout(cb, 60);
   }
@@ -118,13 +119,15 @@ const Dialogue = (() => {
 
   function loop(t) {
     if (!active) return;
-    Portrait.draw(portraitCv, lines[i]?.who || 'sys', t / 1000);
+    if (!document.hidden) Portrait.draw(portraitCv, lines[i]?.who || 'sys', t / 1000);
     raf = requestAnimationFrame(loop);
   }
 
   function play(list, cb) {
     lines = list;
     i = 0; doneCb = cb; active = true;
+    /* Conversation is the foreground; let the bed step back under it. */
+    Sound.duckMusic?.(true);
     root.classList.remove('hidden');
     root.addEventListener('pointerdown', onPointer);
     window.addEventListener('keydown', onKey);
