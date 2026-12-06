@@ -55,6 +55,11 @@ Every step also gets a small performance: alternate feet pan about 0.14 left
 and right, the pitch drifts ±3 %, and the gain moves ±12 %. That is what keeps
 a long walk from turning into a metronome.
 
+The step lands every half walk cycle, about 0.378 s, and the leg swap in
+`drawPlayer()` uses the same `P.walk * 8.3` phase, so the sound and the visible
+footfall stay together. A step only counts when the body actually moved:
+holding a direction into a wall no longer clacks in place.
+
 ## Mixer and ducking
 
 `js/audio.js` keeps a tiny mixing graph:

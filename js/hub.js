@@ -630,8 +630,8 @@ const Hub = (() => {
   function drawPlayer(t) {
     const x = Math.round(P.x), y = Math.round(P.y);
     const idle = P.moving ? 0 : Math.sin(t * 2.1) * 0.5;
-    const bob = P.moving ? (Math.sin(P.walk * 11) > 0 ? 0 : 1) : 0;
-    const step = P.moving ? Math.sin(P.walk * 11) : 0;
+    const bob = P.moving ? (Math.sin(P.walk * 8.3) > 0 ? 0 : 1) : 0;
+    const step = P.moving ? Math.sin(P.walk * 8.3) : 0;
 
     /* soft rim light so the player reads against the floor */
     ctx.save();
@@ -1071,6 +1071,7 @@ const Hub = (() => {
     const speed = scene === 'world' ? 94 : 84;
     const nx = P.x + dx / len * speed * dt;
     const ny = P.y + dy / len * speed * dt;
+    const px0 = P.x, py0 = P.y;
 
     if (!solid(nx, P.y)) P.x = nx;
     if (!solid(P.x, ny)) P.y = ny;
@@ -1082,16 +1083,24 @@ const Hub = (() => {
     }
     P.walk += dt;
 
-    /* footstep timing with squash/stretch */
-    P.stepT += dt;
-    if (P.stepT > .27) {
+    /* Footstep timing with squash/stretch. The step lands every half walk
+       cycle (P.walk * 8.3), so sound and leg swap stay locked together.
+       Pushing into a wall must not keep clacking, so only count time when
+       the body actually moved. */
+    const moved = Math.hypot(P.x - px0, P.y - py0) > 0.02;
+    if (moved) {
+      P.stepT += dt;
+      if (P.stepT > .378) {
+        P.stepT = 0;
+        Sound.sfx(scene === 'world' ? 'step' : 'stepLab');
+        spawnFootprint(P.x + (P.dir > 0 ? -6 : 6), P.y + 2, P.dir);
+        spawnPuff(P.x + (P.dir > 0 ? -5 : 5), P.y + 1, P.dir);
+        /* squash on step */
+        P.squash = 0.85;
+        P.stretch = 1.15;
+      }
+    } else {
       P.stepT = 0;
-      Sound.sfx(scene === 'world' ? 'step' : 'stepLab');
-      spawnFootprint(P.x + (P.dir > 0 ? -6 : 6), P.y + 2, P.dir);
-      spawnPuff(P.x + (P.dir > 0 ? -5 : 5), P.y + 1, P.dir);
-      /* squash on step */
-      P.squash = 0.85;
-      P.stretch = 1.15;
     }
 
     if (!P.movedOnce) {
