@@ -83,6 +83,22 @@ boot (not on the first sound toggle) and suspends with the tab: when the page
 is hidden the interval is cleared and the `AudioContext` is suspended, then
 both resume on `visibilitychange`.
 
+## Auditioning alternative steps
+
+`tools/generate-step-audition.py` writes extra candidates to the git-ignored
+`qa/steps/` at the same −19 dBFS peak as the shipped steps:
+
+- `grass-soft` — the shipped baseline, with the same three takes.
+- `trail-boot` — more low body and a gritty scuff.
+- `dry-leaves` — granular high crackle.
+- `soft-earth` — muffled, almost no top end.
+- `lab-soft` and `lab-heel` — alternatives to the lab tap.
+
+Run it, then open `qa/audition.html` on the local server and press Space. The
+page loops the selected style at the game's 0.38 s cadence with the same
+pitch, gain and left/right variation, and switches style while running. Only
+the chosen style is promoted into `assets/sfx/` and the generator.
+
 ## Measured levels
 
 Measured from the committed files with numpy (48 kHz, full file). Peak is the
